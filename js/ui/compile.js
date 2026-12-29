@@ -282,7 +282,7 @@ const PREVIEW_WORDS = 12000;
 let chosen = null; // id of the preset the dialog was last filled from
 
 export function openCompileModal() {
-  // Scripts export in screenplay form (PDF, Final Draft, Fountain; AV as two columns).
+  // Scripts export in screenplay form (PDF, Word, Final Draft, Fountain; AV as two columns).
   if (craftOf(S.state.meta.projectType).script) { openScriptExportModal(); return; }
   const tkCnt = ManuscriptIndexer.totalTkCount(S.state.documents);
   const m = S.state.meta, c = craftOf(m.projectType);

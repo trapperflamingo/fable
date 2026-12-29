@@ -4,10 +4,11 @@
 //   PDF          the print view, US Letter, laid out page by page from the same layout as the
 //                editor and the page count, with a title page, page numbers and, if wanted,
 //                scene numbers. Choose "Save as PDF" in the print dialog.
+//   Word         a .docx to edit, in the same layout (script-word.js).
 //   Fountain     the open plain-text format, readable by Highland, Slugline, WriterSolo,
 //                Fade In and others.
 //   Final Draft  an .fdx file, which Final Draft, Fade In, WriterDuet and Celtx open.
-//   AV scripts   a two-column PDF, and a spreadsheet file (.csv) with a row per shot.
+//   AV scripts   a two-column PDF and Word file, and a spreadsheet file (.csv) with a row per shot.
 // In:
 //   A .fountain or .fdx file becomes scenes in this project: a new act (or section) holds
 //   them, each scene heading starts a new scene, and Fountain's "#" sections become acts.
@@ -25,6 +26,7 @@ import { S, delta, getManuscriptOutline, markDoc, markMeta, scheduleSave } from 
 import { UndoStack } from '../core/undo.js';
 import { esc, uid } from '../core/utils.js';
 import { closeModal, openModal } from '../ui/modal.js';
+import { buildAvDocx, buildScriptDocx } from './script-word.js';
 
 const fileSafe = (s) => String(s || '').replace(/[\\/:*?"<>|#&'`]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Script';
 const stripLinks = (t) => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
@@ -204,11 +206,12 @@ export function openScriptExportModal() {
       </div>`}
       <div class="flex gap-2 wrap">
         <button class="btn btn-pink" data-sx="pdf">PDF (Print)</button>
+        <button class="btn btn-cyan" data-sx="docx">Word (.docx)</button>
         ${av ? `<button class="btn btn-cyan" data-sx="csv">Spreadsheet (.csv)</button><button class="btn btn-surface" data-sx="txt">Plain Text</button>`
           : `<button class="btn btn-cyan" data-sx="fdx">Final Draft (.fdx)</button><button class="btn btn-surface" data-sx="fountain">Fountain</button>`}
       </div>
       ${av ? '' : `<div class="flex items-center gap-2 fs-sm"><span class="muted">Have a script from another app?</span><button class="cyan" id="sx-import">Import Fountain or Final Draft…</button></div>`}
-      <div class="muted fs-sm">${av ? 'The PDF lays out video and audio side by side with each row’s time. The spreadsheet has a row per shot.' : 'The PDF pages break exactly where the editor shows them. In the print dialog, choose “Save as PDF”.'}</div>
+      <div class="muted fs-sm">${av ? 'The PDF and Word file lay out video and audio side by side with each row’s time. The spreadsheet has a row per shot.' : 'The PDF pages break exactly where the editor shows them. In the print dialog, choose “Save as PDF”. Word chooses its own breaks, so its page count can differ a little.'}</div>
     </div>`, { sheet: true });
   const opts = () => ({
     title: $('sx-title').value.trim() || 'Untitled', author: $('sx-author').value.trim(),
@@ -221,6 +224,7 @@ export function openScriptExportModal() {
     if (!av) { m.scriptPage = { basedOn: o.basedOn, draft: o.draft, contact: o.contact, titlePage: o.titlePage, sceneNumbers: o.sceneNumbers }; markMeta(); }
     switch (b.dataset.sx) {
       case 'pdf': if (openPrint(av ? avPrintHtml(o) : scriptPrintHtml(o))) toast('Opened the print view. Choose Save as PDF to keep a file.'); break;
+      case 'docx': downloadBlob(av ? buildAvDocx(o) : buildScriptDocx(o), `${name}.docx`); toast(`Exported ${name}.docx`); break;
       case 'fdx': downloadBlob(new Blob([buildFDX(o)], { type: 'application/xml' }), `${name}.fdx`); toast(`Exported ${name}.fdx`); break;
       case 'fountain': downloadBlob(new Blob([buildFountain(o)], { type: 'text/plain' }), `${name}.fountain`); toast(`Exported ${name}.fountain`); break;
       case 'csv': downloadBlob(new Blob([avCSV()], { type: 'text/csv' }), `${name}.csv`); toast(`Exported ${name}.csv`); break;

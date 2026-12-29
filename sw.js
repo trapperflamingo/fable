@@ -14,7 +14,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION to force every client onto a fresh cache.
-const VERSION = 'v42';
+const VERSION = 'v43';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline
@@ -52,6 +52,7 @@ const SHELL = [
 './js/features/backup.js',
 './js/features/beta-copy.js',
 './js/features/script-export.js',
+'./js/features/script-word.js',
 './js/features/drive-files.js',
 './js/features/file-link.js',
 './js/features/local-archive.js',
