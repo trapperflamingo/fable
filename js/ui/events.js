@@ -1,6 +1,6 @@
 // Global event wiring.
 import { createProject, openProjectsModal, renderInspector, renderWorkspace } from '../core/calls.js';
-import { $, announce, atHome, downloadBlob, fitTitleInput, isCoarsePointer, isCompactViewport, toast } from '../core/dom.js';
+import { $, announce, atHome, downloadBlob, fitTitleInput, isCoarsePointer, isCompactViewport, showOwnFiles, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { BACKUP_FORMAT, sanitizeProject } from '../core/sanitize.js';
 import { SoundEngine } from '../core/sound.js';
@@ -107,6 +107,7 @@ export function bindGlobalEvents() {
   $('m-compile').onclick = () => { closePopovers(); openCompileModal(); };
   $('m-selfcheck').onclick = () => { closePopovers(); runSelfCheckModal(); };
   $('m-exp').onclick = () => { closePopovers(); downloadBlob(new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' }), `${S.state.meta.title || 'fable'}.fable`); toast('Exported .fable archive'); };
+  showOwnFiles($('file-import')); showOwnFiles($('file-restore'));
   $('m-imp').onclick = () => { closePopovers(); $('file-import').click(); };
   $('file-import').onchange = (e) => {
     const f = e.target.files?.[0]; if (!f) return;

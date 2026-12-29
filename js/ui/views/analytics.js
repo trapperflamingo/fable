@@ -288,7 +288,7 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
   // Only writing days count toward the deadline.
   const daysLeft = writingDaysLeft(S.state.meta.deadlineDate, days);
   const remW = Math.max(0, (S.state.meta.wordGoal || c.goal) - totalW);
-  const reqDay = Math.ceil(remW / daysLeft);
+  const reqDay = daysLeft ? Math.ceil(remW / daysLeft) : null;
   const sinceDays = since ? Math.max(1, Math.round((Date.parse(todayKey()) - Date.parse(since)) / 86400000) + 1) : 7;
   const proj = everyDay ? projectFinish(sinceLog, remW, S.state.meta.deadlineDate, Math.min(7, sinceDays))
     : finishFor(sinceLog, remW, S.state.meta.deadlineDate, days, Math.min(7, sinceDays));
@@ -320,12 +320,12 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
           <div id="hm-grid" class="heatmap-grid">${hm}</div>
         </div>
         <div class="card flex flex-col gap-2">
-          <div class="flex justify-between items-center"><strong>Deadline Pacing</strong><span class="pill ${reqDay <= S.state.meta.dailyGoal ? 'cyan' : 'pink'}">${reqDay.toLocaleString()} ${c.unitShort}/${everyDay ? 'day' : 'writing day'} needed</span></div>
+          <div class="flex justify-between items-center"><strong>Deadline Pacing</strong>${reqDay == null ? '' : `<span class="pill ${reqDay <= S.state.meta.dailyGoal ? 'cyan' : 'pink'}">${reqDay.toLocaleString()} ${c.unitShort}/${everyDay ? 'day' : 'writing day'} needed</span>`}</div>
           <div class="grid-2">
             <div><div class="label-xs mb-1">${esc(c.unit[0].toUpperCase() + c.unit.slice(1))} Goal</div><input id="an-goal" type="number" class="input mono" value="${S.state.meta.wordGoal}" /></div>
-            <div><div class="label-xs mb-1">Target Date</div><input id="an-date" type="date" class="input mono" value="${S.state.meta.deadlineDate}" /></div>
+            <div><div class="label-xs mb-1">Target Date</div><input id="an-date" type="date" class="input mono" value="${esc(S.state.meta.deadlineDate || '')}" /></div>
           </div>
-          <div class="muted fs-sm">${remW.toLocaleString()} ${c.unit} remaining across ${daysLeft} ${everyDay ? (daysLeft === 1 ? 'day' : 'days') : (daysLeft === 1 ? 'writing day' : 'writing days')}.${everyDay ? '' : ` <button class="link-btn" id="an-days">Writing days: ${esc(days.map((on, i) => (on ? DAY_SHORT[i] : '')).filter(Boolean).join(', '))}</button>`}</div>
+          <div class="muted fs-sm">${remW.toLocaleString()} ${c.unit} remaining${daysLeft ? ` across ${daysLeft} ${everyDay ? (daysLeft === 1 ? 'day' : 'days') : (daysLeft === 1 ? 'writing day' : 'writing days')}` : daysLeft === 0 ? ', and the target date has passed' : ''}.${everyDay ? '' : ` <button class="link-btn" id="an-days">Writing days: ${esc(days.map((on, i) => (on ? DAY_SHORT[i] : '')).filter(Boolean).join(', '))}</button>`}</div>
           <div class="fs-sm border-t pt-2">${projHtml}</div>
         </div>
       </div>

@@ -56,7 +56,7 @@ export function goalsHtml() {
         <label class="flex flex-col gap-1"><span class="label-xs">${esc(cap(c.unit))} goal</span><input id="gl-total" type="number" class="input mono" min="10" value="${meta.wordGoal || c.goal}" /></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Finish by</span><input id="gl-date" type="date" class="input mono" value="${esc(meta.deadlineDate || '')}" /></label>
       </div>
-      <div class="cz-hint">${left ? `${left.toLocaleString()} ${esc(c.unit)} to go over ${wd.toLocaleString()} writing day${wd === 1 ? '' : 's'}: about <strong>${Math.ceil(left / wd).toLocaleString()} ${esc(c.unit)}</strong> each.` : 'Goal reached.'}</div>
+      <div class="cz-hint">${left ? `${left.toLocaleString()} ${esc(c.unit)} to go${wd ? ` over ${wd.toLocaleString()} writing day${wd === 1 ? '' : 's'}: about <strong>${Math.ceil(left / wd).toLocaleString()} ${esc(c.unit)}</strong> each` : wd === 0 ? ', and the date has passed' : ', with no date set'}.` : 'Goal reached.'}</div>
     </section>
     <div class="flex wrap gap-2"><button class="btn btn-surface btn-sm" id="gl-reset">Reset writing days and goal type</button></div>`;
 }
@@ -75,7 +75,7 @@ export function bindGoals(body, ctx) {
   const daily = $('gl-daily');
   if (daily) daily.onchange = () => { meta.dailyGoal = Math.max(1, Math.min(1e6, parseInt(daily.value, 10) || c.daily)); after(ctx); };
   $('gl-total').onchange = (e) => { meta.wordGoal = Math.max(10, Math.min(1e8, parseInt(e.target.value, 10) || c.goal)); after(ctx); };
-  $('gl-date').onchange = (e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { meta.deadlineDate = e.target.value; after(ctx); } };
+  $('gl-date').onchange = (e) => { if (/^(\d{4}-\d{2}-\d{2})?$/.test(e.target.value)) { meta.deadlineDate = e.target.value; after(ctx); } };
   $('gl-reset').onclick = () => {
     const before = cur();
     save({ ...GOAL_DEFAULTS, days: [...GOAL_DEFAULTS.days] }, ctx);

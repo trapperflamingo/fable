@@ -14,7 +14,7 @@
 //   One Undo takes the whole import back.
 import { refreshAll } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
-import { $, downloadBlob, toast } from '../core/dom.js';
+import { $, downloadBlob, showOwnFiles, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { emphasisHtml, inlineRuns, runsToMarkers } from '../core/inline-format.js';
 import {
@@ -338,7 +338,7 @@ export function applyImport(plan) {
 export function pickScriptFile() {
   if (S.state.meta.scriptFormat === 'av') { toast('Importing works for screenplays; switch the format from AV to import a script'); return; }
   const input = document.createElement('input');
-  input.type = 'file'; input.accept = '.fountain,.spmd,.txt,.fdx,text/plain,application/xml';
+  input.type = 'file'; input.accept = '.fountain,.spmd,.txt,.fdx,text/plain,application/xml'; showOwnFiles(input);
   input.onchange = async () => {
     const f = input.files?.[0]; if (!f) return;
     if (f.size > 20 * 1024 * 1024) { toast('That file is too large to import'); return; }

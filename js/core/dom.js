@@ -57,3 +57,10 @@ export function announce(text) {
 
 // Whether Home is up, over the studio (ui/home.js).
 export const atHome = () => document.body.classList.contains('at-home');
+
+// iPhones and iPads can grey out files whose type they don't know, such as .fable, so there
+// the picker shows everything. Whatever is picked is checked before it's used.
+export function showOwnFiles(input) {
+  if (isCoarsePointer() && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) input.removeAttribute('accept');
+  return input;
+}

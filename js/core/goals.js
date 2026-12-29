@@ -48,9 +48,11 @@ export function streaksFor(log, days = [true, true, true, true, true, true, true
 
 // Writing days from today through the deadline, inclusive. At least 1, so "per day" is
 // always a number.
+// Null when there's no deadline, and 0 once it has passed.
 export function writingDaysLeft(deadlineKey, days) {
   const today = todayKey();
-  if (!deadlineKey || !/^\d{4}-\d{2}-\d{2}$/.test(deadlineKey) || deadlineKey < today) return 1;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deadlineKey || '')) return null;
+  if (deadlineKey < today) return 0;
   let n = 0;
   for (let t = keyTime(today), end = keyTime(deadlineKey); t <= end; t += DAY_MS) if (isWritingDay(days, keyOf(t))) n++;
   return Math.max(1, n);
