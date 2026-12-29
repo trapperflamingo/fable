@@ -70,7 +70,7 @@ export const Projects = {
         const dbs = await idb.databases();
         names = [...new Set([LEGACY_DB, ...dbs.map(d => d.name).filter(n => n && n.startsWith('fable_proj_'))])];
       }
-    } catch (_) {}
+    } catch (err) { console.warn('Fable couldn’t look for other projects:', err); }
     for (const n of names) {
       // One that can't be read right now still belongs on the list.
       const proj = await FableDB.load(n).catch(() => ({ meta: { title: 'A project that couldn’t be read' } }));
