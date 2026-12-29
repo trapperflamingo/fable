@@ -1,0 +1,56 @@
+// DOM helpers: element lookup, toasts, downloads, viewport checks.
+import { esc } from './utils.js';
+
+/* ==========================================================================
+   1. UTILITIES & BEAT TEMPLATES
+   ========================================================================== */
+export const $ = (id) => document.getElementById(id);
+
+export function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function toast(msg, actionLabel, actionFn) {
+  // Recreated if anything removed it, so a message is never lost to a crash.
+  let wrap = $('toast-wrap');
+  if (!wrap) { wrap = document.createElement('div'); wrap.id = 'toast-wrap'; wrap.className = 'toast-wrap'; wrap.setAttribute('aria-live', 'polite'); document.body.appendChild(wrap); }
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span>${esc(msg)}</span>`;
+  if (actionLabel && actionFn) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-cyan toast-btn';
+    btn.textContent = actionLabel;
+    btn.onclick = () => { actionFn(); el.remove(); };
+    el.appendChild(btn);
+  }
+  wrap.appendChild(el);
+  // Two at a time: with more, the oldest steps aside. Its Undo is still on Ctrl/⌘+Z.
+  while (wrap.children.length > 2) wrap.firstElementChild.remove();
+  setTimeout(() => el.remove(), 3800);
+}
+
+export const isCompactViewport = () => window.matchMedia('(max-width: 1024px)').matches;
+
+export const isCoarsePointer = () => window.matchMedia('(pointer: coarse), (max-width: 840px)').matches;
+
+// The project title is a text box; on phones it should be as wide as the name so the
+// Projects ▾ sits right after it. Browsers with field-sizing do this in CSS; the rest get
+// a character count, which is close enough for a title.
+const fieldSizing = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
+export function fitTitleInput(el) {
+  if (!el || fieldSizing) return;
+  el.size = Math.max(4, Math.min(40, (el.value || '').length + 1));
+}
+
+// Says something to screen readers without showing it: a move, a change of size. Cleared
+// first so the same words twice are still spoken twice.
+export function announce(text) {
+  const el = document.getElementById('sr-live'); if (!el) return;
+  el.textContent = '';
+  setTimeout(() => { el.textContent = text; }, 30);
+}
