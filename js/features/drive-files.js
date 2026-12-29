@@ -16,6 +16,7 @@
 // main process keeps the tokens (electron/drive.js). This file then sends its Drive requests
 // through that bridge instead of calling fetch itself, and you stay signed in between launches.
 import { $, toast } from '../core/dom.js';
+import { local, session } from '../core/storage.js';
 import { esc, relTime } from '../core/utils.js';
 import { closeModal, openModal } from '../ui/modal.js';
 import { conflictName, suggestedFileName } from './web-files.js';
@@ -46,10 +47,10 @@ export const looksLikeClientId = (s) => /^[\w-]+\.apps\.googleusercontent\.com$/
 // The Google Cloud client ID can be built in (web/drive-config.js) or pasted in the app.
 const builtIn = builtInConfig || {};
 
-function lsGet(k, d) { try { const v = window.__memLS.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
-function lsSet(k, v) { try { if (v == null) window.__memLS.removeItem(k); else window.__memLS.setItem(k, JSON.stringify(v)); } catch (_) {} }
-function ssGet(k) { try { const v = window.__memSS.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } }
-function ssSet(k, v) { try { if (v == null) window.__memSS.removeItem(k); else window.__memSS.setItem(k, JSON.stringify(v)); } catch (_) {} }
+function lsGet(k, d) { try { const v = local.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
+function lsSet(k, v) { try { if (v == null) local.removeItem(k); else local.setItem(k, JSON.stringify(v)); } catch (_) {} }
+function ssGet(k) { try { const v = session.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } }
+function ssSet(k, v) { try { if (v == null) session.removeItem(k); else session.setItem(k, JSON.stringify(v)); } catch (_) {} }
 
 export function driveConfig() {
   const saved = lsGet(CONFIG_KEY, {});
@@ -61,7 +62,6 @@ export function driveConfig() {
 }
 /* ---------- Desktop bridge ---------- */
 const desk = () => (typeof window !== 'undefined' && window.fableDesktop && window.fableDesktop.drive) || null;
-export const onDesktop = () => !!desk();
 // Last known desktop status; refreshed on start and after every sign-in step.
 let deskState = { configured: false, signedIn: false, clientId: '', hasSecret: false, remembers: true };
 async function refreshDesk() {

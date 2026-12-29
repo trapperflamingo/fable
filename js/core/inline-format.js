@@ -42,7 +42,6 @@ export function inlineRuns(text, i = false, b = false, depth = 0) {
   return out;
 }
 
-export const hasEmphasis = (text) => inlineRuns(text).some(r => r.i || r.b);
 
 // The text as it reads once the markers are gone, with where each character came from:
 // map[i] is the index in the original of character i. It follows the same rules as

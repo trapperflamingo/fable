@@ -12,6 +12,7 @@
 //   A .fountain or .fdx file becomes scenes in this project: a new act (or section) holds
 //   them, each scene heading starts a new scene, and Fountain's "#" sections become acts.
 //   One Undo takes the whole import back.
+import { newDoc } from '../core/documents.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { emphasisHtml, inlineRuns, runsToMarkers } from '../core/inline-format.js';
@@ -295,13 +296,13 @@ export function planImport(parsed, fileName) {
   let n = 0, order = 0;
   const fallback = parsed.meta.title || String(fileName || 'Imported script').replace(/\.[^.]+$/, '');
   parsed.acts.forEach((a, ai) => {
-    const folder = { id: uid('folder'), title: a.title || (parsed.acts.length === 1 ? fallback : `Part ${ai + 1}`), category: 'manuscript', type: 'folder', parentId: null, order: top + ai, content: '', synopsis: '', status: 'Draft', pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: now };
+    const folder = newDoc({ id: uid('folder'), title: a.title || (parsed.acts.length === 1 ? fallback : `Part ${ai + 1}`), type: 'folder', order: top + ai, updatedAt: now });
     docs.push(folder);
     let cur = null, k = 0;
     a.blocks.forEach(b => {
       if (b.t === 'scene' || !cur) {
         n++;
-        cur = { id: uid('scene'), title: b.t === 'scene' ? sceneTitle(b.x, n) : 'Opening', category: 'manuscript', type: 'scene', parentId: folder.id, order: k++, blocks: [], synopsis: '', status: 'Draft', pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: now };
+        cur = newDoc({ id: uid('scene'), title: b.t === 'scene' ? sceneTitle(b.x, n) : 'Opening', parentId: folder.id, order: k++, blocks: [], updatedAt: now });
         docs.push(cur);
       }
       cur.blocks.push(b);

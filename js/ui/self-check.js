@@ -3,6 +3,7 @@ import { FableDB } from '../core/db.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { SearchWorker } from '../core/search-worker.js';
 import { S } from '../core/state.js';
+import { inMemory } from '../core/storage.js';
 import { esc, stripXmlCtrl } from '../core/utils.js';
 import { buildZipBytes } from '../core/zip.js';
 import { openModal } from './modal.js';
@@ -44,15 +45,10 @@ export async function runSelfCheckModal() {
     const list = db.objectStoreNames;
     const has = (n) => (typeof list?.contains === 'function' ? list.contains(n) : Array.from(list || []).includes(n));
     const missing = want.filter(n => !has(n));
-    // Which database factory FableDB is actually talking to. The preview shim substitutes an
-    // in-memory stand-in for IndexedDB, and a build that swaps the shim back out rewrites
-    // this identifier to the real global — so comparing against `indexedDB` rather than
-    // testing for the shim by name stays correct either way.
-    const factory = window.__memIDB || (typeof indexedDB !== 'undefined' ? indexedDB : null);
-    const persistent = !!factory && typeof indexedDB !== 'undefined' && factory === indexedDB;
+    const persistent = !inMemory;
     dbOk = !missing.length && persistent;
     dbDetail = missing.length
-      ? `Missing store(s): ${missing.join(', ')}${persistent ? '' : ' · in-memory preview storage'}`
+      ? `Missing store(s): ${missing.join(', ')}${persistent ? '' : ' · storage in memory only'}`
       : persistent
         ? `All 4 stores active: ${want.join(', ')}`
         : 'All 4 stores active, but storage is in-memory only — work is lost on reload';

@@ -10,6 +10,7 @@
 import { prefs } from '../core/prefs.js';
 import { $, toast } from '../core/dom.js';
 import { getActiveDoc } from '../core/state.js';
+import { local } from '../core/storage.js';
 import { esc } from '../core/utils.js';
 import { closeModal, openModal } from './modal.js';
 import { icon } from './icons.js';
@@ -151,7 +152,7 @@ export function toggleDictation() {
   if (!Dictation.available) { toast('This browser doesn’t offer dictation. Try Chrome, Edge or Safari.'); return; }
   if (!textarea()) { toast('Open a document in the editor to dictate'); return; }
   let seen = false;
-  try { seen = !!window.__memLS.getItem(NOTICE_KEY); } catch (_) {}
+  try { seen = !!local.getItem(NOTICE_KEY); } catch (_) {}
   if (seen) { begin(); return; }
   openModal(`<div class="modal-head"><strong>Before you dictate</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
       <div class="modal-body">
@@ -160,7 +161,7 @@ export function toggleDictation() {
       </div>
       <div class="modal-foot"><button data-close-modal class="btn btn-surface">Cancel</button><button id="dict-ok" class="btn btn-cyan">Start Dictating</button></div>`);
   $('dict-ok').onclick = () => {
-    try { window.__memLS.setItem(NOTICE_KEY, '1'); } catch (_) {}
+    try { local.setItem(NOTICE_KEY, '1'); } catch (_) {}
     closeModal(); begin();
   };
 }

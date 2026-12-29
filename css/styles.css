@@ -125,7 +125,6 @@
   .wordmark { font-family: 'Optima', 'Century Gothic', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: var(--fs-md); letter-spacing: 0.24em; background: var(--sunset-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; flex-shrink: 0; }
   /* The seven view tabs are the widest thing in the top bar, so they keep their width and
      the project title gives way instead. */
-  .topbar-views { flex: 0 0 auto; }
   .studio-body { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
   .tome-pane { position: relative; width: var(--tome-w, 256px); background: var(--bg-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
   .workspace-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-0); overflow: hidden; position: relative; }
@@ -175,7 +174,6 @@
   }
   /* Phone-only items show on landscape phones too (see the phone header block below). */
   @media (min-width: 641px) and (min-height: 521px), (min-width: 1025px), (min-width: 641px) and (orientation: portrait), (min-width: 641px) and (pointer: fine), (min-width: 641px) and (pointer: none) {
-    .phone-only { display: none !important; }
   }
 
   .tome-row.active .tome-ico { color: var(--cyan); }
@@ -466,7 +464,7 @@
   /* Tablet Breakpoint (<= 1024px): Slide-over drawers & stacked split-screen */
   @media (max-width: 1024px) {
     /* Below this the tab strip can only show two of seven views, so the bottom bar takes over. */
-    .topbar-views, .mobile-hide { display: none !important; }
+    .mobile-hide { display: none !important; }
     .mobile-bottom-nav { display: flex; }
     .tome-pane, .inspector-pane { position: fixed; top: calc(50px + env(safe-area-inset-top, 0px)); bottom: 0; z-index: 60; box-shadow: var(--shadow); }
     .tome-pane { left: 0; width: min(290px, 84vw); padding-left: env(safe-area-inset-left, 0px); }
@@ -762,8 +760,8 @@
      heavy (chips, small inline buttons), the visible shape stays compact and an invisible
      ::after extends the area that answers a tap. */
   @media (hover: none) and (pointer: coarse) {
-    .tap-ext, .linked-pill, .stat-btn, .tome-sec > button, .tome-row [data-edit-col] { position: relative; }
-    .tap-ext::after, .linked-pill::after, .stat-btn::after, .tome-sec > button::after, .tome-row [data-edit-col]::after { content: ''; position: absolute; inset: -8px -4px; }
+    .linked-pill, .stat-btn, .tome-sec > button, .tome-row [data-edit-col] { position: relative; }
+    .linked-pill::after, .stat-btn::after, .tome-sec > button::after, .tome-row [data-edit-col]::after { content: ''; position: absolute; inset: -8px -4px; }
     .linked-pill { min-height: 32px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
     #ed-linked-strip { row-gap: var(--sp-3); column-gap: var(--sp-2); padding-bottom: var(--sp-1); }
     .editor-statusbar { min-height: var(--tap); }
@@ -1159,7 +1157,6 @@
     #btn-file { display: none; }
     .input.proj-title { flex: 0 1 auto; width: auto; min-width: 48px; max-width: 100%; field-sizing: content; text-overflow: ellipsis; padding: 3px 4px 3px 8px; }
     #btn-projects { order: 1; flex: none; min-width: var(--tap); padding: 0; margin-left: -6px; background: transparent; border-color: transparent; justify-content: center; }
-    #btn-projects .proj-stack { display: none; }
     #btn-projects .proj-chev { display: block; color: var(--text-2); }
     #btn-find, .studio-btn { flex: none; min-width: var(--tap); padding: 0; justify-content: center; margin-left: 0; }
     .hdr-ico { display: block; }
@@ -1770,3 +1767,10 @@
   /* A phone on its side: the list needs the height more than the sort row does. */
   @media (max-height: 480px) and (max-width: 1024px) { .np-top { padding-block: 2px; } #np-when { display: none; } .np-picked { display: none; }
     .np-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; } .np-list, .np-bar { grid-column: 1 / -1; } }
+
+  /* Storage problems at startup (js/ui/startup-problem.js) */
+  .memory-notice { position: fixed; right: 16px; bottom: 44px; z-index: 99999; max-width: min(360px, calc(100vw - 32px)); padding: 6px 12px; border-radius: 999px; background: #111; color: #fff; font: 12px system-ui; opacity: .85; pointer-events: none; }
+  .startup-problem { max-width: 560px; margin: 0 auto; padding: 18vh 20px 40px; line-height: 1.6; }
+  .startup-problem h1 { font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
+  .startup-problem h2 { margin: 32px 0 10px; font-size: var(--fs-md); }
+  .sp-others { display: flex; flex-wrap: wrap; gap: 8px; }

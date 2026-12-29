@@ -6,6 +6,7 @@ import { ManuscriptIndexer } from './indexer.js';
 import { createSampleProject } from './project-factory.js';
 import { Projects } from './registry.js';
 import { todayKey } from './utils.js';
+import { inMemory } from './storage.js';
 import { AutoBackup } from '../features/auto-backup.js';
 import { FileLink } from '../features/file-link.js';
 
@@ -97,9 +98,9 @@ function noteSession(doc, diff) {
   if (!S.sessionTimer) S.sessionTimer = setTimeout(() => { S.sessionTimer = null; if (S.sessionPending) { S.sessionPending = false; markMeta(); } }, SESSION_SAVE_MS);
 }
 
-// What the Tome's foot says once work is saved. The preview keeps everything in memory
-// and sets this flag, so there it says so.
-export const savedLabel = () => window.__fablePreview ? 'Saved until you reload' : 'Saved on this device';
+// What the Tome's foot says once work is saved. It says so when nothing is really
+// kept, as in the preview.
+export const savedLabel = () => inMemory ? 'Saved until you reload' : 'Saved on this device';
 
 export function scheduleSave() {
   const sp = $('save-pill');
@@ -108,7 +109,13 @@ export function scheduleSave() {
   S.saveTimer = setTimeout(() => void flushSaves(), 360);
 }
 
+// Set when the project couldn't be read at startup (ui/startup-problem.js). What's in
+// S.state then isn't the writer's, so it must never be stored.
+let halted = false;
+export function haltSaving() { halted = true; }
+
 export function flushSaves() {
+  if (halted) return S.saveChain;
   if (S.sessionPending) { S.sessionPending = false; delta.metaDirty = true; }
   if (S.saveTimer) { clearTimeout(S.saveTimer); S.saveTimer = null; }
   const snap = {
@@ -128,16 +135,16 @@ export function flushSaves() {
       AutoBackup.markDirty();
       const sp = $('save-pill');
       if (sp) { sp.textContent = savedLabel(); sp.className = 'green'; }
-    } catch (_) {
-      // Re-queue dirty IDs on failure and store emergency window.__memLS backup
+    } catch (err) {
+      console.warn('Fable couldn’t save:', err);
+      // Re-queue dirty IDs on failure and store an emergency copy
       if (snap.metaDirty) delta.metaDirty = true;
       snap.dirtyDocIds.forEach(id => delta.dirtyDocIds.add(id));
       snap.deletedDocIds.forEach(id => delta.deletedDocIds.add(id));
       snap.dirtySnapshotIds.forEach(id => delta.dirtySnapshotIds.add(id));
       snap.deletedSnapshotIds.forEach(id => delta.deletedSnapshotIds.add(id));
       snap.dirtyLogDates.forEach(d => delta.dirtyLogDates.add(d));
-      let kept = false;
-      try { window.__memLS.setItem(FableDB.backupKey(dbName), JSON.stringify(st)); kept = true; } catch (__) {}
+      const kept = FableDB.keepEmergency(st, dbName);
       const sp = $('save-pill');
       if (sp) { sp.textContent = kept ? 'Saved as an emergency copy' : 'Not saved: storage is full'; sp.className = kept ? 'gold' : 'danger'; }
     }

@@ -1,4 +1,5 @@
 // Sample/blank project factories and data migrations.
+import { newDoc } from './documents.js';
 import { DEFAULT_CRAFT, craftOf, isCraft } from './craft.js';
 import { DEFAULT_FORMAT, FORMATS } from './screenplay.js';
 import { uid } from './utils.js';
@@ -202,8 +203,8 @@ export function createBlankProject(projectType = DEFAULT_CRAFT, { scriptFormat }
       updatedAt: now
     },
     documents: [
-      { id: 'folder-ch1', title: c.script ? SCRIPT_START[FORMATS[scriptFormat] ? scriptFormat : DEFAULT_FORMAT] : `${c.folderNoun} 1`, category: 'manuscript', type: 'folder', parentId: null, order: 0, content: '', synopsis: '', status: 'Outline', pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: now },
-      { id: 'scene-start', title: `${c.docNoun} 1`, category: 'manuscript', type: 'scene', parentId: 'folder-ch1', order: 0, content: '', synopsis: '', status: 'Draft', pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: now }
+      newDoc({ id: 'folder-ch1', title: c.script ? SCRIPT_START[FORMATS[scriptFormat] ? scriptFormat : DEFAULT_FORMAT] : `${c.folderNoun} 1`, type: 'folder', status: 'Outline', updatedAt: now }),
+      newDoc({ id: 'scene-start', title: `${c.docNoun} 1`, parentId: 'folder-ch1', updatedAt: now })
     ],
     snapshots: [],
     writingLog: {}

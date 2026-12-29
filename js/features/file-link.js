@@ -267,7 +267,7 @@ async function openFromRead(r) {
     closeModal();
     if (linked.id === Projects.data.activeId) { leaveHome(); await FileLink.sync(); toast(`${name} is already open`); return; }
     await flushSaves();
-    const proj = await FableDB.load(linked.dbName);
+    const proj = await FableDB.tryLoad(linked.dbName);
     if (!proj?.meta) { toast(`Couldn't open "${linked.title}"`); return; }
     await activate(linked, proj); // checks the file for newer changes
     toast(`Opened ${name}`);

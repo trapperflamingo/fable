@@ -3,8 +3,9 @@ import { FableDB, LEGACY_DB, StorageHealth } from './core/db.js';
 import { ManuscriptIndexer } from './core/indexer.js';
 import { migrateProjectData } from './core/project-factory.js';
 import { Projects } from './core/registry.js';
-import { S, flushSaves } from './core/state.js';
-import { toast } from './core/dom.js';
+import { S, flushSaves, haltSaving, markDoc, markMeta, savedLabel } from './core/state.js';
+import { inMemory } from './core/storage.js';
+import { $, toast } from './core/dom.js';
 import { AutoBackup } from './features/auto-backup.js';
 import { maybeRemindBackup } from './features/backup.js';
 import { FileLink } from './features/file-link.js';
@@ -17,7 +18,24 @@ import { applyLayout, initPaneResizers } from './ui/layout.js';
 import { initCalmWriting } from './ui/calm-writing.js';
 import { loadLibrary, onLibraryError } from './core/prefs.js';
 import { renderStaticPopovers } from './ui/static-popovers.js';
+import { showMemoryNotice, showUnreadable } from './ui/startup-problem.js';
 import { offerTourOnce } from './ui/tour.js';
+
+// The open project, with a second try, because a database can be briefly out of reach just
+// after a phone wakes up. Undefined means it's there but can't be read.
+async function openLast(entry) {
+  for (const wait of [400, 1200, 0]) {
+    try { return await FableDB.load(entry.dbName); }
+    catch (err) { console.warn('Fable couldn’t read the project:', err); if (wait) await new Promise(r => setTimeout(r, wait)); }
+  }
+  return undefined;
+}
+// Stores a project that has never been stored. If that fails, all of it stays marked as
+// unsaved, so the Tome's foot says so and the next change tries again.
+async function saveNew() {
+  try { await FableDB.saveFull(S.state); }
+  catch (err) { console.warn('Fable couldn’t save:', err); markMeta(); S.state.documents.forEach(d => markDoc(d.id)); }
+}
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flushSaves(); });
 
@@ -40,20 +58,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (await loadNotes()) await takeStash();
   const entry = Projects.active();
   if (entry) {
+    const loaded = await openLast(entry);
+    // Stop here: carrying on would show the sample and save it over the writer's work.
+    if (loaded === undefined) { haltSaving(); showUnreadable(entry); return; }
     FableDB.useDb(entry.dbName);
-    const loaded = await FableDB.load();
     if (loaded) S.state = migrateProjectData(loaded);
-    else await FableDB.saveFull(S.state).catch(() => {});
+    else await saveNew();
   } else {
     // First run: start with the "Neon Tide" sample in the original database.
     FableDB.useDb(LEGACY_DB);
-    await FableDB.saveFull(S.state).catch(() => {});
+    await saveNew();
     Projects.data.activeId = Projects.add(LEGACY_DB, S.state).id;
     Projects.write();
     setFirstRun();
   }
   ManuscriptIndexer.indexAll(S.state.documents);
   bootUI();
+  if (inMemory) { showMemoryNotice(inMemory); $('save-pill').textContent = savedLabel(); }
   // First visit: offer the one-minute tour (once, as a toast), when the studio is in view.
   if (home) { goHome({ focusNote: action === 'note' }); document.addEventListener('fable:studio', () => offerTourOnce(), { once: true }); }
   else offerTourOnce();
@@ -68,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (life) {
     life.onBeforeQuit(async () => {
       try { await flushSaves(); await FileLink.flush(); await AutoBackup.beforeQuit(); }
-      catch (_) {} finally { life.quitReady(); }
+      catch (err) { console.warn('Fable couldn’t finish saving:', err); } finally { life.quitReady(); }
     });
     life.enableQuitHook();
   }

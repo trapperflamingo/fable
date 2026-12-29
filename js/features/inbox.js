@@ -5,6 +5,7 @@
 // prefers), become a research note (the idea as its text), or be deleted. All three are undoable, and turning an idea into a document takes it out
 // of the inbox.
 import { craftOf } from '../core/craft.js';
+import { newDoc } from '../core/documents.js';
 import { $, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { prefs } from '../core/prefs.js';
@@ -75,13 +76,12 @@ function promote(id, kind) {
   const c = craftOf(S.state.meta.projectType), active = getActiveDoc();
   const isScene = kind === 'scene', onPage = isScene && c.script && prefs().layout.noteIn === 'page', text = taken.idea.text;
   const parentId = isScene && active?.category === 'manuscript' ? (active.type === 'folder' ? active.id : active.parentId) : null;
-  const doc = {
+  const doc = newDoc({
     id: uid(isScene ? 'scene' : 'note'), title: titleFromIdea(taken.idea.text),
     category: isScene ? 'manuscript' : 'research', type: isScene ? 'scene' : 'note', parentId,
     order: S.state.documents.length, content: isScene && !onPage ? '' : text,
-    synopsis: isScene && !onPage ? text : '', status: isScene && !onPage ? 'Outline' : 'Draft',
-    pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: new Date().toISOString()
-  };
+    synopsis: isScene && !onPage ? text : '', status: isScene && !onPage ? 'Outline' : 'Draft'
+  });
   const add = () => {
     S.state.documents.push(doc); markDoc(doc.id);
     ManuscriptIndexer.indexAll(S.state.documents);

@@ -9,7 +9,6 @@
 export const TONES = ['gold', 'pink', 'violet', 'cyan', 'green', 'slate'];
 export const TONE_NAMES = { gold: 'Sunset Gold', pink: 'Flamingo Pink', violet: 'Neon Violet', cyan: 'Miami Cyan', green: 'Palm Green', slate: 'Slate' };
 export const toneVar = (t) => (t === 'slate' ? 'var(--text-2)' : `var(--${TONES.includes(t) ? t : 'cyan'})`);
-export const toneSoft = (t) => `color-mix(in srgb, ${toneVar(t)} 18%, transparent)`;
 
 /* ---------- Statuses ----------
    A document's status is stored by name, so renaming a status renames it on every

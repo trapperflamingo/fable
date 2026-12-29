@@ -4,6 +4,7 @@
 // Inspector, the Studio menu, and where the work is kept. Phones get their own five, since
 // the layout differs. It never starts by itself: the first visit offers it once, and it's
 // always in the Studio menu and the command palette. Esc or Skip ends it at any step.
+import { inMemory, local } from '../core/storage.js';
 import { leaveHome } from './home.js';
 import { $, isCompactViewport, toast } from '../core/dom.js';
 import { craftOf } from '../core/craft.js';
@@ -129,9 +130,9 @@ export function offerTourOnce(force = false) {
   if (navigator.webdriver && !force) return;
   let seen = false;
   if (force) { setTimeout(() => toast('New to Fable? Take the one-minute tour.', 'Start tour', startTour), 0); return; }
-  try { seen = localStorage.getItem(SEEN_KEY) === '1'; localStorage.setItem(SEEN_KEY, '1'); } catch { seen = true; }
+  // Where nothing is kept, it would be offered every time.
+  try { seen = !!inMemory || local.getItem(SEEN_KEY) === '1'; local.setItem(SEEN_KEY, '1'); } catch { seen = true; }
   if (seen) return;
   setTimeout(() => toast('New to Fable? Take the one-minute tour.', 'Start tour', startTour), 1200);
 }
 
-export const _tourState = () => state; // for tests

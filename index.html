@@ -175,16 +175,16 @@
 <input id="file-import" type="file" accept=".fable,.fablebackup,.json" class="hidden" />
 <input id="file-restore" type="file" accept=".fablebackup,.fable,.json" class="hidden" />
 
-<script src="js/preview-shim.js"></script>
 <script type="module" src="js/main.js"></script>
 <script>
   // Offline/installable support on the web. The desktop app serves files locally and skips
   // this, and sandboxed preview frames refuse service workers, where registration simply
   // rejects and Fable carries on online-only.
-  if (location.protocol.startsWith('http') && !window.fableDesktop && 'serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    });
+  // Asking for it at all throws in the strictest frames.
+  let workers = null;
+  try { workers = navigator.serviceWorker; } catch (_) {}
+  if (location.protocol.startsWith('http') && !window.fableDesktop && workers) {
+    window.addEventListener('load', () => { workers.register('sw.js').catch(() => {}); });
   }
 </script>
 </body>

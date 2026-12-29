@@ -34,18 +34,8 @@ export function browserFilesSupported(w = typeof window !== 'undefined' ? window
 }
 
 /* ---------- Handle storage ---------- */
-let dbp = null;
-function db() {
-  if (!dbp) dbp = new Promise((res, rej) => {
-    const req = window.__memIDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'id' }); };
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => { dbp = null; rej(req.error); };
-  });
-  return dbp;
-}
 async function tx(mode, fn) {
-  const d = await db();
+  const d = await openDb(DB_NAME, { [STORE]: 'id' });
   return new Promise((res, rej) => {
     const t = d.transaction(STORE, mode), st = t.objectStore(STORE);
     let out;

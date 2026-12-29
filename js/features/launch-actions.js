@@ -14,6 +14,7 @@
 // decoded and re-encoded, never stored as received.
 //
 // Afterwards the address is put back to plain index.html, so a reload doesn't repeat it.
+import { newDoc } from '../core/documents.js';
 import { toast } from '../core/dom.js';
 import { IMAGES_PER_NOTE } from '../core/images.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -72,11 +73,7 @@ async function fileShare(share) {
   const images = share.files.filter(f => /^image\//.test(f.type));
   if (images.length) {
     const title = (String(share.title || '').trim() || `Shared ${images.length === 1 ? 'image' : 'images'} · ${new Date().toLocaleDateString()}`).slice(0, 80);
-    const doc = {
-      id: uid('note'), title, category: 'research', type: 'note', parentId: null, order: S.state.documents.length,
-      content: '', synopsis: '', status: 'Draft', pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {},
-      updatedAt: new Date().toISOString()
-    };
+    const doc = newDoc({ id: uid('note'), title, category: 'research', type: 'note', order: S.state.documents.length });
     S.state.documents.push(doc); markDoc(doc.id);
     ManuscriptIndexer.indexAll(S.state.documents);
     const n = await addImages(doc.id, images);

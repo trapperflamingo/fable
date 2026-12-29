@@ -1,4 +1,5 @@
 // Core actions: views, panes, selection, documents, snapshots, theme.
+import { newDoc } from '../core/documents.js';
 import { craftOf } from '../core/craft.js';
 import { $, isCompactViewport, toast } from '../core/dom.js';
 import { setInspectorOpen } from './layout.js';
@@ -116,7 +117,7 @@ export function createDoc(cat, type, init = null) {
   const id = uid(type);
   const c = craftOf(S.state.meta.projectType);
   const title = type === 'folder' ? c.newFolderTitle : cat !== 'manuscript' ? `New ${itemNameOf(S.state.meta, cat)}` : c.newDocTitle;
-  const doc = { id, title, category: cat, type, parentId, order: S.state.documents.length, content: '', synopsis: '', status: 'Draft', pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: new Date().toISOString() };
+  const doc = newDoc({ id, title, category: cat, type, parentId, order: S.state.documents.length });
   if (init) {
     if (init.title) doc.title = init.title;
     ['content', 'synopsis', 'beatLabel'].forEach(k => { if (init[k]) doc[k] = init[k]; });
@@ -197,6 +198,5 @@ export function setTypography(patch) {
   if (!saved) toast('Couldn’t save to all projects: this device’s storage is full');
   markMeta(); applyTypography();
 }
-export function setFont(f) { setTypography({ font: f }); }
 
 export function setSize(sz) { setTypography({ sizePx: { sm: 15, md: 17, lg: 20 }[sz] || 17 }); }

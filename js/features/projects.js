@@ -51,7 +51,7 @@ export async function openProject(id) {
   const entry = Projects.get(id);
   if (!entry || id === Projects.data.activeId) { closeModal(); leaveHome(); return; }
   await flushSaves();
-  const proj = await FableDB.load(entry.dbName);
+  const proj = await FableDB.tryLoad(entry.dbName);
   if (!proj?.meta) { toast(`Couldn't open "${entry.title}"`); return; }
   closeModal();
   await activate(entry, proj);
@@ -72,11 +72,11 @@ export async function createProject(proj, { file = null } = {}) {
 
 export async function loadProjectData(id) {
   if (id === Projects.data.activeId) { await flushSaves(); return S.state; }
-  const e = Projects.get(id); return e ? FableDB.load(e.dbName) : null;
+  const e = Projects.get(id); return e ? FableDB.tryLoad(e.dbName) : null;
 }
 
 export async function duplicateProject(id) {
-  const src = await loadProjectData(id); if (!src) return;
+  const src = await loadProjectData(id); if (!src) { toast('Couldn’t read that project, so it wasn’t copied'); return; }
   const copy = JSON.parse(JSON.stringify(src));
   copy.meta.title = `${src.meta.title || 'Untitled'} (Copy)`;
   copy.meta.updatedAt = new Date().toISOString();
@@ -85,7 +85,7 @@ export async function duplicateProject(id) {
 }
 
 export async function exportProject(id) {
-  const p = await loadProjectData(id); if (!p) return;
+  const p = await loadProjectData(id); if (!p) { toast('Couldn’t read that project, so it wasn’t exported'); return; }
   downloadBlob(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }), `${p.meta.title || 'fable'}.fable`);
   toast('Exported .fable archive');
 }
@@ -96,8 +96,10 @@ export async function deleteProject(id) {
     await flushSaves();
     const next = Projects.list().find(p => p.id !== id);
     if (next) {
-      const proj = await FableDB.load(next.dbName);
-      if (proj?.meta) await activate(next, proj, { stay: true });
+      const proj = await FableDB.tryLoad(next.dbName);
+      // Something has to be open, so if the next one won't open, nothing is deleted.
+      if (!proj?.meta) { toast(`“${entry.title}” wasn’t deleted, because “${next.title}” couldn’t be opened in its place`); return; }
+      await activate(next, proj, { stay: true });
     } else {
       // Deleting the only project: replace it with a fresh blank one.
       const dbName = Projects.newDbName(), blank = createBlankProject();

@@ -1,9 +1,9 @@
 // Smaller dialogs: lenses, beats, comments, plotlines, edges, collections.
+import { newDoc } from '../core/documents.js';
 import { templatesFor } from '../core/beat-templates.js';
 import { $, toast } from '../core/dom.js';
 import { customFieldsOf, firstStatus, labelsOf, statusNames } from '../core/customize.js';
 import { libraryItems } from '../core/prefs.js';
-import { ManuscriptIndexer } from '../core/indexer.js';
 import { craftOf } from '../core/craft.js';
 import { S, delta, getActiveDoc, getAllTags, getCollectionDocs, getDoc, getManuscriptScenes, markDoc, markMeta, scheduleSave } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
@@ -63,10 +63,10 @@ export function openBeatModal() {
       const d = getActiveDoc(); if (d) { d.beatLabel = b.dataset.pinBeat; markDoc(d.id); renderInspector(); closeModal(); toast(`Pinned "${d.beatLabel}"`); }
     });
     $('bt-scaffold').onclick = () => {
-      const fid = uid('folder'), now = new Date().toISOString();
-      const created = [{ id: fid, title: tpl.name, category: 'manuscript', type: 'folder', parentId: null, order: S.state.documents.length, content: '', synopsis: tpl.desc, status: firstStatus(S.state.meta), pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: now }];
+      const fid = uid('folder'), status = firstStatus(S.state.meta);
+      const created = [newDoc({ id: fid, title: tpl.name, type: 'folder', order: S.state.documents.length, synopsis: tpl.desc, status })];
       tpl.beats.forEach((b, i) => {
-        created.push({ id: uid('scene'), title: `${i + 1}. ${b.name}`, category: 'manuscript', type: 'scene', parentId: fid, order: i, content: '', synopsis: b.prompt, status: firstStatus(S.state.meta), pov: '', storyDate: '', beatLabel: b.name, tags: [], comments: [], plotNotes: {}, updatedAt: now });
+        created.push(newDoc({ id: uid('scene'), title: `${i + 1}. ${b.name}`, parentId: fid, order: i, synopsis: b.prompt, status, beatLabel: b.name }));
       });
       const ids = new Set(created.map(d => d.id));
       const add = () => { created.forEach(d => { S.state.documents.push(d); markDoc(d.id); }); refreshAll(); };

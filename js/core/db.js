@@ -1,4 +1,5 @@
 // IndexedDB storage: one database per project, 4 stores each.
+import { closeDb, idb, keepLocal, local, openDb, transact } from './storage.js';
 
 /* ==========================================================================
    3. NORMALIZED INDEXEDDB v2 (4 STORES + LEGACY MIGRATION)
@@ -33,85 +34,71 @@ export const StorageHealth = {
   }
 };
 
+const STORES = { meta: 'key', documents: 'id', snapshots: 'id', writingLog: 'date' };
+const emergencies = new Set(); // projects with an emergency copy newer than their database
+
 export const FableDB = {
   name: LEGACY_DB,
-  conns: new Map(),
-  get db() { return this.conns.get(this.name) || null; },
   useDb(name) { this.name = name; },
   backupKey(name = this.name) { return name === LEGACY_DB ? LEGACY_BACKUP_KEY : `fable_backup_${name}`; },
-  close(name) { const c = this.conns.get(name); if (c) { c.close(); this.conns.delete(name); } },
+  open(name = this.name) { return openDb(name, STORES); },
+  close: closeDb,
   deleteDb(name) {
-    this.close(name);
-    try { window.__memLS.removeItem(this.backupKey(name)); } catch (_) {}
+    closeDb(name); this.dropEmergency(name);
     return new Promise((res) => {
-      const req = window.__memIDB.deleteDatabase(name);
+      const req = idb.deleteDatabase(name);
       req.onsuccess = req.onerror = req.onblocked = () => res();
     });
   },
-  open(name = this.name) {
-    if (this.conns.has(name)) return Promise.resolve(this.conns.get(name));
-    return new Promise((res, rej) => {
-      if (typeof window.__memIDB === 'undefined') return rej(new Error('IndexedDB unavailable'));
-      const req = window.__memIDB.open(name, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
-        if (!db.objectStoreNames.contains('documents')) db.createObjectStore('documents', { keyPath: 'id' });
-        if (!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', { keyPath: 'id' });
-        if (!db.objectStoreNames.contains('writingLog')) db.createObjectStore('writingLog', { keyPath: 'date' });
-      };
-      req.onsuccess = () => {
-        const db = req.result;
-        db.onversionchange = () => { db.close(); this.conns.delete(name); };
-        this.conns.set(name, db); res(db);
-      };
-      req.onerror = () => rej(req.error);
-    });
+  // When a save fails, the whole project goes here instead, and load() prefers it, because
+  // it's newer than the database. It's dropped once a save works.
+  keepEmergency(state, name = this.name) {
+    if (!keepLocal(this.backupKey(name), JSON.stringify({ ...state, emergencyAt: new Date().toISOString() }))) return false;
+    emergencies.add(name); return true;
   },
+  dropEmergency(name) {
+    emergencies.delete(name);
+    try { local.removeItem(this.backupKey(name)); } catch (_) { /* nothing to drop */ }
+  },
+  // The project, or null if there's nothing stored under that name. Throws if it's there but
+  // can't be read: never take that for an empty project, or saving would write over it.
   async load(name = this.name) {
-    try {
-      const db = await this.open(name);
-      const getOne = (store, key) => new Promise((res, rej) => {
-        const r = db.transaction(store, 'readonly').objectStore(store).get(key);
-        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-      });
-      const getAll = (store) => new Promise((res, rej) => {
-        const r = db.transaction(store, 'readonly').objectStore(store).getAll();
-        r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error);
-      });
-      const metaRow = await getOne('meta', 'current');
-      if (metaRow?.value) {
-        const [documents, snapshots, logRows] = await Promise.all([getAll('documents'), getAll('snapshots'), getAll('writingLog')]);
-        const writingLog = {};
-        logRows.forEach(r => { writingLog[r.date] = r.words; });
-        return { version: 2, meta: metaRow.value, documents, snapshots, writingLog };
-      }
-    } catch (_) {}
-    try {
-      const raw = window.__memLS.getItem(this.backupKey(name));
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.meta && Array.isArray(parsed.documents)) {
-          await this.saveFull(parsed, name).catch(() => {});
-          return parsed;
-        }
-      }
-    } catch (_) {}
-    return null;
+    let copy = null;
+    try { copy = JSON.parse(local.getItem(this.backupKey(name)) || 'null'); } catch (_) { /* damaged: use the database */ }
+    if (!copy?.meta || !Array.isArray(copy.documents)) copy = null;
+    if (!copy?.emergencyAt) {
+      const stored = await this.read(name);
+      if (stored || !copy) return stored;
+    }
+    const { emergencyAt, ...proj } = copy;
+    proj.snapshots ||= [];
+    try { await this.saveFull(proj, name); } catch (_) { emergencies.add(name); }
+    return proj;
+  },
+  // For looking into a project where null is answer enough.
+  async tryLoad(name) {
+    try { return await this.load(name); }
+    catch (err) { console.warn(`Fable couldn't read ${name}:`, err); return null; }
+  },
+  read(name) {
+    return transact(name, STORES, 'readonly', (tx) => {
+      const meta = tx.objectStore('meta').get('current');
+      const [documents, snapshots, log] = ['documents', 'snapshots', 'writingLog'].map(s => tx.objectStore(s).getAll());
+      return () => (meta.result?.value ? {
+        version: 2, meta: meta.result.value, documents: documents.result, snapshots: snapshots.result,
+        writingLog: Object.fromEntries(log.result.map(r => [r.date, r.words]))
+      } : null);
+    });
   },
   async saveFull(state, name = this.name) {
-    const db = await this.open(name);
-    return new Promise((res, rej) => {
-      const tx = db.transaction(['meta', 'documents', 'snapshots', 'writingLog'], 'readwrite');
+    await transact(name, STORES, 'readwrite', (tx) => {
+      const replace = (store, rows) => { const s = tx.objectStore(store); s.clear(); rows.forEach(r => s.put(r)); };
       tx.objectStore('meta').put({ key: 'current', value: state.meta });
-      const ds = tx.objectStore('documents'); ds.clear();
-      state.documents.forEach(d => ds.put(d));
-      const ss = tx.objectStore('snapshots'); ss.clear();
-      state.snapshots.forEach(s => ss.put(s));
-      const ls = tx.objectStore('writingLog'); ls.clear();
-      Object.entries(state.writingLog || {}).forEach(([date, words]) => ls.put({ date, words }));
-      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      replace('documents', state.documents);
+      replace('snapshots', state.snapshots);
+      replace('writingLog', Object.entries(state.writingLog || {}).map(([date, words]) => ({ date, words })));
     });
+    this.dropEmergency(name);
   },
   async saveDelta(state, delta, name = this.name) {
     const stores = [];
@@ -120,25 +107,17 @@ export const FableDB = {
     if (delta.dirtySnapshotIds.size || delta.deletedSnapshotIds.size) stores.push('snapshots');
     if (delta.dirtyLogDates.size) stores.push('writingLog');
     if (!stores.length) return;
-    const db = await this.open(name);
-    return new Promise((res, rej) => {
-      const tx = db.transaction(stores, 'readwrite');
+    await transact(name, STORES, 'readwrite', (tx) => {
+      const change = (store, dirty, gone, rows) => {
+        const s = tx.objectStore(store);
+        dirty.forEach(id => { const row = rows.find(x => x.id === id); if (row) s.put(row); });
+        gone.forEach(id => s.delete(id));
+      };
       if (delta.metaDirty) tx.objectStore('meta').put({ key: 'current', value: state.meta });
-      if (delta.dirtyDocIds.size || delta.deletedDocIds.size) {
-        const ds = tx.objectStore('documents');
-        delta.dirtyDocIds.forEach(id => { const d = state.documents.find(x => x.id === id); if (d) ds.put(d); });
-        delta.deletedDocIds.forEach(id => ds.delete(id));
-      }
-      if (delta.dirtySnapshotIds.size || delta.deletedSnapshotIds.size) {
-        const ss = tx.objectStore('snapshots');
-        delta.dirtySnapshotIds.forEach(id => { const s = state.snapshots.find(x => x.id === id); if (s) ss.put(s); });
-        delta.deletedSnapshotIds.forEach(id => ss.delete(id));
-      }
-      if (delta.dirtyLogDates.size) {
-        const ls = tx.objectStore('writingLog');
-        delta.dirtyLogDates.forEach(date => ls.put({ date, words: state.writingLog[date] || 0 }));
-      }
-      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
-    });
+      if (stores.includes('documents')) change('documents', delta.dirtyDocIds, delta.deletedDocIds, state.documents);
+      if (stores.includes('snapshots')) change('snapshots', delta.dirtySnapshotIds, delta.deletedSnapshotIds, state.snapshots);
+      if (stores.includes('writingLog')) { const s = tx.objectStore('writingLog'); delta.dirtyLogDates.forEach(date => s.put({ date, words: state.writingLog[date] || 0 })); }
+    }, stores);
+    if (emergencies.has(name)) this.dropEmergency(name);
   }
 };

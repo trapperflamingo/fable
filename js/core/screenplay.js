@@ -19,7 +19,6 @@
 
 import { stripEmphasis } from './inline-format.js';
 
-export const ELEMENTS = ['scene', 'action', 'character', 'paren', 'dialogue', 'transition'];
 export const ELEMENT_LABELS = { scene: 'Scene Heading', action: 'Action', character: 'Character', paren: 'Parenthetical', dialogue: 'Dialogue', transition: 'Transition' };
 
 export const FORMATS = {
@@ -346,7 +345,6 @@ export function formatRuntime(minutes) {
   if (h) return `${h} hr ${m} min`;
   return s && m < 10 ? `${m}:${String(s).padStart(2, '0')}` : `${Math.round(total / 60)} min`;
 }
-export const pagesLabel = (p) => { const r = Math.round(p * 8) / 8; return `${formatEighths(Math.round(r * 8)) || '0'} ${r > 1 || r === 0 ? 'pages' : 'page'}`; };
 
 // The whole script as one run of elements, in manuscript order. Each element remembers its
 // scene; TV formats add their act headings, each starting a new page. Items are the Tome's

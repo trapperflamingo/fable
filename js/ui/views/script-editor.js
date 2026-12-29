@@ -37,7 +37,6 @@ const EXTENSIONS = ['V.O.', 'O.S.', 'O.C.', "CONT'D"];
 const SCENE_START = /^(int|ext|est|i\/e|int\.?\/ext)[.\s]/i;
 const GAP_IN = 0.4; // space between page sheets, in inches
 
-export const isScriptDoc = (doc) => !!doc && doc.category === 'manuscript' && doc.type !== 'folder';
 
 export function scriptToolbarHtml() {
   const s = S.state.meta.settings, fmt = formatOf(S.state.meta.scriptFormat);

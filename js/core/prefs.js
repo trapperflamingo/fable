@@ -18,6 +18,7 @@
 // clean* functions below, so a damaged or hand-edited file can't put a bad value in front
 // of the app. Unknown keys are dropped; out-of-range numbers are clamped.
 import { FONTS, TYPE_DEFAULTS, TYPE_DEFAULTS_KEY, typographyOf } from './customize.js';
+import { local, transact } from './storage.js';
 
 export const PREFS_KEY = 'fable_prefs_v1';
 export const PREFS_VERSION = 1;
@@ -248,10 +249,10 @@ let libraryLoaded = false;
 export function prefs() {
   if (cache) return cache;
   let raw = null;
-  try { raw = JSON.parse(window.__memLS.getItem(PREFS_KEY) || 'null'); } catch (_) { raw = null; }
+  try { raw = JSON.parse(local.getItem(PREFS_KEY) || 'null'); } catch (_) { raw = null; }
   if (!raw) {
     // Text defaults saved before this store existed become the all-projects text.
-    try { const t = JSON.parse(window.__memLS.getItem(TYPE_DEFAULTS_KEY) || 'null'); if (t) raw = { typography: t }; } catch (_) {}
+    try { const t = JSON.parse(local.getItem(TYPE_DEFAULTS_KEY) || 'null'); if (t) raw = { typography: t }; } catch (_) {}
   }
   cache = cleanPrefs(raw);
   // Before the library moved to IndexedDB it was stored here; keep it until it's carried over.
@@ -261,30 +262,9 @@ export function prefs() {
 
 /* ---------- The library's own database ---------- */
 const LIB_DB = 'fable_library', LIB_STORE = 'kv', LIB_KEY = 'library';
-let libConn = null;
-function libOpen() {
-  if (libConn) return Promise.resolve(libConn);
-  return new Promise((res, rej) => {
-    if (typeof window.__memIDB === 'undefined') return rej(new Error('IndexedDB unavailable'));
-    const req = window.__memIDB.open(LIB_DB, 1);
-    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(LIB_STORE)) req.result.createObjectStore(LIB_STORE, { keyPath: 'key' }); };
-    req.onsuccess = () => { libConn = req.result; libConn.onversionchange = () => { libConn.close(); libConn = null; }; res(libConn); };
-    req.onerror = () => rej(req.error);
-    req.onblocked = () => rej(new Error('blocked'));
-  });
-}
-async function libGet() {
-  const db = await libOpen();
-  return new Promise((res, rej) => { const r = db.transaction(LIB_STORE, 'readonly').objectStore(LIB_STORE).get(LIB_KEY); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(r.error); });
-}
-async function libPut(value) {
-  const db = await libOpen();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(LIB_STORE, 'readwrite');
-    tx.objectStore(LIB_STORE).put({ key: LIB_KEY, value });
-    tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => rej(tx.error || new Error('write failed'));
-  });
-}
+const LIB_STORES = { [LIB_STORE]: 'key' };
+const libGet = () => transact(LIB_DB, LIB_STORES, 'readonly', (tx) => { const r = tx.objectStore(LIB_STORE).get(LIB_KEY); return () => (r.result ? r.result.value : null); });
+const libPut = (value) => transact(LIB_DB, LIB_STORES, 'readwrite', (tx) => { tx.objectStore(LIB_STORE).put({ key: LIB_KEY, value }); }).then(() => true);
 const libErrorListeners = new Set();
 export const onLibraryError = (fn) => { libErrorListeners.add(fn); return () => libErrorListeners.delete(fn); };
 // Writes queue one after another, so an older write can't land after a newer one.
@@ -318,7 +298,7 @@ function writeLocal() {
   const { _lsLibrary, ...rest } = p;
   // Without the database, the library stays here as it always was.
   const out = libraryLoaded ? { ...rest, library: undefined } : rest;
-  window.__memLS.setItem(PREFS_KEY, JSON.stringify(out));
+  local.setItem(PREFS_KEY, JSON.stringify(out));
 }
 // Returns false when storage refuses the write (usually because it's full), so callers can
 // say so instead of pretending it saved. The library's write finishes on its own a moment

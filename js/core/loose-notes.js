@@ -5,6 +5,7 @@
 // A deleted note waits 30 days before it's really gone. No DOM code lives here; the panel,
 // the editor and sending a note to a project are in features/loose-notes-ui.js.
 import { SAFE_ID } from './sanitize.js';
+import { keepLocal, local, transact } from './storage.js';
 import { uid } from './utils.js';
 import { AutoBackup } from '../features/auto-backup.js';
 
@@ -12,35 +13,22 @@ export const NOTES_FORMAT = 'fable-loose-notes';
 export const NOTE_MAX_CHARS = 100000;
 export const NOTES_MAX = 5000;
 const KEEP_DELETED_MS = 30 * 86400000;
-const DB = 'fable_notes', STORE = 'notes';
+const DB = 'fable_notes', STORE = 'notes', STORES = { [STORE]: 'id' };
 
-let all = new Map(), conn = null, queue = Promise.resolve();
+let all = new Map(), queue = Promise.resolve(true);
 const listeners = new Set(), errorListeners = new Set();
 export const onNotesChanged = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 export const onNotesError = (fn) => { errorListeners.add(fn); return () => errorListeners.delete(fn); };
 const changed = () => listeners.forEach(fn => fn());
 
-function open() {
-  if (conn) return Promise.resolve(conn);
-  return new Promise((res, rej) => {
-    if (typeof window.__memIDB === 'undefined') return rej(new Error('IndexedDB unavailable'));
-    const req = window.__memIDB.open(DB, 1);
-    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'id' }); };
-    req.onsuccess = () => { conn = req.result; conn.onversionchange = () => { conn.close(); conn = null; }; res(conn); };
-    req.onerror = () => rej(req.error);
-    req.onblocked = () => rej(new Error('blocked'));
-  });
-}
 // Writes go one after another, so an older version of a note can't land after a newer one.
 function write(work) {
   AutoBackup.markDirty();
-  queue = queue.then(open).then(db => new Promise((res, rej) => {
-    const tx = db.transaction([STORE], 'readwrite');
-    work(tx.objectStore(STORE));
-    tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error('write failed'));
-  })).catch(err => { errorListeners.forEach(fn => fn(err)); });
+  queue = queue.then(() => transact(DB, STORES, 'readwrite', tx => { work(tx.objectStore(STORE)); }))
+    .then(() => true, err => { errorListeners.forEach(fn => fn(err)); return false; });
   return queue;
 }
+// Whether the last write worked, once it's finished.
 export const notesSaved = () => queue;
 
 const iso = (v, or) => (typeof v === 'string' && Date.parse(v) ? new Date(v).toISOString() : or);
@@ -60,8 +48,7 @@ export const cleanNotes = (list) => (Array.isArray(list) ? list.slice(0, NOTES_M
 export async function loadNotes() {
   await queue;
   try {
-    const db = await open();
-    const rows = await new Promise((res, rej) => { const r = db.transaction([STORE], 'readonly').objectStore(STORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+    const rows = await transact(DB, STORES, 'readonly', (tx) => { const r = tx.objectStore(STORE).getAll(); return () => r.result; });
     all = new Map(cleanNotes(rows).map(n => [n.id, n]));
     const old = [...all.values()].filter(n => n.deletedAt && Date.now() - Date.parse(n.deletedAt) > KEEP_DELETED_MS);
     if (old.length) { old.forEach(n => all.delete(n.id)); void write(s => old.forEach(n => s.delete(n.id))); }
@@ -88,15 +75,17 @@ const each = (ids, change) => putAll(ids.map(id => all.get(id)).filter(Boolean).
 // also set down in local storage, which is immediate, and picked up the next time.
 const STASH = 'fable_notes_unsaved';
 export function stashNote(id, text) {
-  try { const s = JSON.parse(window.__memLS.getItem(STASH) || '{}'); s[id] = String(text).slice(0, NOTE_MAX_CHARS); window.__memLS.setItem(STASH, JSON.stringify(s)); } catch (_) {}
+  let s = null;
+  try { s = JSON.parse(local.getItem(STASH)); } catch (_) { /* damaged: start again */ }
+  keepLocal(STASH, JSON.stringify({ ...s, [id]: String(text).slice(0, NOTE_MAX_CHARS) }));
 }
 export async function takeStash() {
   let s = null;
-  try { s = JSON.parse(window.__memLS.getItem(STASH) || 'null'); } catch (_) {}
+  try { s = JSON.parse(local.getItem(STASH) || 'null'); } catch (_) { /* damaged */ }
   if (!s || typeof s !== 'object') return;
   Object.entries(s).forEach(([id, text]) => { if (SAFE_ID.test(id) && typeof text === 'string') saveNote(id, text); });
-  await notesSaved();
-  try { window.__memLS.removeItem(STASH); } catch (_) {}
+  // If they couldn't be stored, they wait here for the next time.
+  if (await notesSaved()) try { local.removeItem(STASH); } catch (_) { /* it's harmless */ }
 }
 
 // Makes a note, or changes the text of one. Returns null for an empty or surplus note.

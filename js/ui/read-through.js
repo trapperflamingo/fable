@@ -15,7 +15,7 @@ import { craftOf } from '../core/craft.js';
 import { $ } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { S, getManuscriptOutline } from '../core/state.js';
-import { countWords, esc, verseBlocks } from '../core/utils.js';
+import { esc, verseBlocks } from '../core/utils.js';
 import { selectDoc, setView } from './actions.js';
 import { bindReadThroughComments, markExistingComments } from './rt-comment.js';
 import { emphasisHtml } from '../core/inline-format.js';

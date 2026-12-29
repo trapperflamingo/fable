@@ -8,6 +8,7 @@
 //
 // S.picked holds the ids. A range skips folders, because moving a folder moves everything
 // in it, including scenes that weren't chosen; a folder is only picked by clicking it.
+import { newDoc } from '../core/documents.js';
 import { $, announce, toast } from '../core/dom.js';
 import { craftOf } from '../core/craft.js';
 import { cleanTags } from '../core/sanitize.js';
@@ -198,7 +199,7 @@ function askNewTag() {
 function groupChosen() {
   const docs = chosen(true), first = docs[0]; if (!first) return;
   const c = craftOf(S.state.meta.projectType), sec = sectionOf(S.state.meta, first.category);
-  const folder = { id: uid('folder'), title: first.category === 'manuscript' ? c.newFolderTitle : `New ${sec?.item || 'Item'} Folder`, category: first.category, type: 'folder', parentId: first.parentId, order: 0, content: '', synopsis: '', status: statusNames(S.state.meta)[0], pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: new Date().toISOString() };
+  const folder = newDoc({ id: uid('folder'), title: first.category === 'manuscript' ? c.newFolderTitle : `New ${sec?.item || 'Item'} Folder`, category: first.category, type: 'folder', parentId: first.parentId, status: statusNames(S.state.meta)[0] });
   reorderDocs(docs.map(d => d.id), folder.id, 'inside', {
     add: () => {
       const sibs = S.state.documents.filter(d => !d.deleted && d.category === folder.category && d.parentId === folder.parentId).sort((a, b) => a.order - b.order);

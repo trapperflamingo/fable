@@ -1,10 +1,10 @@
 // Global event wiring.
 import { $, announce, downloadBlob, fitTitleInput, isCoarsePointer, isCompactViewport, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
-import { createBlankProject, createSampleProject } from '../core/project-factory.js';
+import { createSampleProject } from '../core/project-factory.js';
 import { BACKUP_FORMAT, sanitizeProject } from '../core/sanitize.js';
 import { SoundEngine } from '../core/sound.js';
-import { S, getDoc, markDoc, markMeta } from '../core/state.js';
+import { S, getDoc, markMeta } from '../core/state.js';
 import { esc } from '../core/utils.js';
 import { Projects } from '../core/registry.js';
 import { applyInspector } from './layout.js';
@@ -14,7 +14,7 @@ import { FileLink, openFileDialog, openFileModal, saveNow, saveProjectAs, showFi
 import { createProject, openNewProjectModal, openProject, openProjectsModal } from '../features/projects.js';
 import { UndoStack } from '../core/undo.js';
 import { openReadThrough } from './read-through.js';
-import { closeDrawers, createDoc, refreshAll, relabelForCraft, selectDoc, setTheme, setView, syncDrawerScrim, toggleInspectorPane, toggleTomePane } from './actions.js';
+import { closeDrawers, createDoc, relabelForCraft, selectDoc, setTheme, setView, syncDrawerScrim, toggleInspectorPane, toggleTomePane } from './actions.js';
 import { openCommandPalette } from './command-palette.js';
 import { openCompileModal } from './compile.js';
 import { openBetaReadersModal } from '../features/beta-copy.js';

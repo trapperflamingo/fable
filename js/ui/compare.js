@@ -172,4 +172,3 @@ export function openCompare(docId, older = null, newer = 'current') {
   if (view.older === view.newer) view.newer = 'current';
   draw();
 }
-export const _view = view; // for tests

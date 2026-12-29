@@ -1,5 +1,6 @@
 // Project registry: the list of projects on this device.
 import { FableDB, LEGACY_DB } from './db.js';
+import { idb, keepLocal, local } from './storage.js';
 import { countWords, uid } from './utils.js';
 import { AutoBackup } from '../features/auto-backup.js';
 
@@ -13,10 +14,10 @@ export const REGISTRY_KEY = 'fable_projects_v1';
 export const Projects = {
   data: { activeId: null, projects: [] },
   read() {
-    try { const r = JSON.parse(window.__memLS.getItem(REGISTRY_KEY) || 'null'); if (r && Array.isArray(r.projects)) return r; } catch (_) {}
+    try { const r = JSON.parse(local.getItem(REGISTRY_KEY) || 'null'); if (r && Array.isArray(r.projects)) return r; } catch (_) {}
     return null;
   },
-  write() { try { window.__memLS.setItem(REGISTRY_KEY, JSON.stringify(this.data)); } catch (_) {} },
+  write() { return keepLocal(REGISTRY_KEY, JSON.stringify(this.data)); }, // ensure() can rebuild it
   list() { return [...this.data.projects].sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))); },
   get(id) { return this.data.projects.find(p => p.id === id) || null; },
   active() { return this.get(this.data.activeId); },
@@ -65,13 +66,14 @@ export const Projects = {
     this.data = { activeId: null, projects: [] };
     let names = [LEGACY_DB];
     try {
-      if (window.__memIDB.databases) {
-        const dbs = await window.__memIDB.databases();
+      if (idb.databases) {
+        const dbs = await idb.databases();
         names = [...new Set([LEGACY_DB, ...dbs.map(d => d.name).filter(n => n && n.startsWith('fable_proj_'))])];
       }
     } catch (_) {}
     for (const n of names) {
-      const proj = await FableDB.load(n);
+      // One that can't be read right now still belongs on the list.
+      const proj = await FableDB.load(n).catch(() => ({ meta: { title: 'A project that couldn’t be read' } }));
       if (proj?.meta) this.add(n, proj);
       else if (n !== LEGACY_DB) FableDB.close(n);
     }

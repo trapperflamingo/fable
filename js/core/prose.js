@@ -119,9 +119,6 @@ function chunkBounds(text) {
   while ((m = CHUNK_END.exec(text)) !== null) { const e = m.index + m[0].length; if (e < text.length) b.push(e); }
   return b;
 }
-export function buildMirrorHtml(text, caret, settings, includeHeavyLenses, ttsRange) {
-  return buildMirrorChunks(text, caret, settings, includeHeavyLenses, ttsRange).map(c => `<span class="mc">${c.html}</span>`).join('');
-}
 // [{ text, html }], one per paragraph; joined, the texts give back the whole text.
 export function buildMirrorChunks(text, caret, settings, includeHeavyLenses, ttsRange) {
   if (!text) return [{ text: '', html: '\n' }];

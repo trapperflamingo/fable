@@ -4,7 +4,6 @@
 //   • Project templates: a whole project's shape (structure, sections, statuses, fields,
 //     settings, and optionally its text) to start new projects from.
 // Beat sheets are edited in the panel and offered alongside the built-in structures.
-import { craftOf } from '../core/craft.js';
 import { sectionOf, sectionsOf } from '../core/customize.js';
 import { $, toast } from '../core/dom.js';
 import { PROJECT_TEMPLATE_MAX_CHARS, addLibraryItem, cleanProjectTemplate, libraryInDatabase, libraryItems, prefs, saveLibrary, savePrefs } from '../core/prefs.js';
@@ -138,4 +137,3 @@ function getFirstScene(docs) {
   return docs.filter(d => d.category === 'manuscript' && d.type !== 'folder').sort((a, b) => (a.order || 0) - (b.order || 0))[0] || docs[0];
 }
 
-export const craftLabel = (id) => craftOf(id).label;

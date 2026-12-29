@@ -1,6 +1,7 @@
 // Loose notes on screen: the box and latest notes on Home, and sending notes to a project or
 // starting one from a note. The page that lists them all is ui/notes-page.js.
 import { craftOf } from '../core/craft.js';
+import { newDoc } from '../core/documents.js';
 import { FableDB } from '../core/db.js';
 import { $, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -129,8 +130,6 @@ export function growNote(id) {
 }
 
 /* ---- Into a project ---- */
-const newDoc = (over) => ({ title: '', category: 'manuscript', type: 'scene', parentId: null, order: 0, content: '', synopsis: '', status: 'Draft', pov: '', storyDate: '', beatLabel: '', tags: [], comments: [], plotNotes: {}, updatedAt: new Date().toISOString(), ...over });
-
 // Changes a project whether or not it's the open one. change(project, open) does the work
 // and returns what it touched: { docs, gone, meta }.
 async function changeProject(pid, change) {
@@ -144,7 +143,7 @@ async function changeProject(pid, change) {
     return true;
   }
   const entry = Projects.get(pid); if (!entry) return false;
-  const raw = await FableDB.load(entry.dbName); if (!raw?.meta) return false;
+  const raw = await FableDB.tryLoad(entry.dbName); if (!raw?.meta) return false;
   const proj = migrateProjectData(raw);
   change(proj, false);
   await FableDB.saveFull(proj, entry.dbName);

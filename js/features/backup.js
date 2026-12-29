@@ -21,13 +21,13 @@ export const SETTINGS_FORMAT = 'fable-settings';
 
 export async function buildBackupFile() {
   await flushSaves();
-  const items = [];
+  const items = [], missed = [];
   for (const e of Projects.list()) {
-    const proj = e.id === Projects.data.activeId ? S.state : await FableDB.load(e.dbName);
-    if (proj?.meta) items.push({ registryId: e.id, createdAt: e.createdAt || null, project: proj });
+    const proj = e.id === Projects.data.activeId ? S.state : await FableDB.tryLoad(e.dbName);
+    if (proj?.meta) items.push({ registryId: e.id, createdAt: e.createdAt || null, project: proj }); else missed.push(e.title);
   }
   return {
-    format: BACKUP_FORMAT, formatVersion: BACKUP_VERSION, app: 'Fable', deviceId: Projects.deviceId(), createdAt: new Date().toISOString(), projectCount: items.length, projects: items,
+    format: BACKUP_FORMAT, formatVersion: BACKUP_VERSION, app: 'Fable', deviceId: Projects.deviceId(), createdAt: new Date().toISOString(), projectCount: items.length, projects: items, ...(missed.length ? { missed } : {}),
     settings: { format: SETTINGS_FORMAT, version: 1, prefs: prefsForExport() },
     looseNotes: notesForBackup()
   };
@@ -41,6 +41,7 @@ export async function backupAllProjects() {
   Projects.data.lastBackupAt = file.createdAt; Projects.write();
   const notes = file.looseNotes.notes.length;
   toast(`Backed up ${items.length} project${items.length === 1 ? '' : 's'}${notes ? `, ${noteCount(notes)}` : ''} and your settings`);
+  if (file.missed) toast(`Not in this backup, because Fable couldn’t read it: ${file.missed.join(', ')}`);
   if (!$('modal-bg').classList.contains('hidden') && $('pj-backup')) openProjectsModal();
 }
 

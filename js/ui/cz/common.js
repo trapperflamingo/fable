@@ -44,4 +44,3 @@ export function switchRow(id, on, label, hint = '') {
     </button>`;
 }
 
-export const resetBtn = (id, label) => `<button class="btn btn-surface btn-sm" id="${id}">${label}</button>`;
