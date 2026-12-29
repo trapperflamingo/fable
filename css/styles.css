@@ -103,7 +103,7 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: var(--radius-pill); }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
   }
   /* Keyboard focus was previously visible on two elements only. */
   :where(.btn, .tab-btn, .tome-row, .mobile-nav-btn, .index-card button, .web-node):focus-visible,

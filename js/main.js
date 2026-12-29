@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (home) { goHome({ focusNote: action === 'note' }); document.addEventListener('fable:studio', () => offerTourOnce(), { once: true }); }
   else offerTourOnce();
   // Opened from a home-screen shortcut or a share from another app.
-  void handleLaunchAction();
+  const launched = handleLaunchAction();
   // Ask the browser not to evict the manuscript under disk pressure. Fire and forget: the
   // answer only affects what the Projects dialog reports, never whether Fable runs.
   void StorageHealth.request();
@@ -97,5 +97,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   await FileLink.init();
   if (!(AutoBackup.settings?.enabled && AutoBackup.settings?.folderOk)) setTimeout(maybeRemindBackup, 4000);
+  await launched;
   document.documentElement.dataset.ready = ''; // the tests wait for this
 });
