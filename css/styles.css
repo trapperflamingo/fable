@@ -1706,6 +1706,7 @@
     .home-main { display: contents; }
     /* On a phone the note box comes right after Continue, within reach. */
     #home-now { order: 1; } .home-notes { order: 2; } .home-main > section:nth-child(2) { order: 3; } #home-others { order: 4; }
+    .is-new .home-main > section:nth-child(2) { order: 1; }
     .home-continue { padding: 20px; }
     .home-title { font-size: 25px; }
     .home-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1770,6 +1771,10 @@
 
   /* Storage problems at startup (js/ui/startup-problem.js) */
   .memory-notice { position: fixed; right: 16px; bottom: 44px; z-index: 99999; max-width: min(360px, calc(100vw - 32px)); padding: 6px 12px; border-radius: 999px; background: #111; color: #fff; font: 12px system-ui; opacity: .85; pointer-events: none; }
+  .is-new [data-home="backup"] { visibility: hidden; }
+  .home-welcome { padding: 8px 0 4px; }
+  .home-welcome h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.25; }
+  .home-welcome p { max-width: 46ch; margin: 0 0 16px; color: var(--text-1); line-height: 1.55; }
   .startup-problem { max-width: 560px; margin: 0 auto; padding: 18vh 20px 40px; line-height: 1.6; }
   .startup-problem h1 { font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
   .startup-problem h2 { margin: 32px 0 10px; font-size: var(--fs-md); }

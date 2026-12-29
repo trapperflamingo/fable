@@ -5,7 +5,7 @@ import { $, downloadBlob, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { CRAFTS, DEFAULT_CRAFT, craftOf } from '../core/craft.js';
 import { DEFAULT_FORMAT, FORMATS, formatOf } from '../core/screenplay.js';
-import { createBlankProject, createSampleProject, migrateProjectData } from '../core/project-factory.js';
+import { createBlankProject, isUntouched, migrateProjectData } from '../core/project-factory.js';
 import { Projects } from '../core/registry.js';
 import { prefs } from '../core/prefs.js';
 import { projectFromTemplate } from '../ui/templates-ui.js';
@@ -37,6 +37,7 @@ export function resetTransientState() {
 export async function activate(entry, proj, { stay = false } = {}) {
   // Finish writing the project being left to its file before switching.
   if (Projects.data.activeId !== entry.id) await FileLink.flush();
+  const left = Projects.active(), unused = left && left.id !== entry.id && left.starter && !left.file && isUntouched(S.state);
   resetTransientState();
   FableDB.useDb(entry.dbName);
   S.state = migrateProjectData(proj);
@@ -45,6 +46,8 @@ export async function activate(entry, proj, { stay = false } = {}) {
   bootUI();
   if (stay) refreshHome(); else leaveHome();
   FileLink.onActivated();
+  // The blank project Fable starts a new writer with goes once there's a real one.
+  if (unused) { await S.saveChain; await FableDB.deleteDb(left.dbName); Projects.remove(left.id); refreshHome(); }
 }
 
 export async function openProject(id) {
@@ -104,7 +107,8 @@ export async function deleteProject(id) {
       // Deleting the only project: replace it with a fresh blank one.
       const dbName = Projects.newDbName(), blank = createBlankProject();
       await FableDB.saveFull(blank, dbName);
-      await activate(Projects.add(dbName, blank), blank, { stay: true });
+      const next = Projects.add(dbName, blank); next.starter = true;
+      await activate(next, blank, { stay: true });
     }
   }
   await FableDB.deleteDb(entry.dbName);
@@ -217,7 +221,6 @@ export function openProjectsModal() {
       <div class="modal-body">
         <div class="flex gap-1 wrap">
           <button id="pj-new" class="btn btn-pink">+ New Blank Project</button>
-          <button id="pj-sample" class="btn btn-surface">+ "Neon Tide" Sample</button>
           ${FileLink.available ? `<button id="pj-open-file" class="btn btn-surface" title="Open a .fable file and keep saving to it">${FileLink.both ? 'Open File…' : FileLink.words.open}</button>` : ''}
           ${FileLink.both ? '<button id="pj-open-drive" class="btn btn-surface" title="Open a .fable file from Google Drive and keep saving to it">Open from Drive…</button>' : ''}
         <button id="pj-import" class="btn btn-surface" title="Copy a .fable file into Fable as a new project">${FileLink.available ? 'Import a Copy…' : 'Import .fable…'}</button>
@@ -262,7 +265,6 @@ export function openProjectsModal() {
   });
   bg.querySelectorAll('[data-confirm-del]').forEach(b => b.onclick = () => deleteProject(b.dataset.confirmDel));
   $('pj-new').onclick = () => openNewProjectModal();
-  $('pj-sample').onclick = async () => { await createProject(createSampleProject()); toast('Created a new "Neon Tide" sample project'); };
   $('pj-import').onclick = () => $('file-import').click();
   if ($('pj-open-file')) $('pj-open-file').onclick = () => openFileDialog();
   if ($('pj-open-drive')) $('pj-open-drive').onclick = () => openFileDialog('drive');

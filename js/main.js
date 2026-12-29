@@ -12,7 +12,7 @@ import { maybeRemindBackup } from './features/backup.js';
 import { FileLink } from './features/file-link.js';
 import { handleLaunchAction, launchAction } from './features/launch-actions.js';
 import { loadNotes, takeStash } from './core/loose-notes.js';
-import { coverWithHome, goHome, opensHome, setFirstRun } from './ui/home.js';
+import { coverWithHome, goHome, opensHome } from './ui/home.js';
 import { bootUI } from './ui/boot.js';
 import { bindGlobalEvents } from './ui/events.js';
 import { applyLayout, initPaneResizers } from './ui/layout.js';
@@ -61,18 +61,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const entry = Projects.active();
   if (entry) {
     const loaded = await openLast(entry);
-    // Stop here: carrying on would show the sample and save it over the writer's work.
+    // Stop here: carrying on would show an empty project and save it over the writer's work.
     if (loaded === undefined) { haltSaving(); showUnreadable(entry); document.documentElement.dataset.ready = ''; return; }
     FableDB.useDb(entry.dbName);
     if (loaded) S.state = migrateProjectData(loaded);
     else await saveNew();
   } else {
-    // First run: start with the "Neon Tide" sample in the original database.
+    // First run: a blank project to write in, which goes if it's never used (projects.js).
     FableDB.useDb(LEGACY_DB);
     await saveNew();
-    Projects.data.activeId = Projects.add(LEGACY_DB, S.state).id;
+    const starter = Projects.add(LEGACY_DB, S.state); starter.starter = true;
+    Projects.data.activeId = starter.id;
     Projects.write();
-    setFirstRun();
   }
   ManuscriptIndexer.indexAll(S.state.documents);
   bootUI();

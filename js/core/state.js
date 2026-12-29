@@ -3,7 +3,7 @@ import { craftOf } from './craft.js';
 import { FableDB } from './db.js';
 import { $ } from './dom.js';
 import { ManuscriptIndexer } from './indexer.js';
-import { createSampleProject } from './project-factory.js';
+import { createBlankProject } from './project-factory.js';
 import { Projects } from './registry.js';
 import { todayKey } from './utils.js';
 import { inMemory } from './storage.js';
@@ -11,7 +11,7 @@ import { dataChanged, projectSaved } from './calls.js';
 
 // Mutable app-wide state shared across modules. Read and assign via S.<name>.
 export const S = {
-  state: createSampleProject(),
+  state: createBlankProject(),
   activeInspTab: 'details',
   saveTimer: null,
   lensTimer: null,

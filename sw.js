@@ -14,7 +14,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION to force every client onto a fresh cache.
-const VERSION = 'v40';
+const VERSION = 'v41';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline

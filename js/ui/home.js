@@ -10,6 +10,7 @@ import { $, atHome, toast } from '../core/dom.js';
 import { todayGoal } from '../core/goals.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { prefs, savePrefs } from '../core/prefs.js';
+import { isUntouched } from '../core/project-factory.js';
 import { Projects } from '../core/registry.js';
 import { S, flushSaves, getActiveDoc } from '../core/state.js';
 import { countFieldFor } from '../core/craft.js';
@@ -26,8 +27,8 @@ import { stopTTS } from './tts.js';
 
 const KINDS = { novel: ['Novel or prose', 'book-open'], poetry: ['Poetry', 'pen'], songwriting: ['Songs', 'music'], screenplay: ['Screenplay', 'list'] };
 export const opensHome = () => prefs().layout.openTo !== 'last';
-let firstRun = false;
-export const setFirstRun = () => { firstRun = true; };
+// Nothing has been written yet: only the blank project a new writer starts with.
+const isNew = () => !!Projects.active()?.starter && isUntouched(S.state);
 
 // Covers the studio straight away at startup, before there's anything to fill Home with.
 export function coverWithHome() {
@@ -56,7 +57,6 @@ export function leaveHome() {
   document.body.classList.remove('at-home');
   $('home').classList.add('hidden'); $('home').innerHTML = '';
   document.querySelector('.app-shell').inert = false;
-  firstRun = false;
   document.dispatchEvent(new CustomEvent('fable:studio')); // the studio is in view: offer the tour
 }
 
@@ -70,15 +70,23 @@ function quietFocus() {
   document.addEventListener('keydown', loud, { once: true });
 }
 
+function welcome() {
+  return `<div class="home-welcome">
+      <h2>What are you writing?</h2>
+      <p>Pick a kind of project below, or start on a blank page and decide later.</p>
+      <button id="home-continue" class="btn btn-pink">Open a Blank Page</button>
+    </div>`;
+}
+
 function continueCard() {
   const m = S.state.meta, c = craftOf(m.projectType), doc = getActiveDoc(), g = todayGoal(m, c, S.state.writingLog);
   const words = ManuscriptIndexer.totalManuscriptWords(S.state.documents, countFieldFor(m.projectType));
   const pct = Math.min(100, Math.round(g.done / Math.max(1, g.target) * 100)), unit = g.unit === 'minutes' ? 'min' : g.unit;
   const goal = g.rest && g.done < g.target ? 'Rest day today' : g.done >= g.target ? `Today’s goal met: ${g.done.toLocaleString()} ${unit}` : `Today: ${g.done.toLocaleString()} of ${g.target.toLocaleString()} ${unit}`;
   return `<button id="home-continue" class="home-continue" data-craft="${esc(c.id)}">
-      <span class="home-kicker">${firstRun ? 'Have a look around' : 'Continue'}</span>
+      <span class="home-kicker">Continue</span>
       <span class="home-title">${esc(m.title || 'Untitled Manuscript')}</span>
-      <span class="home-scene">${firstRun ? 'A sample novel, to try things out in' : doc ? esc(doc.title) : ''}</span>
+      <span class="home-scene">${doc ? esc(doc.title) : ''}</span>
       <span class="home-figs"><span>${words.toLocaleString()} ${esc(c.unit)}</span><span>${esc(goal)}</span></span>
       <span class="progress-track" aria-hidden="true"><span class="progress-fill" style="display:block;width:${pct}%;--fill:${Math.max(1, pct)};"></span></span>
     </button>`;
@@ -96,7 +104,8 @@ function projectCards() {
 function drawProjects() {
   if (!$('home-now')) return;
   const held = document.activeElement?.id === 'home-continue';
-  $('home-now').innerHTML = continueCard(); $('home-others').innerHTML = projectCards();
+  $('home').classList.toggle('is-new', isNew());
+  $('home-now').innerHTML = isNew() ? welcome() : continueCard(); $('home-others').innerHTML = projectCards();
   if (held) quietFocus();
 }
 

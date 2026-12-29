@@ -2,7 +2,6 @@
 import { createProject, openProjectsModal, renderInspector, renderWorkspace } from '../core/calls.js';
 import { $, announce, atHome, downloadBlob, fitTitleInput, isCoarsePointer, isCompactViewport, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
-import { createSampleProject } from '../core/project-factory.js';
 import { BACKUP_FORMAT, sanitizeProject } from '../core/sanitize.js';
 import { SoundEngine } from '../core/sound.js';
 import { S, getDoc, markMeta } from '../core/state.js';
@@ -166,7 +165,6 @@ export function bindGlobalEvents() {
   $('m-file').classList.toggle('hidden', !FileLink.available);
   $('m-file').onclick = () => { closePopovers(); openFileModal(); };
   $('m-blank').onclick = () => { closePopovers(); openNewProjectModal(); };
-  $('m-sample').onclick = async () => { closePopovers(); await createProject(createSampleProject()); toast('Created a new "Neon Tide" sample project'); };
 
   // Soundscapes wiring
   $('snd-toggle').onclick = async () => { await SoundEngine.setPlaying(!SoundEngine.playing); $('snd-toggle').textContent = SoundEngine.playing ? 'Mute' : 'Play'; };

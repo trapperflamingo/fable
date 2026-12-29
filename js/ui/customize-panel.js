@@ -286,8 +286,8 @@ function bindSections(body) {
 }
 
 /* ---------- Text ---------- */
-const SAMPLE = 'Warm Atlantic rain smeared the flamingo neon across the hood of the white Buick. She watched the wipers cut clean arcs through the humid dark, listening to the harbor dispatch crackle over the dash.';
-const SAMPLE2 = '“You’re late,” he said from the awning, tapping ash into the gutter.';
+const SAMPLE = 'The last ferry had gone by the time she reached the pier, so she sat on her suitcase and watched its lights grow small. Somewhere behind her a radio was playing a song she almost knew.';
+const SAMPLE2 = '“There’s always tomorrow’s,” said the man coiling rope, as if tomorrow were a place nearby.';
 
 function textHtml() {
   const t = scopedValue(S.state.meta, 'typography');

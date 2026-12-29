@@ -102,8 +102,8 @@ export const CRAFTS = {
 // why its label comes from the craft rather than from here. All are plain strings so an
 // import can't smuggle anything else in; tempo is a number field in the form only.
 export const FIELDS = {
-  pov: { label: 'POV', hint: 'Elena Cruz' },
-  storyDate: { label: 'Story Date', hint: '1986-08-14 23:15', mono: true, nowrap: true },
+  pov: { label: 'POV', hint: 'Whose eyes we see through' },
+  storyDate: { label: 'Story Date', hint: '2026-03-14 23:15', mono: true, nowrap: true },
   storyDay: { label: 'Story Day', hint: 'Day 2', nowrap: true },
   beatLabel: { label: null, hint: null },
   form: { label: 'Form', hint: 'Sonnet, Free verse…', list: ['Free verse', 'Sonnet', 'Villanelle', 'Ghazal', 'Haiku', 'Sestina', 'Pantoum', 'Prose poem', 'Elegy', 'Ode'] },

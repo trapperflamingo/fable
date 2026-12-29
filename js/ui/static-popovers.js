@@ -56,9 +56,6 @@ export function renderStaticPopovers() {
         <button id="m-backup" class="btn">Back Up All Projects</button>
         <button id="m-restore" class="btn">Restore from Backup…</button>
         <button id="m-autobackup" class="btn hidden">Automatic Backups…</button>
-      </div>
-      <div class="flex flex-col gap-1 border-t pt-2 mt-2">
-        <button id="m-sample" class="btn">New “Neon Tide” Sample</button>
       </div>`;
 
   $('sound-pop').innerHTML = `

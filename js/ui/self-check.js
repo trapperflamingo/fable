@@ -23,7 +23,7 @@ export async function runSelfCheckModal() {
   // 2. Worker / Fallback Regex & Invalid-Regex Safety
   let workerOk = false, workerDetail = '';
   try {
-    const hits = await SearchWorker.search(S.state.documents, 'Biscayne', false, false, S.state.meta.id);
+    const hits = await SearchWorker.search(S.state.documents, 'the', false, false, S.state.meta.id);
     let caughtInvalid = false;
     try { await SearchWorker.search(S.state.documents, '[unclosed', false, true, S.state.meta.id); } catch (_) { caughtInvalid = true; }
     workerOk = Array.isArray(hits) && caughtInvalid;
@@ -63,7 +63,7 @@ export async function runSelfCheckModal() {
   // 5. UTF-8 ZIP / CRC-32 & Web Audio Readiness
   let zipOk = false, zipDetail = '';
   try {
-    const sampleUtf8 = '“Neon Tide” — Biscayne Bay \u0007';
+    const sampleUtf8 = '“Quotes” — Café Øresund \u0007';
     const cleaned = stripXmlCtrl(sampleUtf8);
     const bytes = buildZipBytes([{ name: 'mimetype', data: 'application/epub+zip' }, { name: 'utf8.txt', data: cleaned }]);
     const sigOk = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;

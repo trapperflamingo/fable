@@ -7,6 +7,7 @@
 // ("fable_files") so the project can keep saving to it after the page is reopened.
 // Chrome may ask again for permission to edit the file after a reload. Asking needs a click
 // or key press, so those calls return { needsPermission } and the page asks the user.
+import { transact } from '../core/storage.js';
 
 export const PREFIX = 'browser:';
 const DB_NAME = 'fable_files';
@@ -34,20 +35,10 @@ export function browserFilesSupported(w = typeof window !== 'undefined' ? window
 }
 
 /* ---------- Handle storage ---------- */
-async function tx(mode, fn) {
-  const d = await openDb(DB_NAME, { [STORE]: 'id' });
-  return new Promise((res, rej) => {
-    const t = d.transaction(STORE, mode), st = t.objectStore(STORE);
-    let out;
-    Promise.resolve(fn(st)).then(v => { out = v; });
-    t.oncomplete = () => res(out);
-    t.onerror = t.onabort = () => rej(t.error);
-  });
-}
-const req2p = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const getRec = (id) => tx('readonly', st => req2p(st.get(id)));
-const allRecs = () => tx('readonly', st => req2p(st.getAll()));
-const putRec = (rec) => tx('readwrite', st => { st.put(rec); });
+const STORES = { [STORE]: 'id' };
+const getRec = (id) => transact(DB_NAME, STORES, 'readonly', (tx) => { const r = tx.objectStore(STORE).get(id); return () => r.result; });
+const allRecs = () => transact(DB_NAME, STORES, 'readonly', (tx) => { const r = tx.objectStore(STORE).getAll(); return () => r.result; });
+const putRec = (rec) => transact(DB_NAME, STORES, 'readwrite', (tx) => { tx.objectStore(STORE).put(rec); });
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
