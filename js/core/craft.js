@@ -16,7 +16,7 @@
 export const CRAFTS = {
   novel: {
     id: 'novel',
-    label: 'Novel or Prose', short: 'novel',
+    label: 'Novel', short: 'novel',
     blurb: 'Scenes and chapters, counted in words, with the full prose lenses.',
     // What a goal and the daily streak are measured in.
     unit: 'words', unitOne: 'word', unitShort: 'w',

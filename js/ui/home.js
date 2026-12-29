@@ -25,7 +25,7 @@ import { clearPicks } from './multi-select.js';
 import { closeNotesPage } from './notes-page.js';
 import { stopTTS } from './tts.js';
 
-const KINDS = { novel: ['Novel or prose', 'book-open'], poetry: ['Poetry', 'pen'], songwriting: ['Songs', 'music'], screenplay: ['Screenplay', 'list'] };
+const KINDS = { novel: ['Novel', 'book-open'], poetry: ['Poetry', 'pen'], songwriting: ['Songs', 'music'], screenplay: ['Screenplay', 'list'] };
 export const opensHome = () => prefs().layout.openTo !== 'last';
 // Nothing has been written yet: only the blank project a new writer starts with.
 const isNew = () => !!Projects.active()?.starter && isUntouched(S.state);
