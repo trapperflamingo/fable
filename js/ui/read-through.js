@@ -18,11 +18,10 @@ import { S, getManuscriptOutline } from '../core/state.js';
 import { esc, verseBlocks } from '../core/utils.js';
 import { selectDoc, setView } from './actions.js';
 import { bindReadThroughComments, markExistingComments } from './rt-comment.js';
-import { emphasisHtml } from '../core/inline-format.js';
+import { emphasisHtml, stripLinks } from '../core/inline-format.js';
 import { parseAV, parseFountain } from '../core/screenplay.js';
 import { scriptElementsHtml } from '../features/script-export.js';
 
-const stripLinks = (t) => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
 
 export function closeReadThrough() {
   const el = $('read-through');

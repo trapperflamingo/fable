@@ -94,7 +94,7 @@ export function sanitizeProject(raw) {
   p.snapshots = Array.isArray(p.snapshots) ? p.snapshots.filter(x => x && typeof x === 'object' && typeof x.id === 'string') : [];
   const log = {};
   if (p.writingLog && typeof p.writingLog === 'object') {
-    Object.entries(p.writingLog).forEach(([d, w]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(+w)) log[d] = Math.max(0, Math.round(+w)); });
+    Object.entries(p.writingLog).forEach(([d, w]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d) && Number.isFinite(+w)) log[d] = Math.max(0, Math.round(+w)); });
   }
   p.writingLog = log;
   const m = p.meta;

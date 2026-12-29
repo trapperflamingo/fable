@@ -2,7 +2,19 @@
 
 export const uid = (p = 'id') => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
-export const todayKey = () => new Date().toISOString().slice(0, 10);
+// Days are kept as YYYY-MM-DD keys. A moment belongs to the day on the writer's own clock, so
+// make keys with dayKey(), never toISOString(), which gives the day in London (UTC).
+export const dayKey = (when = new Date()) => {
+  const d = new Date(when), two = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+};
+export const todayKey = () => dayKey();
+// Sums on keys go through UTC, where every day is 24 hours, so clock changes can't skip one.
+const DAY_MS = 86400000;
+export const addDays = (key, n) => new Date(Date.parse(`${key}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+export const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+// A key as a date to show.
+export const dateOfKey = (key) => new Date(`${key}T00:00:00`);
 
 export const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
@@ -58,7 +70,8 @@ export const relTime = (iso) => {
   return new Date(t).toLocaleDateString();
 };
 
-export const backupDateLabel = () => new Date().toISOString().slice(0, 10);
+// A title as a file name.
+export const fileSafe = (s, fallback) => String(s || '').replace(/[\\/:*?"<>|#&'`]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || fallback;
 
 export const fmtBytes = (n) => n >= 1073741824
   ? `${(n / 1073741824).toFixed(1)} GB`

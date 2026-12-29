@@ -107,3 +107,6 @@ export function runsToMarkers(runs) {
   const same = back.length === joined.length && back.every((r, n) => r.text === joined[n].text && r.i === joined[n].i && r.b === joined[n].b);
   return same ? text : plain;
 }
+
+// Link brackets are an authoring aid, not part of what's read: [[Name]] prints as Name.
+export const stripLinks = (t) => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');

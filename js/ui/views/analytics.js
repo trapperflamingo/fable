@@ -11,7 +11,7 @@ import { $ } from '../../core/dom.js';
 import { ManuscriptIndexer } from '../../core/indexer.js';
 import { wordFrequency } from '../../core/prose.js';
 import { S, getManuscriptOutline, getManuscriptScenes, markMeta } from '../../core/state.js';
-import { esc, todayKey } from '../../core/utils.js';
+import { addDays, dateOfKey, daysBetween, esc, todayKey } from '../../core/utils.js';
 import { selectDoc, setView } from '../actions.js';
 import { DAY_SHORT, allDays, finishFor, goalsOf, isWritingDay, streaksFor, writingDaysLeft } from '../../core/goals.js';
 import { openCustomize } from '../customize-panel.js';
@@ -24,38 +24,21 @@ const PANELS = [
 ];
 
 /* Analytics & Pacing (powered by ManuscriptIndexer) */
-// The streak with every day a writing day. Progress uses streaksFor (js/core/goals.js),
-// which skips the writer's rest days.
-export function calcStreaks(log) {
-  const days = Object.keys(log || {}).filter(k => log[k] > 0).sort();
-  if (!days.length) return { cur: 0, longest: 0, avg: 0 };
-  let longest = 1, run = 1;
-  for (let i = 1; i < days.length; i++) {
-    if (Math.round((new Date(days[i]) - new Date(days[i - 1])) / 86400000) === 1) { run++; longest = Math.max(longest, run); } else run = 1;
-  }
-  const today = todayKey(), yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  let cur = 0, d = new Date(log[today] > 0 ? today : (log[yest] > 0 ? yest : '1970-01-01'));
-  while (log[d.toISOString().slice(0, 10)] > 0) { cur++; d.setDate(d.getDate() - 1); }
-  return { cur, longest, avg: Math.round(days.reduce((s, k) => s + log[k], 0) / days.length) };
-}
-
 // What the writer is actually doing, rather than what they'd have to do. The existing
 // "needed per day" figure only ever states an obligation; this says where the current pace
 // lands, which is the number that changes a decision.
 export function projectFinish(log, remaining, deadlineDate, windowDays = 7) {
   let sum = 0;
   for (let i = 0; i < windowDays; i++) {
-    const k = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const k = addDays(todayKey(), -i);
     sum += log[k] || 0;
   }
   const rate = sum / windowDays;
   if (!remaining) return { rate, done: true };
   if (rate <= 0) return { rate: 0, unknown: true };
   const daysNeeded = Math.ceil(remaining / rate);
-  const finish = new Date(Date.now() + daysNeeded * 86400000);
-  const target = deadlineDate ? new Date(deadlineDate) : null;
-  const driftDays = target ? Math.round((finish - target) / 86400000) : null;
-  return { rate: Math.round(rate), daysNeeded, finish, driftDays };
+  const k = addDays(todayKey(), daysNeeded);
+  return { rate: Math.round(rate), daysNeeded, finish: dateOfKey(k), driftDays: deadlineDate ? daysBetween(deadlineDate, k) : null };
 }
 
 // Checks that need no new data: every one reads fields the Inspector already writes.
@@ -264,7 +247,7 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
   const streakLog = { ...log };
   changes.forEach(x => { if (x.dayBefore > 0) streakLog[x.date] = Math.max(streakLog[x.date] || 0, 1); });
   const goals = goalsOf(S.state.meta), days = goals.days, everyDay = allDays(days);
-  const st = { ...streaksFor(streakLog, days), avg: calcStreaks(sinceLog).avg };
+  const st = { ...streaksFor(streakLog, days), avg: streaksFor(sinceLog, days).avg };
   // Which craft a day was logged under.
   const craftOn = (k) => {
     for (let i = changes.length - 1; i >= 0; i--) if (k >= changes[i].date) return craftOf(changes[i].to);
@@ -273,10 +256,9 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
   const changeOn = new Map(changes.map(x => [x.date, x]));
   // Shades are relative to the daily goal, so a poet's 12 lines read the way a novelist's
   // 1,000 words do (for a 1,000-word goal: 400, 800 and 1,200, as before).
-  const now = new Date(); let hm = '';
+  let hm = '';
   for (let i = 111; i >= 0; i--) {
-    const dt = new Date(now); dt.setDate(now.getDate() - i);
-    const k = dt.toISOString().slice(0, 10), w = log[k] || 0, dc = craftOn(k);
+    const k = addDays(todayKey(), -i), w = log[k] || 0, dc = craftOn(k);
     const dg = (k >= (since || '') ? S.state.meta.dailyGoal : null) || dc.daily;
     const cls = w >= dg * 1.2 ? 'hm-4' : w >= dg * 0.8 ? 'hm-3' : w >= dg * 0.4 ? 'hm-2' : w > 0 ? 'hm-1' : '';
     const ch = changeOn.get(k);
@@ -289,7 +271,7 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
   const daysLeft = writingDaysLeft(S.state.meta.deadlineDate, days);
   const remW = Math.max(0, (S.state.meta.wordGoal || c.goal) - totalW);
   const reqDay = daysLeft ? Math.ceil(remW / daysLeft) : null;
-  const sinceDays = since ? Math.max(1, Math.round((Date.parse(todayKey()) - Date.parse(since)) / 86400000) + 1) : 7;
+  const sinceDays = since ? Math.max(1, daysBetween(since, todayKey()) + 1) : 7;
   const proj = everyDay ? projectFinish(sinceLog, remW, S.state.meta.deadlineDate, Math.min(7, sinceDays))
     : finishFor(sinceLog, remW, S.state.meta.deadlineDate, days, Math.min(7, sinceDays));
 

@@ -18,13 +18,11 @@ import {
 import { S, getManuscriptOutline, markMeta } from '../core/state.js';
 import { esc, escXml, verseBlocks } from '../core/utils.js';
 import { buildZip } from '../core/zip.js';
-import { emphasisHtml, inlineRuns } from '../core/inline-format.js';
+import { emphasisHtml, inlineRuns, stripLinks } from '../core/inline-format.js';
 import { closeModal, openModal } from './modal.js';
 import { icon } from './icons.js';
 import { openScriptExportModal } from '../features/script-export.js';
 
-// Wiki-link brackets are an authoring aid, not part of the prose.
-const stripLinks = (t) => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
 const paragraphs = (t) => stripLinks(t).split(/\n\n+/).map(p => p.trim()).filter(Boolean);
 // Verse must keep every line break. Splitting on blank lines alone would reflow a poem into
 // prose paragraphs and destroy its lineation, which is the form itself.

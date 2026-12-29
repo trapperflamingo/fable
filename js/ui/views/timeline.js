@@ -12,7 +12,8 @@ export function renderTimeline(root) {
   const annotated = scenes.map((d, i) => ({
     d,
     nIdx: i,
-    ts: d.storyDate ? Date.parse(d.storyDate.replace(' ', 'T')) : NaN
+    // A date with no time is midnight on the same clock as the dates that have one.
+    ts: d.storyDate ? Date.parse(d.storyDate.trim().replace(' ', 'T').replace(/^(\d{4}-\d{2}-\d{2})$/, '$1T00:00')) : NaN
   }));
   const chrono = [...annotated].sort((a, b) =>
     isNaN(a.ts) && isNaN(b.ts) ? a.nIdx - b.nIdx : isNaN(a.ts) ? 1 : isNaN(b.ts) ? -1 : a.ts - b.ts

@@ -2,7 +2,7 @@
 import { newDoc } from './documents.js';
 import { DEFAULT_CRAFT, craftOf, isCraft } from './craft.js';
 import { DEFAULT_FORMAT, FORMATS } from './screenplay.js';
-import { uid } from './utils.js';
+import { addDays, todayKey, uid } from './utils.js';
 
 /* ==========================================================================
    2. NEW PROJECTS
@@ -13,7 +13,7 @@ const SCRIPT_START = { feature: 'Act 1', tv60: 'Teaser', tv30: 'Cold Open', shor
 
 export function createBlankProject(projectType = DEFAULT_CRAFT, { scriptFormat } = {}) {
   const now = new Date().toISOString();
-  const deadline = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+  const deadline = addDays(todayKey(), 60);
   // The craft decides what the project counts, what its documents are called and which
   // lenses apply — a poetry collection starts with a line goal, not a 50,000-word one.
   const c = craftOf(projectType);

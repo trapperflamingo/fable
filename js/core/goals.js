@@ -8,14 +8,11 @@
 // Day keys are the YYYY-MM-DD keys the writing log uses (todayKey), and their weekday is
 // read the same way, so the two never disagree about which day it is.
 import { scopedValue } from './prefs.js';
-import { todayKey } from './utils.js';
+import { addDays, dateOfKey, dayKey, daysBetween, todayKey } from './utils.js';
 
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DAY_MS = 86400000;
-const keyTime = (k) => Date.parse(`${k}T00:00:00Z`);
-const keyOf = (t) => new Date(t).toISOString().slice(0, 10);
-export const weekdayOf = (k) => new Date(keyTime(k)).getUTCDay();
+export const weekdayOf = (k) => dateOfKey(k).getDay();
 
 export const goalsOf = (meta) => scopedValue(meta, 'goals');
 export const isWritingDay = (days, k) => !!days[weekdayOf(k)];
@@ -30,31 +27,28 @@ export function streaksFor(log, days = [true, true, true, true, true, true, true
   // Walk every calendar day from the first written day to today.
   const today = todayKey();
   let longest = 0, run = 0;
-  for (let t = keyTime(written[0]), end = keyTime(today); t <= end; t += DAY_MS) {
-    const k = keyOf(t);
+  for (let k = written[0]; k <= today; k = addDays(k, 1)) {
     if (log[k] > 0) { run++; longest = Math.max(longest, run); }
     else if (isWritingDay(days, k) && k !== today) run = 0;
   }
   // The current run, counted back from today. Today itself doesn't break it before the
   // day is over.
   let cur = 0;
-  for (let t = keyTime(today); t >= keyTime(written[0]); t -= DAY_MS) {
-    const k = keyOf(t);
+  for (let k = today; k >= written[0]; k = addDays(k, -1)) {
     if (log[k] > 0) cur++;
     else if (isWritingDay(days, k) && k !== today) break;
   }
   return { cur, longest: Math.max(longest, cur), avg };
 }
 
-// Writing days from today through the deadline, inclusive. At least 1, so "per day" is
-// always a number.
-// Null when there's no deadline, and 0 once it has passed.
+// Writing days from today through the deadline, inclusive. At least 1 while it's ahead, null
+// when there's no deadline, and 0 once it has passed.
 export function writingDaysLeft(deadlineKey, days) {
   const today = todayKey();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(deadlineKey || '')) return null;
   if (deadlineKey < today) return 0;
   let n = 0;
-  for (let t = keyTime(today), end = keyTime(deadlineKey); t <= end; t += DAY_MS) if (isWritingDay(days, keyOf(t))) n++;
+  for (let k = today; k <= deadlineKey; k = addDays(k, 1)) if (isWritingDay(days, k)) n++;
   return Math.max(1, n);
 }
 
@@ -64,7 +58,7 @@ export function writingDaysLeft(deadlineKey, days) {
 export function finishFor(log, remaining, deadlineKey, days, windowDays = 7) {
   let sum = 0, wd = 0;
   for (let i = 0; i < windowDays; i++) {
-    const k = keyOf(keyTime(todayKey()) - i * DAY_MS);
+    const k = addDays(todayKey(), -i);
     sum += log[k] || 0;
     if (isWritingDay(days, k)) wd++;
   }
@@ -72,11 +66,9 @@ export function finishFor(log, remaining, deadlineKey, days, windowDays = 7) {
   if (!remaining) return { rate, done: true };
   if (rate <= 0) return { rate: 0, unknown: true };
   const needed = Math.ceil(remaining / rate);
-  let t = keyTime(todayKey()), counted = 0, guard = 0;
-  while (counted < needed && guard < 3700) { if (isWritingDay(days, keyOf(t))) counted++; if (counted < needed) t += DAY_MS; guard++; }
-  const finish = new Date(t);
-  const driftDays = deadlineKey ? Math.round((t - keyTime(deadlineKey)) / DAY_MS) : null;
-  return { rate: Math.round(rate), daysNeeded: needed, finish, driftDays };
+  let k = todayKey(), counted = 0, guard = 0;
+  while (counted < needed && guard < 3700) { if (isWritingDay(days, k)) counted++; if (counted < needed) k = addDays(k, 1); guard++; }
+  return { rate: Math.round(rate), daysNeeded: needed, finish: dateOfKey(k), driftDays: deadlineKey ? daysBetween(deadlineKey, k) : null };
 }
 
 // Minutes spent writing on a day, from the recorded sessions. A session with any writing
@@ -84,7 +76,7 @@ export function finishFor(log, remaining, deadlineKey, days, windowDays = 7) {
 export function minutesOn(meta, k = todayKey()) {
   let ms = 0;
   (meta.sessions || []).forEach(s => {
-    if (String(s.start).slice(0, 10) !== k) return;
+    if (dayKey(s.start) !== k) return;
     const d = Math.max(0, Date.parse(s.end) - Date.parse(s.start));
     ms += Math.max(s.added > 0 || s.net !== 0 ? 60000 : 0, d);
   });

@@ -14,8 +14,8 @@ import { craftOf } from '../core/craft.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { S, getDoc, getManuscriptOutline, markDoc } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
-import { esc, uid, verseBlocks } from '../core/utils.js';
-import { emphasisHtml } from '../core/inline-format.js';
+import { esc, fileSafe, uid, verseBlocks } from '../core/utils.js';
+import { emphasisHtml, stripLinks } from '../core/inline-format.js';
 import { locateInContent } from '../ui/rt-comment.js';
 import { parseAV, parseFountain } from '../core/screenplay.js';
 import { SCRIPT_CSS, scriptElementsHtml } from './script-export.js';
@@ -23,8 +23,6 @@ import { closeModal, openModal } from '../ui/modal.js';
 
 export const NOTES_FORMAT = 'fable-beta-notes';
 const MAX_QUOTE = 1000, MAX_NOTE = 8000, MAX_NOTES = 5000;
-const stripLinks = (t) => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
-const fileSafe = (s) => String(s || '').replace(/[\\/:*?"<>|#&'`]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Manuscript';
 
 // ---------------------------------------------------------------------------------------
 // The reader's copy
@@ -100,7 +98,7 @@ export function openBetaReadersModal() {
     </div>`, { sheet: true });
   $('bt-make').onclick = () => {
     const html = buildReaderCopy($('bt-msg').value);
-    downloadBlob(new Blob([html], { type: 'text/html' }), `${fileSafe(m.title)} - reader copy.html`);
+    downloadBlob(new Blob([html], { type: 'text/html' }), `${fileSafe(m.title, 'Manuscript')} - reader copy.html`);
     toast('Reader copy saved. Send it to your readers.');
   };
   $('bt-import').onclick = () => pickNotesFile();

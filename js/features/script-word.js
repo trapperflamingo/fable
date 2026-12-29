@@ -12,7 +12,7 @@ import {
 } from '../core/screenplay.js';
 import { S, getManuscriptOutline } from '../core/state.js';
 import { escXml } from '../core/utils.js';
-import { inlineRuns } from '../core/inline-format.js';
+import { inlineRuns, stripLinks } from '../core/inline-format.js';
 import { buildZip } from '../core/zip.js';
 
 // Word measures in twentieths of a point: 1440 to the inch, and 144 to a Courier character.
@@ -24,7 +24,6 @@ const SLACK = 10;
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 const R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-const stripLinks = (t) => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
 
 const run = (text, props = '') => `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ''}${String(text).split('\n').map(l => `<w:t xml:space="preserve">${escXml(l)}</w:t>`).join('<w:br/>')}</w:r>`;
 const para = (style, runs, props = '') => `<w:p><w:pPr><w:pStyle w:val="${style}"/>${props}</w:pPr>${runs}</w:p>`;

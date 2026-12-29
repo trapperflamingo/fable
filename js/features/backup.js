@@ -8,7 +8,7 @@ import { $, downloadBlob, toast } from '../core/dom.js';
 import { Projects } from '../core/registry.js';
 import { BACKUP_FORMAT, BACKUP_VERSION, SAFE_ID, sanitizeProject } from '../core/sanitize.js';
 import { S, flushSaves } from '../core/state.js';
-import { backupDateLabel, esc, relTime, uid } from '../core/utils.js';
+import { esc, relTime, todayKey, uid } from '../core/utils.js';
 import { closeModal, openModal } from '../ui/modal.js';
 import { SETTINGS_PARTS, cleanPrefs, describePrefs, libraryInDatabase, mergeImportedPrefs, prefsForExport, replacePrefs } from '../core/prefs.js';
 import { applyLensPrefs, applyTypography } from '../ui/actions.js';
@@ -38,7 +38,7 @@ const noteCount = (n) => `${n.toLocaleString()} loose note${n === 1 ? '' : 's'}`
 
 export async function backupAllProjects() {
   const file = await buildBackupFile(), items = file.projects;
-  downloadBlob(new Blob([JSON.stringify(file)], { type: 'application/json' }), `Fable Backup ${backupDateLabel()}.fablebackup`);
+  downloadBlob(new Blob([JSON.stringify(file)], { type: 'application/json' }), `Fable Backup ${todayKey()}.fablebackup`);
   Projects.data.lastBackupAt = file.createdAt; Projects.write();
   const notes = file.looseNotes.notes.length;
   toast(`Backed up ${items.length} project${items.length === 1 ? '' : 's'}${notes ? `, ${noteCount(notes)}` : ''} and your settings`);

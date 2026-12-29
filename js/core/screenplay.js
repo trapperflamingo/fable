@@ -17,7 +17,7 @@
 //
 // Plain functions, no DOM, so the editor, Compile, Read Through and tests all share them.
 
-import { stripEmphasis } from './inline-format.js';
+import { stripEmphasis, stripLinks } from './inline-format.js';
 
 export const ELEMENT_LABELS = { scene: 'Scene Heading', action: 'Action', character: 'Character', paren: 'Parenthetical', dialogue: 'Dialogue', transition: 'Transition' };
 
@@ -353,7 +353,7 @@ export function formatRuntime(minutes) {
 // Elements here hold the text as it prints: x without [[link]] brackets or italic and bold
 // markers, so lines are counted, and pages split, on what's on the page. src keeps the
 // markers, for styling it.
-const printed = (b) => { const src = String(b.x || '').replace(/\[\[([^\]]+)\]\]/g, '$1'); return { ...b, x: stripEmphasis(src).text, src }; };
+const printed = (b) => { const src = stripLinks(b.x); return { ...b, x: stripEmphasis(src).text, src }; };
 export const PRINTS_ACTS = (fmt) => fmt === 'tv60' || fmt === 'tv30';
 export function scriptSequence(items, fmt) {
   const out = [];

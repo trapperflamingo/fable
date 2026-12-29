@@ -17,19 +17,17 @@ import { refreshAll } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
 import { $, downloadBlob, showOwnFiles, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
-import { emphasisHtml, inlineRuns, runsToMarkers } from '../core/inline-format.js';
+import { emphasisHtml, inlineRuns, runsToMarkers, stripLinks } from '../core/inline-format.js';
 import {
   METRICS, PAGE, PRINTS_ACTS, avRowSeconds, contdFlags, formatOf, formatRuntime, paginate,
   parseAV, parseFountain, scriptSequence, toFountain
 } from '../core/screenplay.js';
 import { S, delta, getManuscriptOutline, markDoc, markMeta, scheduleSave } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
-import { esc, uid } from '../core/utils.js';
+import { esc, fileSafe, uid } from '../core/utils.js';
 import { closeModal, openModal } from '../ui/modal.js';
 import { buildAvDocx, buildScriptDocx } from './script-word.js';
 
-const fileSafe = (s) => String(s || '').replace(/[\\/:*?"<>|#&'`]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Script';
-const stripLinks = (t) => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
 const today = () => new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
 // ---------------------------------------------------------------------------------------
@@ -220,7 +218,7 @@ export function openScriptExportModal() {
   });
   if ($('sx-import')) $('sx-import').onclick = () => pickScriptFile();
   document.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => {
-    const o = opts(), name = fileSafe(o.title);
+    const o = opts(), name = fileSafe(o.title, 'Script');
     if (!av) { m.scriptPage = { basedOn: o.basedOn, draft: o.draft, contact: o.contact, titlePage: o.titlePage, sceneNumbers: o.sceneNumbers }; markMeta(); }
     switch (b.dataset.sx) {
       case 'pdf': if (openPrint(av ? avPrintHtml(o) : scriptPrintHtml(o))) toast('Opened the print view. Choose Save as PDF to keep a file.'); break;
