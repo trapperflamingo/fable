@@ -1,4 +1,5 @@
 // Core actions: views, panes, selection, documents, snapshots, theme.
+import { renderInspector, renderWorkspace } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
 import { craftOf } from '../core/craft.js';
 import { $, isCompactViewport, toast } from '../core/dom.js';
@@ -7,10 +8,8 @@ import { ManuscriptIndexer } from '../core/indexer.js';
 import { S, delta, getActiveDoc, getDoc, markDoc, markMeta, scheduleSave } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
 import { countWords, uid } from '../core/utils.js';
-import { renderInspector } from './inspector.js';
 import { markTomeActive, renderTome } from './tome.js';
 import { stopTTS } from './tts.js';
-import { renderWorkspace } from './workspace.js';
 import { FONTS, itemNameOf } from '../core/customize.js';
 import { scopedValue, setScopedValue } from '../core/prefs.js';
 import { setPersonalLenses } from '../core/prose.js';

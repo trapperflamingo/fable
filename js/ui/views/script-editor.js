@@ -23,7 +23,7 @@ import { ManuscriptIndexer } from '../../core/indexer.js';
 import { ELEMENT_LABELS, FORMATS, METRICS, PAGE, contdFlags, formatOf, paginate, parseFountain, toFountain } from '../../core/screenplay.js';
 import { S, markDoc, markMeta, recordWordDelta } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
-import { scriptTotalsNow } from '../script-stats.js';
+import { scriptTotalsNow, setScriptFormat } from '../script-stats.js';
 import { updateInPlaceMetrics } from '../tome.js';
 
 const NEXT = { scene: 'action', action: 'action', character: 'dialogue', paren: 'dialogue', dialogue: 'character', transition: 'scene' };
@@ -63,7 +63,6 @@ export function wireScriptToolbar() {
   };
   $('sp-format').onchange = async (e) => {
     const was = S.state.meta.scriptFormat, to = e.target.value;
-    const { setScriptFormat } = await import('../script-stats.js');
     setScriptFormat(to);
     if ((was === 'av') !== (to === 'av')) toast(to === 'av' ? 'Now a two-column AV script. Each scene’s lines become rows you can sort into video and audio.' : 'Now a screenplay. AV rows read as action lines.');
   };

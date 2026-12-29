@@ -29,7 +29,7 @@ export const SHARE_CACHE = 'fable-share';
 const SHARE_ID = /^[a-z0-9]{6,40}$/;
 
 function cleanAddress() {
-  try { history.replaceState(null, '', location.pathname); } catch (_) {}
+  try { history.replaceState(null, '', location.pathname); } catch (_) { /* only tidies the address bar */ }
 }
 
 // Title, text and link as one idea. A link that's already in the text isn't repeated,
@@ -56,7 +56,7 @@ async function takeShare(id) {
     if (r) {
       const blob = await r.blob();
       let name = `shared-${i + 1}`;
-      try { name = decodeURIComponent(r.headers.get('x-name') || '') || name; } catch (_) {}
+      try { name = decodeURIComponent(r.headers.get('x-name') || '') || name; } catch (_) { /* a badly encoded name: keep the plain one */ }
       files.push(new File([blob], name, { type: blob.type }));
     }
   }

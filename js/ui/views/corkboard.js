@@ -1,4 +1,5 @@
 // Corkboard view.
+import { drawPicks } from '../../core/calls.js';
 import { $, announce } from '../../core/dom.js';
 import { labelOf, statusTone, toneVar } from '../../core/customize.js';
 import { ManuscriptIndexer } from '../../core/indexer.js';
@@ -6,7 +7,7 @@ import { S, getCollectionDocs, getDoc, getManuscriptScenes, markDoc } from '../.
 import { esc } from '../../core/utils.js';
 import { createDoc, selectDoc, setView } from '../actions.js';
 import { bindDocMenu } from '../doc-menu.js';
-import { bindPicking, bindSelectButton, countDragged, dragIdsFor, drawPicks } from '../multi-select.js';
+import { bindPicking, bindSelectButton, countDragged, dragIdsFor } from '../multi-select.js';
 import { moveDocStep, placementText, reorderDocs } from '../tome.js';
 
 /* Corkboard */

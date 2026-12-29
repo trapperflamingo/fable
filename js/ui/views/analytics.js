@@ -4,6 +4,7 @@
 // track, what are my habits, and is the manuscript self-consistent — and a single scroll had
 // grown too long to scan. Every figure here is derived from the index the app already keeps;
 // nothing new is stored.
+import { renderWorkspace } from '../../core/calls.js';
 import { countFieldFor, craftOf } from '../../core/craft.js';
 import { firstStatus, itemNameOf, presenceKeys } from '../../core/customize.js';
 import { $ } from '../../core/dom.js';
@@ -15,7 +16,6 @@ import { selectDoc, setView } from '../actions.js';
 import { DAY_SHORT, allDays, finishFor, goalsOf, isWritingDay, streaksFor, writingDaysLeft } from '../../core/goals.js';
 import { openCustomize } from '../customize-panel.js';
 import { openFindModal } from '../find-replace.js';
-import { renderWorkspace } from '../workspace.js';
 
 const PANELS = [
   { id: 'progress', label: 'Progress' },

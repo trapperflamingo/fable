@@ -38,7 +38,7 @@ export const SearchWorker = {
 
   failoverAll() {
     this.disabled = true;
-    if (this.worker) { try { this.worker.terminate(); } catch (_) {} this.worker = null; }
+    if (this.worker) { try { this.worker.terminate(); } catch (_) { /* already gone */ } this.worker = null; }
     this.sentRev = -1; this.sentProject = null;
     const jobs = Array.from(this.pending.values());
     this.pending.clear();

@@ -1,4 +1,5 @@
 // Command palette (Ctrl/Cmd+K).
+import { createProject, openProjectsModal, renderWorkspace } from '../core/calls.js';
 import { $ } from '../core/dom.js';
 import { createBlankProject } from '../core/project-factory.js';
 import { Projects } from '../core/registry.js';
@@ -10,7 +11,7 @@ import { esc } from '../core/utils.js';
 import { AutoBackup, openAutoBackupModal } from '../features/auto-backup.js';
 import { backupAllProjects } from '../features/backup.js';
 import { FileLink, openFileDialog, openFileModal, saveProjectAs } from '../features/file-link.js';
-import { createProject, openProject, openProjectsModal } from '../features/projects.js';
+import { openProject } from '../features/projects.js';
 import { openProjectTypeModal } from '../features/project-type.js';
 import { jumpToOffset, selectDoc, setTheme, setView, toggleTomePane } from './actions.js';
 import { allPresets, exportWithPreset, openCompileModal } from './compile.js';
@@ -37,7 +38,6 @@ import { prefs } from '../core/prefs.js';
 import { toggleCalm } from './calm-writing.js';
 import { goHome } from './home.js';
 import { openLooseNotes } from './notes-page.js';
-import { renderWorkspace } from './workspace.js';
 
 // Same as clicking the collection in the Tome.
 function openCollection(id) {

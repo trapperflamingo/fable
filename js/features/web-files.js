@@ -59,7 +59,7 @@ async function register(handle) {
         await putRec({ ...rec, handle, name: handle.name, usedAt: Date.now() });
         return browserPath(rec.id, handle.name);
       }
-    } catch (_) {}
+    } catch (_) { /* a file that's gone can't be the same one */ }
   }
   const id = newId();
   await putRec({ id, handle, name: handle.name, addedAt: Date.now(), usedAt: Date.now() });
@@ -96,7 +96,7 @@ async function readHandle(h, p) {
 async function writeHandle(h, content) {
   const w = await h.createWritable(); // writes to a temporary file that replaces this one on close
   try { await w.write(content); await w.close(); }
-  catch (err) { try { await w.abort(); } catch (_) {} throw err; }
+  catch (err) { try { await w.abort(); } catch (_) { /* the first error is the one to report */ } throw err; }
   const file = await h.getFile();
   return { hash: await sha256(content), mtimeMs: file.lastModified, size: file.size };
 }
@@ -115,7 +115,7 @@ export const WebFiles = {
     try { [h] = await window.showOpenFilePicker({ types: TYPES, excludeAcceptAllOption: false, multiple: false, id: 'fable-files' }); }
     catch (err) { return errName(err) === 'AbortError' ? { ok: false, canceled: true } : { ok: false, error: String(err?.message || err) }; }
     // Ask for edit access now, while the click that opened the picker still counts.
-    try { await h.requestPermission({ mode: 'readwrite' }); } catch (_) {}
+    try { await h.requestPermission({ mode: 'readwrite' }); } catch (_) { /* refused: checked next */ }
     const p = await register(h);
     try { return await readHandle(h, p); } catch (err) { return { ...fail(err), path: p }; }
   },

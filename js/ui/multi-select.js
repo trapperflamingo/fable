@@ -17,7 +17,7 @@ import { S, delta, getDoc, markDoc, markMeta, scheduleSave } from '../core/state
 import { UndoStack } from '../core/undo.js';
 import { esc, uid } from '../core/utils.js';
 import { refreshAll } from './actions.js';
-import { openMenu } from './doc-menu.js';
+import { openMenu } from './menu.js';
 import { closeModal, openModal } from './modal.js';
 import { reorderDocs } from './tome.js';
 

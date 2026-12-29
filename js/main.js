@@ -1,4 +1,5 @@
 // Entry point: lifecycle listeners and startup.
+import './connect.js';
 import { FableDB, LEGACY_DB, StorageHealth } from './core/db.js';
 import { ManuscriptIndexer } from './core/indexer.js';
 import { migrateProjectData } from './core/project-factory.js';
@@ -56,11 +57,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadLibrary();
   onLibraryError(() => toast('Couldn’t save your templates and presets: this device’s storage may be full'));
   if (await loadNotes()) await takeStash();
+  else toast('Couldn’t read your loose notes. They’re still on this device: reload to try again.');
   const entry = Projects.active();
   if (entry) {
     const loaded = await openLast(entry);
     // Stop here: carrying on would show the sample and save it over the writer's work.
-    if (loaded === undefined) { haltSaving(); showUnreadable(entry); return; }
+    if (loaded === undefined) { haltSaving(); showUnreadable(entry); document.documentElement.dataset.ready = ''; return; }
     FableDB.useDb(entry.dbName);
     if (loaded) S.state = migrateProjectData(loaded);
     else await saveNew();
@@ -95,4 +97,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   await FileLink.init();
   if (!(AutoBackup.settings?.enabled && AutoBackup.settings?.folderOk)) setTimeout(maybeRemindBackup, 4000);
+  document.documentElement.dataset.ready = ''; // the tests wait for this
 });

@@ -1,4 +1,5 @@
 // Multiple projects: switch, create, duplicate, export, delete, manager UI.
+import { leaveHome, refreshHome } from '../core/calls.js';
 import { FableDB, StorageHealth } from '../core/db.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -18,7 +19,6 @@ import { bootUI } from '../ui/boot.js';
 import { closeModal, closePopovers, openModal } from '../ui/modal.js';
 import { openProjectTypeModal } from './project-type.js';
 import { stopTTS } from '../ui/tts.js';
-import { leaveHome, refreshHome } from '../ui/home.js';
 
 /* ==========================================================================
    PROJECTS: SWITCH / CREATE / DUPLICATE / DELETE / EXPORT

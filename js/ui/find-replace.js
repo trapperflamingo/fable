@@ -1,4 +1,5 @@
 // Project-wide find & replace dialog.
+import { renderWorkspace } from '../core/calls.js';
 import { $, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { SearchWorker } from '../core/search-worker.js';
@@ -8,7 +9,6 @@ import { esc, escRe } from '../core/utils.js';
 import { createSnapshot, jumpToOffset, refreshAll } from './actions.js';
 import { closeModal, openModal } from './modal.js';
 import { renderTome } from './tome.js';
-import { renderWorkspace } from './workspace.js';
 
 export function openFindModal() {
   openModal(`<div class="modal-head"><strong>Project-Wide Find &amp; Replace (Web Worker)</strong><button data-close-modal class="btn">✕</button></div>

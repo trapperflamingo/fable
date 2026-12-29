@@ -15,6 +15,7 @@
 // In the desktop app (window.fableDesktop.drive) sign-in happens in the system browser and the
 // main process keeps the tokens (electron/drive.js). This file then sends its Drive requests
 // through that bridge instead of calling fetch itself, and you stay signed in between launches.
+import { logged } from '../core/problems.js';
 import { $, toast } from '../core/dom.js';
 import { local, session } from '../core/storage.js';
 import { esc, relTime } from '../core/utils.js';
@@ -48,9 +49,9 @@ export const looksLikeClientId = (s) => /^[\w-]+\.apps\.googleusercontent\.com$/
 const builtIn = builtInConfig || {};
 
 function lsGet(k, d) { try { const v = local.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
-function lsSet(k, v) { try { if (v == null) local.removeItem(k); else local.setItem(k, JSON.stringify(v)); } catch (_) {} }
+function lsSet(k, v) { try { if (v == null) local.removeItem(k); else local.setItem(k, JSON.stringify(v)); } catch (err) { logged(`couldn’t store ${k}`)(err); } }
 function ssGet(k) { try { const v = session.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } }
-function ssSet(k, v) { try { if (v == null) session.removeItem(k); else session.setItem(k, JSON.stringify(v)); } catch (_) {} }
+function ssSet(k, v) { try { if (v == null) session.removeItem(k); else session.setItem(k, JSON.stringify(v)); } catch (err) { logged(`couldn’t store ${k}`)(err); } }
 
 export function driveConfig() {
   const saved = lsGet(CONFIG_KEY, {});
@@ -65,7 +66,7 @@ const desk = () => (typeof window !== 'undefined' && window.fableDesktop && wind
 // Last known desktop status; refreshed on start and after every sign-in step.
 let deskState = { configured: false, signedIn: false, clientId: '', hasSecret: false, remembers: true };
 async function refreshDesk() {
-  try { const st = await desk().status(); if (st) deskState = st; } catch (_) {}
+  try { const st = await desk().status(); if (st) deskState = st; } catch (err) { logged('couldn’t check Google Drive')(err); }
   return deskState;
 }
 
@@ -121,8 +122,8 @@ function requestToken({ prompt = '' } = {}) {
 }
 
 export async function signOut() {
-  if (desk()) { lsSet(FOLDER_KEY, null); try { await desk().signOut(); } catch (_) {} await refreshDesk(); return; }
-  if (token?.access && window.google?.accounts?.oauth2?.revoke) { try { window.google.accounts.oauth2.revoke(token.access, () => {}); } catch (_) {} }
+  if (desk()) { lsSet(FOLDER_KEY, null); try { await desk().signOut(); } catch (err) { logged('couldn’t sign out of Google Drive')(err); } await refreshDesk(); return; }
+  if (token?.access && window.google?.accounts?.oauth2?.revoke) { try { window.google.accounts.oauth2.revoke(token.access, () => {}); } catch (err) { logged('couldn’t revoke Google’s access')(err); } }
   token = null; ssSet(TOKEN_KEY, null); lsSet(FOLDER_KEY, null);
 }
 
@@ -147,7 +148,7 @@ async function api(url, opts = {}) {
     res = await deskApi(url, opts);
     if (!res.ok) {
       let msg = `Google Drive error ${res.status}`;
-      try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch (_) {}
+      try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch (_) { /* no details: the status says enough */ }
       throw new DriveError(res.status, msg);
     }
     return res;
@@ -157,7 +158,7 @@ async function api(url, opts = {}) {
   if (res.status === 401) { token = null; ssSet(TOKEN_KEY, null); }
   if (!res.ok) {
     let msg = `Google Drive error ${res.status}`;
-    try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch (_) {}
+    try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch (_) { /* no details: the status says enough */ }
     throw new DriveError(res.status, msg);
   }
   return res;
@@ -341,7 +342,7 @@ export const DriveFiles = {
   canShow: true,
   get configured() { return driveConfigured(); },
   get signedIn() { return signedIn(); },
-  init() { if (desk()) return refreshDesk(); if (driveConfigured()) loadGsi().catch(() => {}); },
+  init() { if (desk()) return refreshDesk(); if (driveConfigured()) loadGsi().catch(logged('couldn’t load Google sign-in')); },
   refresh() { return desk() ? refreshDesk() : Promise.resolve(); },
 
   openDialog() {
@@ -457,7 +458,7 @@ export const DriveFiles = {
     if (!driveConfigured()) return { ok: false, error: 'Google Drive isn\'t set up' };
     if (tokenValid()) return { ok: true };
     if (desk()) return requestToken();
-    if (!window.google?.accounts?.oauth2) { loadGsi().catch(() => {}); return { ok: false, error: 'Google sign-in is still loading. Try again in a moment.' }; }
+    if (!window.google?.accounts?.oauth2) { loadGsi().catch(logged('couldn’t load Google sign-in')); return { ok: false, error: 'Google sign-in is still loading. Check you’re online and try again in a moment.' }; }
     return requestToken({ prompt: '' });
   },
   async needsAccess() { if (desk()) await refreshDesk(); return !tokenValid(); },
@@ -484,7 +485,7 @@ export const DriveFiles = {
           ${signedIn() ? '<button id="gd-signout" class="btn btn-surface">Disconnect</button>' : ''}
           <button class="btn btn-surface" data-close-modal>Close</button><button id="gd-save" class="btn btn-cyan">Save Setup</button>
         </div></div>`);
-    $('gd-save').onclick = async () => { if (await saveSetup()) { closeModal(); toast('Google Drive setup saved'); if (!desk()) loadGsi().catch(() => {}); } };
+    $('gd-save').onclick = async () => { if (await saveSetup()) { closeModal(); toast('Google Drive setup saved'); if (!desk()) loadGsi().catch(logged('couldn’t load Google sign-in')); } };
     if ($('gd-signout')) $('gd-signout').onclick = async () => { await signOut(); closeModal(); toast('Disconnected Google Drive. Your projects are still in Fable.'); };
   }
 };

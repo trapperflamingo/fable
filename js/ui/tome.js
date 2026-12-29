@@ -1,4 +1,5 @@
 // Tome (sidebar tree) rendering and reordering.
+import { drawPicks, renderWorkspace } from '../core/calls.js';
 import { $ } from '../core/dom.js';
 import { labelOf, sectionsOf, toneVar } from '../core/customize.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -9,8 +10,6 @@ import { isScriptProject, sceneLength, statusLine } from './script-stats.js';
 import { S, getActiveDoc, getCollectionDocs, getDoc, markDoc } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
 import { esc, lineSyllables } from '../core/utils.js';
-import { renderWorkspace } from './workspace.js';
-import { drawPicks } from './multi-select.js';
 import { icon } from './icons.js';
 
 /* ==========================================================================

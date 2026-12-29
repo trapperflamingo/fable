@@ -5,9 +5,10 @@
 // A deleted note waits 30 days before it's really gone. No DOM code lives here; the panel,
 // the editor and sending a note to a project are in features/loose-notes-ui.js.
 import { SAFE_ID } from './sanitize.js';
+import { logged } from './problems.js';
 import { keepLocal, local, transact } from './storage.js';
 import { uid } from './utils.js';
-import { AutoBackup } from '../features/auto-backup.js';
+import { dataChanged } from './calls.js';
 
 export const NOTES_FORMAT = 'fable-loose-notes';
 export const NOTE_MAX_CHARS = 100000;
@@ -15,6 +16,8 @@ export const NOTES_MAX = 5000;
 const KEEP_DELETED_MS = 30 * 86400000;
 const DB = 'fable_notes', STORE = 'notes', STORES = { [STORE]: 'id' };
 
+let unread = false; // they couldn't be read, which isn't the same as there being none
+export const notesUnread = () => unread;
 let all = new Map(), queue = Promise.resolve(true);
 const listeners = new Set(), errorListeners = new Set();
 export const onNotesChanged = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -23,7 +26,7 @@ const changed = () => listeners.forEach(fn => fn());
 
 // Writes go one after another, so an older version of a note can't land after a newer one.
 function write(work) {
-  AutoBackup.markDirty();
+  dataChanged();
   queue = queue.then(() => transact(DB, STORES, 'readwrite', tx => { work(tx.objectStore(STORE)); }))
     .then(() => true, err => { errorListeners.forEach(fn => fn(err)); return false; });
   return queue;
@@ -47,6 +50,7 @@ export const cleanNotes = (list) => (Array.isArray(list) ? list.slice(0, NOTES_M
 // in case another tab changed them.
 export async function loadNotes() {
   await queue;
+  unread = false;
   try {
     const rows = await transact(DB, STORES, 'readonly', (tx) => { const r = tx.objectStore(STORE).getAll(); return () => r.result; });
     all = new Map(cleanNotes(rows).map(n => [n.id, n]));
@@ -54,7 +58,7 @@ export async function loadNotes() {
     if (old.length) { old.forEach(n => all.delete(n.id)); void write(s => old.forEach(n => s.delete(n.id))); }
     changed();
     return true;
-  } catch (_) { return false; }
+  } catch (err) { logged('couldn’t read the loose notes')(err); unread = true; return false; }
 }
 
 const newest = (key) => (a, b) => b[key].localeCompare(a[key]);

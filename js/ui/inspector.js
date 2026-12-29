@@ -1,4 +1,5 @@
 // Inspector pane (details, notes, snapshots, insights).
+import { renderWorkspace } from '../core/calls.js';
 import { FIELDS, countFieldFor, craftOf } from '../core/craft.js';
 import { $, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -15,7 +16,6 @@ import { openCommentModal } from './dialogs.js';
 import { bindImagesCard, imagesCardHtml } from './images-ui.js';
 import { openCustomize } from './customize-panel.js';
 import { renderTome, updateInPlaceMetrics } from './tome.js';
-import { renderWorkspace } from './workspace.js';
 import { isDone, openPasses, passesOf, setDone } from './passes.js';
 
 /* ==========================================================================

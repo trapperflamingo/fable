@@ -1,5 +1,6 @@
 // Global event wiring.
-import { $, announce, downloadBlob, fitTitleInput, isCoarsePointer, isCompactViewport, toast } from '../core/dom.js';
+import { createProject, openProjectsModal, renderInspector, renderWorkspace } from '../core/calls.js';
+import { $, announce, atHome, downloadBlob, fitTitleInput, isCoarsePointer, isCompactViewport, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { createSampleProject } from '../core/project-factory.js';
 import { BACKUP_FORMAT, sanitizeProject } from '../core/sanitize.js';
@@ -11,7 +12,7 @@ import { applyInspector } from './layout.js';
 import { AutoBackup, openAutoBackupModal } from '../features/auto-backup.js';
 import { backupAllProjects, handleBackupFile } from '../features/backup.js';
 import { FileLink, openFileDialog, openFileModal, saveNow, saveProjectAs, showFileInFolder } from '../features/file-link.js';
-import { createProject, openNewProjectModal, openProject, openProjectsModal } from '../features/projects.js';
+import { openNewProjectModal, openProject } from '../features/projects.js';
 import { UndoStack } from '../core/undo.js';
 import { openReadThrough } from './read-through.js';
 import { closeDrawers, createDoc, relabelForCraft, selectDoc, setTheme, setView, syncDrawerScrim, toggleInspectorPane, toggleTomePane } from './actions.js';
@@ -26,18 +27,17 @@ import { actionFor, capture as keyCapture } from './keymap.js';
 import { openCustomize } from './customize-panel.js';
 import { bindTomeSwipe } from './tome-swipe.js';
 import { toggleCalm } from './calm-writing.js';
-import { atHome, goHome } from './home.js';
+import { goHome } from './home.js';
 import { atNotes, notesKey, openLooseNotes } from './notes-page.js';
 import { bindDocMenu, trashDoc } from './doc-menu.js';
 import { bindPickBar, bindPicking, clearPicks, countDragged, dragIdsFor } from './multi-select.js';
 import { openInboxModal } from '../features/inbox.js';
 import { openQuickCapture } from '../features/quick-capture.js';
 import { openFindModal } from './find-replace.js';
-import { renderInspector } from './inspector.js';
 import { closeModal, closePopovers } from './modal.js';
 import { runSelfCheckModal } from './self-check.js';
 import { moveDocIn, moveDocOut, moveDocStep, placementText, renderTome, reorderDocs } from './tome.js';
-import { lastPlanView, renderWorkspace } from './workspace.js';
+import { lastPlanView } from './workspace.js';
 
 const isTextField = (el) => !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || el.isContentEditable);
 

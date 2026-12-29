@@ -1,4 +1,5 @@
 // Editor view, split view, and markdown preview.
+import { renderInspector, renderWorkspace } from '../../core/calls.js';
 import { $, toast } from '../../core/dom.js';
 import { bindStarter, starterHtml } from '../starter.js';
 import { ManuscriptIndexer } from '../../core/indexer.js';
@@ -21,11 +22,9 @@ import { esc } from '../../core/utils.js';
 import { createSnapshot, selectDoc } from '../actions.js';
 import { openCompare } from '../compare.js';
 import { openCommentModal, openLensesPopover } from '../dialogs.js';
-import { renderInspector } from '../inspector.js';
 import { renderTome, updateInPlaceMetrics } from '../tome.js';
 import { stopTTS, wireTTSControls } from '../tts.js';
 import { checkWikiAutocomplete, handleWikiKey } from '../wiki-links.js';
-import { renderWorkspace } from '../workspace.js';
 import { icon } from '../icons.js';
 
 // How much pasted text (or how long a selection being pasted over) earns an automatic

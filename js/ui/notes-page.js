@@ -4,13 +4,13 @@
 //
 // Wide screens show the list beside the open note. Narrow ones show one or the other: the
 // "reading" class on the page says which.
-import { $, announce, isCoarsePointer, toast } from '../core/dom.js';
+import { redrawHome } from '../core/calls.js';
+import { $, announce, atHome, isCoarsePointer, toast } from '../core/dom.js';
 import { NOTES_MAX, NOTE_MAX_CHARS, deletedNotes, destroyNote, getNote, loadNotes, looseNotes, onNotesChanged, pinNotes, restoreNotes, saveNote, sortNotes, stashNote, trashNotes } from '../core/loose-notes.js';
 import { NOTE_SORTS, prefs, savePrefs } from '../core/prefs.js';
 import { esc, relTime, uid } from '../core/utils.js';
 import { finishDraft, growNote, noteLines, openSendNotes } from '../features/loose-notes-ui.js';
 import { closeDrawers } from './actions.js';
-import { atHome, redrawHome } from './home.js';
 import { icon } from './icons.js';
 import { closeModal, closePopovers } from './modal.js';
 

@@ -1,4 +1,6 @@
 // Automatic backups to a chosen folder (desktop app only).
+import { logged } from '../core/problems.js';
+import { dataChanged } from '../core/calls.js';
 import { $, toast } from '../core/dom.js';
 import { Projects } from '../core/registry.js';
 import { esc, fmtBytes, relTime } from '../core/utils.js';
@@ -20,7 +22,8 @@ export const AutoBackup = {
   get hasFolder() { return !!this.api && this.api.hasFolder !== false; },
   async init() {
     if (!this.api) return;
-    try { this.settings = await this.api.get(); } catch (_) { return; }
+    try { this.settings = await this.api.get(); }
+    catch (err) { logged('couldn’t start automatic backups')(err); this.notifyError('the settings couldn’t be read'); return; }
     this.timer = setInterval(() => { void this.tick(); }, 60000);
     if (this.settings.enabled && this.settings.lastError) this.notifyError(this.settings.lastError);
   },
@@ -49,7 +52,7 @@ export const AutoBackup = {
       let res;
       try { res = await this.api.write(JSON.stringify(await buildBackupFile())); }
       catch (err) { res = { ok: false, error: String(err?.message || err) }; }
-      try { this.settings = await this.api.get(); } catch (_) {}
+      try { this.settings = await this.api.get(); } catch (err) { logged('couldn’t reread the backup settings')(err); }
       if (res.ok) {
         this.lastShownError = null;
         Projects.data.lastBackupAt = res.at; Projects.write();
@@ -63,6 +66,8 @@ export const AutoBackup = {
     return this.running;
   }
 };
+
+dataChanged.on(() => AutoBackup.markDirty());
 
 export const INTERVAL_LABELS = { 15: 'Every 15 minutes', 30: 'Every 30 minutes', 60: 'Every hour', 240: 'Every 4 hours', 1440: 'Once a day' };
 
@@ -81,7 +86,8 @@ export function renderAutoBackupStatus() {
 export async function renderAutoBackupList() {
   const box = $('ab-list'); if (!box) return;
   let files = [];
-  try { files = await AutoBackup.api.list(); } catch (_) {}
+  try { files = await AutoBackup.api.list(); }
+  catch (err) { logged('couldn’t list the backups')(err); box.innerHTML = '<div class="pink fs-base">The backups couldn’t be read. Close this and try again.</div>'; return; }
   if (!files.length) { box.innerHTML = '<div class="muted fs-base">No backups in this folder yet.</div>'; return; }
   box.innerHTML = files.slice(0, 8).map(f => `<div class="card project-row py-2 px-3">
         <div class="project-row-main cursor-default">

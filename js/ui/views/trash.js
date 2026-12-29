@@ -1,11 +1,11 @@
 // Trash view.
+import { renderWorkspace } from '../../core/calls.js';
 import { $, toast } from '../../core/dom.js';
 import { ManuscriptIndexer } from '../../core/indexer.js';
 import { S, delta, getDoc, markDoc, scheduleSave } from '../../core/state.js';
 import { UndoStack } from '../../core/undo.js';
 import { esc } from '../../core/utils.js';
 import { renderTome } from '../tome.js';
-import { renderWorkspace } from '../workspace.js';
 
 /* Trash */
 export function renderTrash(root) {

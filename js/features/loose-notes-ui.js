@@ -1,5 +1,7 @@
 // Loose notes on screen: the box and latest notes on Home, and sending notes to a project or
 // starting one from a note. The page that lists them all is ui/notes-page.js.
+import { IDEA_MAX_CHARS, INBOX_MAX, titleFromIdea } from '../core/ideas.js';
+import { openNotesPage } from '../core/calls.js';
 import { craftOf } from '../core/craft.js';
 import { newDoc } from '../core/documents.js';
 import { FableDB } from '../core/db.js';
@@ -14,8 +16,6 @@ import { esc, relTime, uid } from '../core/utils.js';
 import { refreshAll } from '../ui/actions.js';
 import { icon } from '../ui/icons.js';
 import { closeModal, openModal } from '../ui/modal.js';
-import { openNotesPage } from '../ui/notes-page.js';
-import { IDEA_MAX_CHARS, INBOX_MAX, titleFromIdea } from './inbox.js';
 import { openNewProjectModal } from './projects.js';
 
 /* ---- The box: text is a real note from the first pause in typing, so it can't be lost ---- */

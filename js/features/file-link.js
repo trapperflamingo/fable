@@ -3,15 +3,15 @@
 // change is saved to it automatically, and changes made elsewhere (another computer through
 // Dropbox or iCloud, or another app) are picked up. When both sides changed, nothing is
 // thrown away: the version that loses is saved as a "conflicted copy" next to the file.
-import { atHome, leaveHome } from '../ui/home.js';
+import { logged } from '../core/problems.js';
+import { activate, createProject, leaveHome, projectSaved } from '../core/calls.js';
 import { FableDB } from '../core/db.js';
-import { $, toast } from '../core/dom.js';
+import { $, atHome, toast } from '../core/dom.js';
 import { Projects } from '../core/registry.js';
 import { BACKUP_FORMAT, sanitizeProject } from '../core/sanitize.js';
 import { S, flushSaves, savedLabel } from '../core/state.js';
 import { esc, relTime } from '../core/utils.js';
 import { openRestoreModal, readBackupFile } from './backup.js';
-import { activate, createProject } from './projects.js';
 import { WebFiles, browserFilesSupported, isBrowserPath } from './web-files.js';
 import { DriveFiles, driveIdOf, isDrivePath } from './drive-files.js';
 import { closeModal, openModal } from '../ui/modal.js';
@@ -98,7 +98,7 @@ export const FileLink = {
     if (!this.api) return;
     this.api.onOpenPath((p) => { void openFilePath(p); });
     if (this.api.listenForLaunches) this.api.listenForLaunches();
-    if (this.api.init) { try { await this.api.init(); } catch (_) {} }
+    if (this.api.init) { try { await this.api.init(); } catch (err) { logged('couldn’t start file saving')(err); } }
     window.addEventListener('focus', () => { void this.sync(); });
     if (this.onWeb) {
       // A web page can't hold the tab open while it saves, so write as soon as it's hidden.
@@ -110,7 +110,7 @@ export const FileLink = {
     renderFileChip();
     if (this.active()) await this.sync();
     let pending = [];
-    try { pending = await this.api.takePending(); } catch (_) {}
+    try { pending = await this.api.takePending(); } catch (err) { logged('couldn’t take the file it was opened with')(err); }
     for (const p of pending) await openFilePath(p);
   },
 
@@ -250,6 +250,8 @@ export const FileLink = {
     if (this.active()) void this.sync();
   }
 };
+
+projectSaved.on(() => FileLink.markDirty());
 
 /* ---------- Opening and saving ---------- */
 function parseProjectFile(text) {

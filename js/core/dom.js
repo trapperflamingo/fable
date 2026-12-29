@@ -54,3 +54,6 @@ export function announce(text) {
   el.textContent = '';
   setTimeout(() => { el.textContent = text; }, 30);
 }
+
+// Whether Home is up, over the studio (ui/home.js).
+export const atHome = () => document.body.classList.contains('at-home');

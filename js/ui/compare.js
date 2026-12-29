@@ -6,16 +6,15 @@
 // folds long stretches of unchanged paragraphs. When the newer side is the current text,
 // each change can be put back one paragraph at a time; that's an ordinary undoable edit,
 // and the view redraws against the new text.
+import { renderInspector, renderWorkspace } from '../core/calls.js';
 import { compareTexts, putBack } from '../core/diff.js';
 import { $, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { S, markDoc } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
 import { esc, relTime } from '../core/utils.js';
-import { renderInspector } from './inspector.js';
 import { openModal } from './modal.js';
 import { renderTome } from './tome.js';
-import { renderWorkspace } from './workspace.js';
 
 const view = { docId: null, older: null, newer: 'current', inline: false, onlyChanges: true, at: -1, open: {} };
 const narrow = () => window.matchMedia('(max-width: 840px)').matches;

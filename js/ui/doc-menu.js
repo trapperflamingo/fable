@@ -8,8 +8,9 @@ import { announce, toast } from '../core/dom.js';
 import { statusNames, statusTone, toneVar } from '../core/customize.js';
 import { S, delta, getDoc, markDoc, markMeta, scheduleSave } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
-import { esc, uid } from '../core/utils.js';
+import { uid } from '../core/utils.js';
 import { refreshAll, selectDoc, setView } from './actions.js';
+import { closeMenu, openMenu } from './menu.js';
 import { clearPicks, isPicked, openPickMenu, pick } from './multi-select.js';
 import { moveDocIn, moveDocOut, moveDocStep, placementText } from './tome.js';
 
@@ -119,21 +120,9 @@ function renameInPlace(id, titleEl, after) {
 
 /* ---- The menu ---- */
 
-let menu = null, closeFn = null;
-export function closeDocMenu(refocus = false) {
-  if (!menu) return;
-  const el = menu, back = closeFn; menu = null; closeFn = null;
-  el.remove();
-  ['pointerdown', 'scroll', 'wheel'].forEach(t => document.removeEventListener(t, outside, true));
-  window.removeEventListener('resize', dismiss); window.removeEventListener('blur', dismiss);
-  if (refocus) back?.();
-}
-const dismiss = () => closeDocMenu();
-const outside = (e) => { if (menu && !menu.contains(e.target)) closeDocMenu(); };
-
 // where: 'tome' or 'cork'. x and y are where the pointer is.
 function openDocMenu(id, where, x, y) {
-  closeDocMenu();
+  closeMenu();
   const d = getDoc(id); if (!d) return;
   const cork = where === 'cork', sel = CSS.escape(id);
   const titleEl = () => document.querySelector(cork ? `[data-card-id="${sel}"] [data-open-doc]` : `.tome-row [data-title-for="${sel}"]`);
@@ -162,58 +151,6 @@ function openDocMenu(id, where, x, y) {
     { l: 'Move to Trash', bad: true, fn: () => trashDoc(id) }
   ].filter(Boolean);
   openMenu(d.title, main, x, y, focusItem);
-}
-
-// Shows a menu at x, y; with above, its bottom edge sits at y. Items: { l: label, fn }, or
-// 'line'. Also off (greyed out), bad (red), on (ticked or not), tone (a coloured dot), note,
-// depth (indent), and sub, which returns the items of a second page.
-export function openMenu(label, main, x, y, back, above = false) {
-  closeDocMenu();
-  menu = document.createElement('div');
-  menu.className = 'doc-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', label);
-  document.body.appendChild(menu);
-  closeFn = back;
-  let paged = false;
-
-  function fill(items, focusOn) {
-    menu.innerHTML = items.map((it, i) => it === 'line' ? '<div class="doc-menu-line" role="separator"></div>'
-      : `<button tabindex="-1" data-mi="${i}" role="${'on' in it ? 'menuitemradio' : 'menuitem'}"${'on' in it ? ` aria-checked="${it.on}"` : ''}${it.sub && !it.back ? ' aria-haspopup="menu"' : ''}${it.off ? ' disabled' : ''}${it.bad ? ' class="danger"' : ''}${it.depth ? ` style="padding-left:${10 + it.depth * 14}px"` : ''}>${it.tone ? `<span class="label-dot" style="--tone:${it.tone};"></span>` : ''}<span class="truncate">${esc(it.l)}</span>${it.sub && !it.back ? `<span class="doc-menu-note">${esc(it.note || '')} ›</span>` : it.on ? '<span class="doc-menu-note" aria-hidden="true">✓</span>' : ''}</button>`).join('');
-    menu.querySelectorAll('[data-mi]').forEach(b => b.onclick = (e) => {
-      e.stopPropagation();
-      const it = items[+b.dataset.mi];
-      if (it.back) { paged = false; fill(main, it.back); return; }
-      if (it.sub) { const sub = it.sub(); paged = true; fill([{ l: `‹ ${it.l}`, back: it.l }, 'line', ...sub], sub.find(s => s.on)?.l); return; }
-      closeDocMenu(); it.fn();
-    });
-    // Kept on screen, whichever corner it was opened in.
-    const r = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
-    menu.style.top = `${Math.max(8, Math.min(above ? y - r.height : y, innerHeight - r.height - 8))}px`;
-    const i = items.findIndex(it => it.l === focusOn);
-    (menu.querySelector(`[data-mi="${i}"]`) || menu.querySelector('button:not(:disabled)')).focus({ preventScroll: true });
-  }
-  fill(main);
-
-  menu.addEventListener('contextmenu', (e) => e.preventDefault());
-  menu.addEventListener('keydown', (e) => {
-    const all = [...menu.querySelectorAll('button:not(:disabled)')], i = all.indexOf(document.activeElement);
-    const go = (n) => all[(n + all.length) % all.length].focus();
-    if (e.key === 'ArrowDown') go(i + 1);
-    else if (e.key === 'ArrowUp') go(i - 1);
-    else if (e.key === 'Home') go(0);
-    else if (e.key === 'End') go(all.length - 1);
-    else if (e.key === 'ArrowRight' && all[i]?.getAttribute('aria-haspopup')) all[i].click();
-    else if (e.key === 'ArrowLeft' && paged) all[0].click();
-    else if (e.key === 'Escape' || e.key === 'Tab') closeDocMenu(true);
-    else if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); return; }
-    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const k = e.key.toLowerCase(), hit = [...all.slice(i + 1), ...all.slice(0, i + 1)].find(b => b.textContent.trim().toLowerCase().startsWith(k));
-      hit?.focus();
-    } else return;
-    e.preventDefault(); e.stopPropagation();
-  });
-  ['pointerdown', 'scroll', 'wheel'].forEach(t => document.addEventListener(t, outside, true));
-  window.addEventListener('resize', dismiss); window.addEventListener('blur', dismiss);
 }
 
 // Listens on a container for right-clicks and the Menu key on the items inside it.

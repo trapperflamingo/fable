@@ -2,20 +2,19 @@
 // beat sheets, export presets, project templates, text, lens words, goals and layout
 // (js/core/prefs.js). Older backups without settings restore exactly as before, and older
 // versions of Fable ignore the settings section.
+import { activate, openProjectsModal, refreshHome } from '../core/calls.js';
 import { FableDB } from '../core/db.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { Projects } from '../core/registry.js';
 import { BACKUP_FORMAT, BACKUP_VERSION, SAFE_ID, sanitizeProject } from '../core/sanitize.js';
 import { S, flushSaves } from '../core/state.js';
 import { backupDateLabel, esc, relTime, uid } from '../core/utils.js';
-import { activate, openProjectsModal } from './projects.js';
 import { closeModal, openModal } from '../ui/modal.js';
-import { SETTINGS_PARTS, cleanPrefs, describePrefs, mergeImportedPrefs, prefsForExport, replacePrefs } from '../core/prefs.js';
+import { SETTINGS_PARTS, cleanPrefs, describePrefs, libraryInDatabase, mergeImportedPrefs, prefsForExport, replacePrefs } from '../core/prefs.js';
 import { applyLensPrefs, applyTypography } from '../ui/actions.js';
 import { applyLayout } from '../ui/layout.js';
 import { renderMixes } from '../ui/sound-mixes.js';
-import { mergeNotes, notesForBackup, readNotesSection } from '../core/loose-notes.js';
-import { refreshHome } from '../ui/home.js';
+import { mergeNotes, notesForBackup, notesUnread, readNotesSection } from '../core/loose-notes.js';
 
 export const SETTINGS_FORMAT = 'fable-settings';
 
@@ -26,6 +25,8 @@ export async function buildBackupFile() {
     const proj = e.id === Projects.data.activeId ? S.state : await FableDB.tryLoad(e.dbName);
     if (proj?.meta) items.push({ registryId: e.id, createdAt: e.createdAt || null, project: proj }); else missed.push(e.title);
   }
+  if (notesUnread()) missed.push('your loose notes');
+  if (!libraryInDatabase()) missed.push('your templates and presets');
   return {
     format: BACKUP_FORMAT, formatVersion: BACKUP_VERSION, app: 'Fable', deviceId: Projects.deviceId(), createdAt: new Date().toISOString(), projectCount: items.length, projects: items, ...(missed.length ? { missed } : {}),
     settings: { format: SETTINGS_FORMAT, version: 1, prefs: prefsForExport() },

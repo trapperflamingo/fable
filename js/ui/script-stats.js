@@ -3,6 +3,7 @@
 //
 // Worked out from every scene in manuscript order, so they're cached on the text that
 // produced them and refreshed at most a few times a second while typing.
+import { refreshAll } from '../core/calls.js';
 import { craftOf } from '../core/craft.js';
 import { avSeconds, formatEighths, formatOf, formatRuntime, parseAV, scriptTotals } from '../core/screenplay.js';
 import { S, getManuscriptOutline, markMeta } from '../core/state.js';
@@ -63,7 +64,7 @@ export function statusLine(doc) {
 export function setScriptFormat(to) {
   const meta = S.state.meta, was = meta.scriptFormat;
   if (was === to) return;
-  const apply = (v) => async () => { meta.scriptFormat = v; markMeta(); cache.at = 0; const { refreshAll } = await import('./actions.js'); refreshAll(); };
+  const apply = (v) => async () => { meta.scriptFormat = v; markMeta(); cache.at = 0; refreshAll(); };
   apply(to)();
   UndoStack.push({ label: 'change script format', undo: apply(was), redo: apply(to) });
 }

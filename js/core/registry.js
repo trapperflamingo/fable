@@ -1,8 +1,9 @@
 // Project registry: the list of projects on this device.
+import { logged } from './problems.js';
 import { FableDB, LEGACY_DB } from './db.js';
 import { idb, keepLocal, local } from './storage.js';
 import { countWords, uid } from './utils.js';
-import { AutoBackup } from '../features/auto-backup.js';
+import { dataChanged } from './calls.js';
 
 /* ==========================================================================
    3b. PROJECT REGISTRY (multiple projects)
@@ -14,7 +15,7 @@ export const REGISTRY_KEY = 'fable_projects_v1';
 export const Projects = {
   data: { activeId: null, projects: [] },
   read() {
-    try { const r = JSON.parse(local.getItem(REGISTRY_KEY) || 'null'); if (r && Array.isArray(r.projects)) return r; } catch (_) {}
+    try { const r = JSON.parse(local.getItem(REGISTRY_KEY) || 'null'); if (r && Array.isArray(r.projects)) return r; } catch (err) { logged('couldn’t read the project list, so it’s rebuilding it')(err); }
     return null;
   },
   write() { return keepLocal(REGISTRY_KEY, JSON.stringify(this.data)); }, // ensure() can rebuild it
@@ -31,7 +32,7 @@ export const Projects = {
     };
   },
   add(dbName, proj) {
-    AutoBackup.markDirty();
+    dataChanged();
     const id = dbName === LEGACY_DB ? 'legacy' : dbName.replace(/^fable_proj_/, '');
     const now = new Date().toISOString();
     const entry = { id, dbName, createdAt: now, ...this.summarize(proj) };
@@ -45,7 +46,7 @@ export const Projects = {
     this.write();
   },
   remove(id) {
-    AutoBackup.markDirty();
+    dataChanged();
     this.data.projects = this.data.projects.filter(p => p.id !== id);
     if (this.data.activeId === id) this.data.activeId = null;
     this.write();

@@ -1,10 +1,10 @@
 // Relationship web view.
+import { renderWorkspace } from '../../core/calls.js';
 import { $, toast } from '../../core/dom.js';
 import { S, getDoc, markDoc, markMeta } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
 import { selectDoc, setView } from '../actions.js';
 import { openEdgeModal } from '../dialogs.js';
-import { renderWorkspace } from '../workspace.js';
 import { sectionOf } from '../../core/customize.js';
 
 /* Relationship Web (Pointer Events + Touch Zoom) */
@@ -136,7 +136,7 @@ export function renderWeb(root) {
       if (S.webConnectMode || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const doc = getDoc(id); if (!doc) return;
       e.preventDefault();
-      try { node.setPointerCapture(e.pointerId); } catch (_) {}
+      try { node.setPointerCapture(e.pointerId); } catch (_) { /* the pointer has lifted */ }
       const sx = e.clientX, sy = e.clientY, ox = doc.webPos.x, oy = doc.webPos.y;
       const mv = (ev) => {
         doc.webPos.x = Math.max(10, Math.round(ox + (ev.clientX - sx) / S.webZoom));
@@ -145,7 +145,7 @@ export function renderWeb(root) {
         drawEdges();
       };
       const up = (ev) => {
-        try { node.releasePointerCapture(ev.pointerId); } catch (_) {}
+        try { node.releasePointerCapture(ev.pointerId); } catch (_) { /* already let go */ }
         node.removeEventListener('pointermove', mv);
         node.removeEventListener('pointerup', up);
         node.removeEventListener('pointercancel', up);

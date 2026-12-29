@@ -4,8 +4,9 @@
 // It lies over the studio, which stays loaded (and inert) behind it, so carrying on is
 // instant. Customize › Layout, or the switch at the foot of Home, makes Fable open the last
 // project instead. Addresses with ?action= skip Home too (features/launch-actions.js).
+import { openProjectsModal } from '../core/calls.js';
 import { CRAFTS, craftOf } from '../core/craft.js';
-import { $, toast } from '../core/dom.js';
+import { $, atHome, toast } from '../core/dom.js';
 import { todayGoal } from '../core/goals.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { prefs, savePrefs } from '../core/prefs.js';
@@ -15,7 +16,7 @@ import { countFieldFor } from '../core/craft.js';
 import { esc, relTime } from '../core/utils.js';
 import { backupAllProjects } from '../features/backup.js';
 import { closeNotesPanel, mountNotesPanel } from '../features/loose-notes-ui.js';
-import { openNewProjectModal, openProject, openProjectsModal } from '../features/projects.js';
+import { openNewProjectModal, openProject } from '../features/projects.js';
 import { closeDrawers } from './actions.js';
 import { icon } from './icons.js';
 import { closeModal, closePopovers } from './modal.js';
@@ -24,7 +25,6 @@ import { closeNotesPage } from './notes-page.js';
 import { stopTTS } from './tts.js';
 
 const KINDS = { novel: ['Novel or prose', 'book-open'], poetry: ['Poetry', 'pen'], songwriting: ['Songs', 'music'], screenplay: ['Screenplay', 'list'] };
-export const atHome = () => document.body.classList.contains('at-home');
 export const opensHome = () => prefs().layout.openTo !== 'last';
 let firstRun = false;
 export const setFirstRun = () => { firstRun = true; };

@@ -7,8 +7,7 @@ import { createSampleProject } from './project-factory.js';
 import { Projects } from './registry.js';
 import { todayKey } from './utils.js';
 import { inMemory } from './storage.js';
-import { AutoBackup } from '../features/auto-backup.js';
-import { FileLink } from '../features/file-link.js';
+import { dataChanged, projectSaved } from './calls.js';
 
 // Mutable app-wide state shared across modules. Read and assign via S.<name>.
 export const S = {
@@ -131,8 +130,8 @@ export function flushSaves() {
   S.saveChain = S.saveChain.then(async () => {
     try {
       await FableDB.saveDelta(st, snap, dbName);
-      if (st === S.state) { Projects.touch(st); FileLink.markDirty(); }
-      AutoBackup.markDirty();
+      if (st === S.state) { Projects.touch(st); projectSaved(); }
+      dataChanged();
       const sp = $('save-pill');
       if (sp) { sp.textContent = savedLabel(); sp.className = 'green'; }
     } catch (err) {

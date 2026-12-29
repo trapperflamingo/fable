@@ -4,8 +4,8 @@
 // Inspector, the Studio menu, and where the work is kept. Phones get their own five, since
 // the layout differs. It never starts by itself: the first visit offers it once, and it's
 // always in the Studio menu and the command palette. Esc or Skip ends it at any step.
+import { leaveHome } from '../core/calls.js';
 import { inMemory, local } from '../core/storage.js';
-import { leaveHome } from './home.js';
 import { $, isCompactViewport, toast } from '../core/dom.js';
 import { craftOf } from '../core/craft.js';
 import { S } from '../core/state.js';

@@ -1,9 +1,9 @@
 // Read-aloud (text to speech).
+import { renderWorkspace } from '../core/calls.js';
 import { $, toast } from '../core/dom.js';
 import { paintMirror } from '../core/prose.js';
 import { S } from '../core/state.js';
 import { esc } from '../core/utils.js';
-import { renderWorkspace } from './workspace.js';
 import { icon } from './icons.js';
 
 export function wireTTSControls() {

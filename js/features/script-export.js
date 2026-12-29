@@ -12,6 +12,7 @@
 //   A .fountain or .fdx file becomes scenes in this project: a new act (or section) holds
 //   them, each scene heading starts a new scene, and Fountain's "#" sections become acts.
 //   One Undo takes the whole import back.
+import { refreshAll } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -321,19 +322,18 @@ export function applyImport(plan) {
     if ((!m.title || m.title === 'Untitled Manuscript') && plan.meta.title) m.title = plan.meta.title;
     if ((!m.author || m.author === 'Author Name') && plan.meta.author) m.author = plan.meta.author;
     m.activeDocId = plan.docs.find(d => d.type === 'scene')?.id || m.activeDocId;
-    markMeta(); ManuscriptIndexer.indexAll(S.state.documents); refresh();
+    markMeta(); ManuscriptIndexer.indexAll(S.state.documents); refreshAll();
   };
   const take = () => {
     S.state.documents = S.state.documents.filter(d => !ids.includes(d.id));
     ids.forEach(id => delta.deletedDocIds.add(id));
     m.title = prevTitle; m.author = prevAuthor;
     if (ids.includes(m.activeDocId)) m.activeDocId = S.state.documents.find(d => !d.deleted && d.category === 'manuscript' && d.type !== 'folder')?.id || null;
-    markMeta(); scheduleSave(); ManuscriptIndexer.indexAll(S.state.documents); refresh();
+    markMeta(); scheduleSave(); ManuscriptIndexer.indexAll(S.state.documents); refreshAll();
   };
   put();
   UndoStack.push({ label: 'import script', undo: take, redo: put });
 }
-async function refresh() { const { refreshAll } = await import('../ui/actions.js'); refreshAll(); }
 
 export function pickScriptFile() {
   if (S.state.meta.scriptFormat === 'av') { toast('Importing works for screenplays; switch the format from AV to import a script'); return; }

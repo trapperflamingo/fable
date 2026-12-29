@@ -1,5 +1,6 @@
 // Customize › Goals: which days are writing days, whether the daily goal is counted in the
 // project's unit or in minutes, and this project's own targets.
+import { renderWorkspace } from '../../core/calls.js';
 import { craftOf } from '../../core/craft.js';
 import { $, toast } from '../../core/dom.js';
 import { DAY_NAMES, DAY_SHORT, todayGoal, writingDaysLeft } from '../../core/goals.js';
@@ -9,7 +10,6 @@ import { countFieldFor } from '../../core/craft.js';
 import { S, markMeta } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
 import { updateInPlaceMetrics } from '../tome.js';
-import { renderWorkspace } from '../workspace.js';
 import { bindScope, scopeBar, seg } from './common.js';
 
 const cur = () => scopedValue(S.state.meta, 'goals');

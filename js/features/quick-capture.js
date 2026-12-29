@@ -5,12 +5,13 @@
 // It always starts on this project. Remembering the last choice would sooner or later file
 // an idea for the book in Loose Notes without the writer noticing. Changing the choice
 // moves what's been written, so nothing is typed twice or left behind.
+import { IDEA_MAX_CHARS } from '../core/ideas.js';
 import { $, isCoarsePointer, toast } from '../core/dom.js';
 import { NOTE_MAX_CHARS, destroyNote, saveNote, stashNote } from '../core/loose-notes.js';
 import { S, flushSaves } from '../core/state.js';
 import { esc, uid } from '../core/utils.js';
 import { openModal, closeModal } from '../ui/modal.js';
-import { IDEA_MAX_CHARS, dropIdea, keepIdea, openInboxModal } from './inbox.js';
+import { dropIdea, keepIdea, openInboxModal } from './inbox.js';
 import { openLooseNotes } from '../ui/notes-page.js';
 
 const KINDS = {

@@ -9,6 +9,7 @@
 // comment on the right scene, pinned to the exact passage where the passage is still in
 // the text (the same matching Read Through uses, italics and all). Importing the same file
 // twice adds nothing the second time, and the whole import can be undone.
+import { renderInspector } from '../core/calls.js';
 import { craftOf } from '../core/craft.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { S, getDoc, getManuscriptOutline, markDoc } from '../core/state.js';
@@ -16,7 +17,6 @@ import { UndoStack } from '../core/undo.js';
 import { esc, uid, verseBlocks } from '../core/utils.js';
 import { emphasisHtml } from '../core/inline-format.js';
 import { locateInContent } from '../ui/rt-comment.js';
-import { renderInspector } from '../ui/inspector.js';
 import { parseAV, parseFountain } from '../core/screenplay.js';
 import { SCRIPT_CSS, scriptElementsHtml } from './script-export.js';
 import { closeModal, openModal } from '../ui/modal.js';

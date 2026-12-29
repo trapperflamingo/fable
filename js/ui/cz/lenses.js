@@ -1,6 +1,7 @@
 // Customize › Lenses: the writer's own words to watch (the My Words lens) and how close a
 // repeated word must be before Echo Words marks it. Applies to all projects unless this
 // project has its own.
+import { renderInspector, renderWorkspace } from '../../core/calls.js';
 import { craftOf } from '../../core/craft.js';
 import { $, toast } from '../../core/dom.js';
 import { ECHO_LIMITS, LENS_DEFAULTS, WATCH_MAX, cleanWatchWord, scopedValue, setScopedValue } from '../../core/prefs.js';
@@ -8,8 +9,6 @@ import { countWatchWords } from '../../core/prose.js';
 import { S, markMeta } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
 import { applyLensPrefs } from '../actions.js';
-import { renderInspector } from '../inspector.js';
-import { renderWorkspace } from '../workspace.js';
 import { bindScope, scopeBar, switchRow } from './common.js';
 
 const cur = () => scopedValue(S.state.meta, 'lenses');

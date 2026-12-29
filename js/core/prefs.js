@@ -17,6 +17,7 @@
 // Everything read from storage, an imported settings file or a project goes through the
 // clean* functions below, so a damaged or hand-edited file can't put a bad value in front
 // of the app. Unknown keys are dropped; out-of-range numbers are clamped.
+import { logged } from './problems.js';
 import { FONTS, TYPE_DEFAULTS, TYPE_DEFAULTS_KEY, typographyOf } from './customize.js';
 import { local, transact } from './storage.js';
 
@@ -252,7 +253,7 @@ export function prefs() {
   try { raw = JSON.parse(local.getItem(PREFS_KEY) || 'null'); } catch (_) { raw = null; }
   if (!raw) {
     // Text defaults saved before this store existed become the all-projects text.
-    try { const t = JSON.parse(local.getItem(TYPE_DEFAULTS_KEY) || 'null'); if (t) raw = { typography: t }; } catch (_) {}
+    try { const t = JSON.parse(local.getItem(TYPE_DEFAULTS_KEY) || 'null'); if (t) raw = { typography: t }; } catch (_) { /* damaged: use the defaults */ }
   }
   cache = cleanPrefs(raw);
   // Before the library moved to IndexedDB it was stored here; keep it until it's carried over.
@@ -272,7 +273,7 @@ let libQueue = Promise.resolve(true);
 export function saveLibrary() {
   if (!libraryLoaded) return Promise.resolve(false);
   const snapshot = JSON.parse(JSON.stringify(prefs().library));
-  libQueue = libQueue.catch(() => {}).then(() => libPut(snapshot)).catch(err => { libErrorListeners.forEach(fn => fn(err)); return false; });
+  libQueue = libQueue.catch(() => { /* reported when it failed */ }).then(() => libPut(snapshot)).catch(err => { libErrorListeners.forEach(fn => fn(err)); return false; });
   return libQueue;
 }
 // Reads the library into memory. If the database can't be opened (a private window in some
@@ -286,7 +287,8 @@ export async function loadLibrary() {
     libraryLoaded = true;
     delete p._lsLibrary;
     writeLocal(); // drops the old copy from local storage now that it's carried over
-  } catch (_) {
+  } catch (err) {
+    logged('couldn’t read the templates and presets')(err);
     libraryLoaded = false;
   }
   return libraryLoaded;

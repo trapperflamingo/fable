@@ -1,9 +1,9 @@
 // Timeline view.
+import { renderWorkspace } from '../../core/calls.js';
 import { $ } from '../../core/dom.js';
 import { S, getManuscriptScenes } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
 import { selectDoc, setView } from '../actions.js';
-import { renderWorkspace } from '../workspace.js';
 import { icon } from '../icons.js';
 
 /* Chronology Timeline */

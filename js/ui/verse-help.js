@@ -13,6 +13,7 @@
 // "Rhymes" finds rhymes for the word at the cursor (or, at the start of a new line, for the
 // last word of the line above, which is the one you're usually trying to answer) and puts
 // the one you tap at the cursor.
+import { logged } from '../core/problems.js';
 import { craftOf } from '../core/craft.js';
 import { $, toast } from '../core/dom.js';
 import { S } from '../core/state.js';
@@ -61,7 +62,7 @@ export function attachVerseHelp(host, ta, bd) {
   const draw = () => {
     raf = 0;
     if (!host.isConnected) return;
-    if (!rhymesReady()) { loadRhymes().then(schedule).catch(() => {}); }
+    if (!rhymesReady()) { loadRhymes().then(schedule).catch(logged('couldn’t load the rhyme list')); }
     const lines = analyzeVerse(ta.value);
     const tops = lineTops(bd, lines.map(l => l.start));
     inner.innerHTML = lines.map((o, i) => tops[i] == null ? '' : `<div class="vh-row" style="top:${Math.round(tops[i])}px">

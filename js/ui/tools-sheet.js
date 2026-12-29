@@ -2,16 +2,15 @@
 // desktop toolbar shows in a row: typewriter scrolling, focus, dialogue, lenses, preview,
 // comments and read-aloud. Settings apply straight away, so the effect shows in the text
 // behind the sheet.
+import { renderInspector, renderWorkspace } from '../core/calls.js';
 import { craftOf } from '../core/craft.js';
 import { $ } from '../core/dom.js';
 import { S, markMeta } from '../core/state.js';
 import { esc } from '../core/utils.js';
 import { openCommentModal } from './dialogs.js';
 import { icon } from './icons.js';
-import { renderInspector } from './inspector.js';
 import { closeModal, openModal } from './modal.js';
 import { stopTTS } from './tts.js';
-import { renderWorkspace } from './workspace.js';
 
 const LENS_LABELS = { adverbs: ['Adverbs', 'gold'], passive: ['Passive Voice', 'pink'], filterWords: ['Filter Words', 'cyan'], echoWords: ['Echo Words', 'violet'], watchWords: ['My Words', 'green'], wikiLinks: ['Wiki-Links', 'cyan'] };
 

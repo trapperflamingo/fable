@@ -1,4 +1,5 @@
 // Smaller dialogs: lenses, beats, comments, plotlines, edges, collections.
+import { renderInspector, renderWorkspace } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
 import { templatesFor } from '../core/beat-templates.js';
 import { $, toast } from '../core/dom.js';
@@ -10,10 +11,8 @@ import { UndoStack } from '../core/undo.js';
 import { esc, uid } from '../core/utils.js';
 import { refreshAll } from './actions.js';
 import { openCustomize } from './customize-panel.js';
-import { renderInspector } from './inspector.js';
 import { closeModal, openModal } from './modal.js';
 import { renderTome } from './tome.js';
-import { renderWorkspace } from './workspace.js';
 
 export function openLensesPopover(anchor) {
   const pop = $('lenses-pop'), l = S.state.meta.settings.lenses, r = anchor.getBoundingClientRect();

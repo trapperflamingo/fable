@@ -13,6 +13,7 @@
 //
 // It presents the same calls as the desktop app's window.fableDesktop.backup, so
 // auto-backup.js drives either one without caring which it has.
+import { logged } from '../core/problems.js';
 import { Projects } from '../core/registry.js';
 
 const DIR = 'backups';
@@ -33,7 +34,7 @@ async function writeFile(handle, text) {
   if (typeof handle.createWritable === 'function') {
     const w = await handle.createWritable();
     try { await w.write(bytes); await w.close(); }
-    catch (err) { try { await w.abort(); } catch (_) {} throw err; }
+    catch (err) { try { await w.abort(); } catch (_) { /* the first error is the one to report */ } throw err; }
     return;
   }
   if (typeof handle.createSyncAccessHandle === 'function') {
@@ -92,16 +93,13 @@ export const LocalArchive = {
   },
 
   async list() {
-    try {
-      const dir = await this.dir();
-      const out = [];
-      for await (const handle of dir.values()) {
-        if (handle.kind !== 'file' || !handle.name.endsWith(EXT)) continue;
-        const f = await handle.getFile();
-        out.push({ name: handle.name, mtime: f.lastModified, size: f.size, auto: handle.name.startsWith(PREFIX) });
-      }
-      return out.sort((a, b) => b.mtime - a.mtime);
-    } catch (_) { return []; }
+    const dir = await this.dir(), out = [];
+    for await (const handle of dir.values()) {
+      if (handle.kind !== 'file' || !handle.name.endsWith(EXT)) continue;
+      const f = await handle.getFile();
+      out.push({ name: handle.name, mtime: f.lastModified, size: f.size, auto: handle.name.startsWith(PREFIX) });
+    }
+    return out.sort((a, b) => b.mtime - a.mtime);
   },
 
   async read(name) {
@@ -122,7 +120,7 @@ export const LocalArchive = {
     try {
       const auto = (await this.list()).filter(f => f.auto);
       const dir = await this.dir();
-      await Promise.all(auto.slice(Math.max(1, keep)).map(f => dir.removeEntry(f.name).catch(() => {})));
-    } catch (_) {}
+      await Promise.all(auto.slice(Math.max(1, keep)).map(f => dir.removeEntry(f.name).catch(logged('couldn’t remove an old backup'))));
+    } catch (err) { logged('couldn’t tidy old backups')(err); }
   }
 };

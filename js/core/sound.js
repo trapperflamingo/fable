@@ -4,6 +4,9 @@ import { $ } from './dom.js';
 /* ==========================================================================
    7. WEB AUDIO VICE CITY SOUNDSCAPES (3.5s LOOP + IDLE SUSPEND + SAFE CATCH)
    ========================================================================== */
+// Browsers refuse to start or stop audio at times. Writing goes on without it.
+const silent = () => {};
+
 export const SoundEngine = {
   ctx: null, master: null, gains: {}, playing: false, syncSprint: true,
   rain: 0.35, ocean: 0.25, synth: 0.18, keyclicks: false,
@@ -40,11 +43,11 @@ export const SoundEngine = {
   async setPlaying(on) {
     this.playing = on;
     $('btn-sound')?.classList.toggle('btn-cyan', on);
-    if (!on) { if (this.ctx && this.ctx.state === 'running') await this.ctx.suspend().catch(() => {}); return; }
+    if (!on) { if (this.ctx && this.ctx.state === 'running') await this.ctx.suspend().catch(silent); return; }
     const ctx = this.ensure(); if (!ctx) return;
     this.applyGains();
-    if (this.anyVol() && ctx.state === 'suspended') await ctx.resume().catch(() => {});
-    else if (!this.anyVol() && ctx.state === 'running') await ctx.suspend().catch(() => {});
+    if (this.anyVol() && ctx.state === 'suspended') await ctx.resume().catch(silent);
+    else if (!this.anyVol() && ctx.state === 'running') await ctx.suspend().catch(silent);
   },
   applyGains() {
     if (!this.ctx) return;
@@ -54,21 +57,21 @@ export const SoundEngine = {
       this.gains.ocean?.gain.setTargetAtTime(this.ocean * 0.45, t, 0.05);
       this.gains.synth?.gain.setTargetAtTime(this.synth * 0.14, t, 0.05);
       if (this.playing) {
-        if (!this.anyVol() && this.ctx.state === 'running') void this.ctx.suspend().catch(() => {});
-        else if (this.anyVol() && this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
+        if (!this.anyVol() && this.ctx.state === 'running') void this.ctx.suspend().catch(silent);
+        else if (this.anyVol() && this.ctx.state === 'suspended') void this.ctx.resume().catch(silent);
       }
-    } catch (_) {}
+    } catch (_) { /* no sound this time */ }
   },
   clickKey() {
     if (!this.keyclicks) return;
     const ctx = this.ensure(); if (!ctx) return;
     try {
-      if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+      if (ctx.state === 'suspended') void ctx.resume().catch(silent);
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'triangle'; o.frequency.setValueAtTime(520 + Math.random() * 140, ctx.currentTime);
       o.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.024);
       g.gain.setValueAtTime(0.045, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.025);
       o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.028);
-    } catch (_) {}
+    } catch (_) { /* no sound this time */ }
   }
 };

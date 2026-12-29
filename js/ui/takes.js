@@ -9,6 +9,7 @@
 //
 // Compare (js/ui/compare.js) lists takes beside snapshots, so "Put back" can bring a
 // paragraph from one take into another.
+import { renderInspector, renderWorkspace } from '../core/calls.js';
 import { craftOf } from '../core/craft.js';
 import { $, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -16,10 +17,8 @@ import { S, getDoc, markDoc } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
 import { countWords, countLines, esc, relTime, uid } from '../core/utils.js';
 import { openCompare } from './compare.js';
-import { renderInspector } from './inspector.js';
 import { closeModal, openModal } from './modal.js';
 import { renderTome } from './tome.js';
-import { renderWorkspace } from './workspace.js';
 
 export const MAX_TAKES = 12;
 export const takeCount = (doc) => 1 + (doc?.takes?.length || 0);

@@ -9,6 +9,7 @@ import { newDoc } from '../core/documents.js';
 import { $, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { prefs } from '../core/prefs.js';
+import { IDEA_MAX_CHARS, INBOX_MAX, titleFromIdea } from '../core/ideas.js';
 import { S, delta, getActiveDoc, markDoc, markMeta, scheduleSave } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
 import { esc, relTime, uid } from '../core/utils.js';
@@ -18,19 +19,7 @@ import { openLooseNotes } from '../ui/notes-page.js';
 import { renderTome } from '../ui/tome.js';
 import { placeSelect, rememberPlace } from './loose-notes-ui.js';
 
-export const INBOX_MAX = 500;
-export const IDEA_MAX_CHARS = 4000;
-
 const inbox = () => (S.state.meta.inbox = Array.isArray(S.state.meta.inbox) ? S.state.meta.inbox : []);
-
-// A title from the idea's first line: whole words, at most about 48 characters.
-export function titleFromIdea(text) {
-  const line = String(text).split('\n').find(l => l.trim()) || 'Idea';
-  const clean = line.replace(/\s+/g, ' ').trim();
-  if (clean.length <= 48) return clean.replace(/[.,;:]$/, '');
-  const cut = clean.slice(0, 48);
-  return `${cut.slice(0, cut.lastIndexOf(' ') > 20 ? cut.lastIndexOf(' ') : 48).replace(/[.,;:]$/, '')}…`;
-}
 
 export function addIdea(text) {
   const t = String(text || '').trim().slice(0, IDEA_MAX_CHARS);

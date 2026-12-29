@@ -1,15 +1,14 @@
 // Applies settings and renders the whole UI.
+import { renderInspector, renderWorkspace } from '../core/calls.js';
 import { $, fitTitleInput, isCompactViewport } from '../core/dom.js';
 import { S } from '../core/state.js';
 import { applyInspector } from './layout.js';
 import { prefs } from '../core/prefs.js';
 import { THEME_COLORS, applyLensPrefs, applyTypography, relabelForCraft, syncDrawerScrim } from './actions.js';
-import { renderInspector } from './inspector.js';
 import { renderTome, updateInPlaceMetrics } from './tome.js';
 import { currentPass, isDone, onPassesChanged } from './passes.js';
 import { onScriptStats, sceneLength } from './script-stats.js';
 import { getActiveDoc } from '../core/state.js';
-import { renderWorkspace } from './workspace.js';
 
 // A change to revision passes redraws what shows them. In the editor, the status-bar button
 // updates in place, so ticking a scene off never disturbs the text or the cursor.

@@ -90,7 +90,7 @@ function paintBar() {
 export function stopDictation() {
   Dictation.active = false; Dictation.interim = '';
   const r = Dictation.rec; Dictation.rec = null;
-  try { r?.stop(); } catch (_) {}
+  try { r?.stop(); } catch (_) { /* already stopped */ }
   paintBar();
 }
 
@@ -152,7 +152,7 @@ export function toggleDictation() {
   if (!Dictation.available) { toast('This browser doesn’t offer dictation. Try Chrome, Edge or Safari.'); return; }
   if (!textarea()) { toast('Open a document in the editor to dictate'); return; }
   let seen = false;
-  try { seen = !!local.getItem(NOTICE_KEY); } catch (_) {}
+  try { seen = !!local.getItem(NOTICE_KEY); } catch (_) { /* show it again */ }
   if (seen) { begin(); return; }
   openModal(`<div class="modal-head"><strong>Before you dictate</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
       <div class="modal-body">
@@ -161,7 +161,7 @@ export function toggleDictation() {
       </div>
       <div class="modal-foot"><button data-close-modal class="btn btn-surface">Cancel</button><button id="dict-ok" class="btn btn-cyan">Start Dictating</button></div>`);
   $('dict-ok').onclick = () => {
-    try { local.setItem(NOTICE_KEY, '1'); } catch (_) {}
+    try { local.setItem(NOTICE_KEY, '1'); } catch (_) { /* it shows again next time */ }
     closeModal(); begin();
   };
 }
