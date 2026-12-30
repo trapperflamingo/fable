@@ -24,6 +24,8 @@ export const CRAFTS = {
     goal: 60000, daily: 1000,
     // The left pane's name: in its heading, and in a sentence ("in the Book", "in Poems").
     pane: 'Book', thePane: 'the Book',
+    // The writing itself: its heading in the pane, and what the whole thing is called.
+    section: 'Manuscript', work: 'Manuscript',
     // Vocabulary used across that pane, the Corkboard and dialogs.
     docNoun: 'Scene', docPlural: 'Scenes', folderNoun: 'Chapter', folderPlural: 'Chapters',
     newDocTitle: 'Untitled Scene', newFolderTitle: 'New Chapter',
@@ -48,6 +50,7 @@ export const CRAFTS = {
     countBy: 'lines',
     goal: 400, daily: 12,
     pane: 'Poems', thePane: 'Poems',
+    section: 'Collection', work: 'Collection',
     docNoun: 'Poem', docPlural: 'Poems', folderNoun: 'Section', folderPlural: 'Sections',
     newDocTitle: 'Untitled Poem', newFolderTitle: 'New Section',
     // Adverbs, passive voice and sentence length are tools of prose. Verse breaks all three
@@ -68,6 +71,7 @@ export const CRAFTS = {
     countBy: 'lines',
     goal: 200, daily: 8,
     pane: 'Songs', thePane: 'Songs',
+    section: 'Songbook', work: 'Songbook',
     docNoun: 'Song', docPlural: 'Songs', folderNoun: 'Set', folderPlural: 'Sets',
     newDocTitle: 'Untitled Song', newFolderTitle: 'New Set',
     lenses: ['echoWords', 'watchWords', 'wikiLinks'],
@@ -90,6 +94,7 @@ export const CRAFTS = {
     countBy: 'words',
     goal: 20000, daily: 750,
     pane: 'Script', thePane: 'the Script',
+    section: 'Scenes', work: 'Script',
     docNoun: 'Scene', docPlural: 'Scenes', folderNoun: 'Act', folderPlural: 'Acts',
     newDocTitle: 'Untitled Scene', newFolderTitle: 'New Act',
     lenses: ['wikiLinks'],
@@ -127,6 +132,10 @@ export const DEFAULT_CRAFT = 'novel';
 export function craftOf(type) {
   return CRAFTS[type] || CRAFTS[DEFAULT_CRAFT];
 }
+
+// What a project is called until the writer names it, and whether a title is one of those.
+export const untitled = (type) => `Untitled ${craftOf(type).work}`;
+export const isUntitled = (title) => !title || Object.keys(CRAFTS).some(k => untitled(k) === title);
 
 export function isCraft(type) {
   return Object.prototype.hasOwnProperty.call(CRAFTS, type);

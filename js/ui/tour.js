@@ -30,7 +30,7 @@ function steps() {
     { at: () => first('#tome-pane', '#btn-toggle-tome'), title: `Your ${c.pane}`, text: `Every ${noun}, ${c.folderNoun.toLowerCase()}, character and note. Drag to reorder (or press Alt with the arrow keys). Today’s goal is at the bottom.` },
     { at: () => first('#mirror-host', '.md-preview', '#workspace'), title: 'This is the page', text: `Write here. Type [[ to link a character or place. Typewriter, Focus and the lenses sit just above.` },
     { at: () => first('#inspector-pane', '#btn-toggle-insp'), title: 'The Inspector', text: `Status, details, comments and snapshots for the ${noun} you’re on. Snapshots let you compare any two versions.` },
-    { at: () => first('#btn-studio'), title: 'The Studio menu', text: `Compile your ${nouns} into a manuscript, read the whole thing through, make a copy for beta readers, follow revision passes, and change how Fable looks and works.` },
+    { at: () => first('#btn-studio'), title: 'The Studio menu', text: `Compile your ${nouns} into a ${c.work.toLowerCase()}, read the whole thing through, make a copy for beta readers, follow revision passes, and change how Fable looks and works.` },
     { at: () => first('#save-pill', '#btn-studio'), title: 'Your work stays here', text: `Everything is kept on this device and works offline. Back up from the ▾ beside your project’s name to keep a copy elsewhere. Press ${isMac ? '⌘' : 'Ctrl'}+K any time to find any command.` }
   ];
 }

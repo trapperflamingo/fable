@@ -58,7 +58,7 @@ export async function runSelfCheckModal() {
   // 4. Incremental Entity Indexer Coherency
   const hasRegex = Boolean(ManuscriptIndexer.cachedRegex);
   const totW = ManuscriptIndexer.totalManuscriptWords(S.state.documents);
-  checks.push({ name: '4. Entity Indexer & Cache Coherency', ok: totW >= 0, detail: `Cached entity regex: ${hasRegex ? 'Active' : 'Empty'} · Indexed manuscript words: ${totW.toLocaleString()}` });
+  checks.push({ name: '4. Entity Indexer & Cache Coherency', ok: totW >= 0, detail: `Cached entity regex: ${hasRegex ? 'Active' : 'Empty'} · Indexed words: ${totW.toLocaleString()}` });
 
   // 5. UTF-8 ZIP / CRC-32 & Web Audio Readiness
   let zipOk = false, zipDetail = '';

@@ -4,6 +4,7 @@
 //   • Project templates: a whole project's shape (structure, sections, statuses, fields,
 //     settings, and optionally its text) to start new projects from.
 // Beat sheets are edited in the panel and offered alongside the built-in structures.
+import { untitled } from '../core/craft.js';
 import { sectionOf, sectionsOf } from '../core/customize.js';
 import { $, toast } from '../core/dom.js';
 import { PROJECT_TEMPLATE_MAX_CHARS, addLibraryItem, cleanProjectTemplate, libraryInDatabase, libraryItems, prefs, saveLibrary, savePrefs } from '../core/prefs.js';
@@ -97,7 +98,7 @@ const DROP_META = ['id', 'sessions', 'typeChanges', 'inbox', 'updatedAt', 'activ
 export async function saveProjectTemplate({ name, desc = '', withText = false, withNotes = true }) {
   const st = S.state, meta = JSON.parse(JSON.stringify(st.meta));
   DROP_META.forEach(k => delete meta[k]);
-  meta.title = 'Untitled Manuscript';
+  meta.title = untitled(meta.projectType);
   if (meta.settings) { meta.settings.splitScreen = false; meta.settings.secondaryDocId = null; }
   const documents = st.documents.filter(d => !d.deleted).map(d => {
     const keep = d.category === 'manuscript' ? withText : withNotes;
@@ -109,7 +110,7 @@ export async function saveProjectTemplate({ name, desc = '', withText = false, w
   const t = cleanProjectTemplate({ name, desc, craft: st.meta.projectType, withText, docCount: documents.length, data });
   if (!t) return { ok: false, error: 'Give the template a name' };
   if (JSON.stringify(t).length > PROJECT_TEMPLATE_MAX_CHARS) {
-    return { ok: false, error: withText ? 'This project is too long to keep with its text. Try it without the manuscript text.' : 'This project is too large to keep as a template.' };
+    return { ok: false, error: withText ? 'This project is too long to keep with its text. Try it without the text.' : 'This project is too large to keep as a template.' };
   }
   prefs().library.projectTemplates.push(t);
   // Wait for the write, so "saved" is only said once it really is.

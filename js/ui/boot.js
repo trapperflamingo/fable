@@ -1,6 +1,6 @@
 // Applies settings and renders the whole UI.
 import { renderInspector, renderWorkspace } from '../core/calls.js';
-import { $, fitTitleInput, isCompactViewport } from '../core/dom.js';
+import { $, isCompactViewport } from '../core/dom.js';
 import { S } from '../core/state.js';
 import { applyInspector } from './layout.js';
 import { prefs } from '../core/prefs.js';
@@ -35,8 +35,6 @@ onPassesChanged(() => {
 });
 
 export function bootUI() {
-  $('proj-title-input').value = S.state.meta.title || 'Fable';
-  fitTitleInput($('proj-title-input'));
   const th = S.state.meta.settings.theme || 'vice-night';
   document.documentElement.setAttribute('data-theme', th);
   const metaTheme = $('meta-theme-color');

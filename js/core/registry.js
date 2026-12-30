@@ -1,4 +1,5 @@
 // Project registry: the list of projects on this device.
+import { untitled } from './craft.js';
 import { logged } from './problems.js';
 import { FableDB, LEGACY_DB } from './db.js';
 import { idb, keepLocal, local } from './storage.js';
@@ -24,7 +25,7 @@ export const Projects = {
   active() { return this.get(this.data.activeId); },
   summarize(proj) {
     return {
-      title: proj.meta?.title || 'Untitled Manuscript',
+      title: proj.meta?.title || untitled(proj.meta?.projectType),
       author: proj.meta?.author || '',
       craft: proj.meta?.projectType || 'novel',
       words: (proj.documents || []).filter(d => !d.deleted && d.category === 'manuscript' && d.type !== 'folder').reduce((a, d) => a + countWords(d.content), 0),

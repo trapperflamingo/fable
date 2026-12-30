@@ -3,7 +3,7 @@ import { leaveHome, refreshHome } from '../core/calls.js';
 import { FableDB, StorageHealth } from '../core/db.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
-import { CRAFTS, DEFAULT_CRAFT, craftOf } from '../core/craft.js';
+import { CRAFTS, DEFAULT_CRAFT, craftOf, untitled } from '../core/craft.js';
 import { DEFAULT_FORMAT, FORMATS, formatOf } from '../core/screenplay.js';
 import { createBlankProject, isUntouched, migrateProjectData } from '../core/project-factory.js';
 import { Projects } from '../core/registry.js';
@@ -195,7 +195,7 @@ export function openProjectsModal() {
       <div class="card project-row ${p.id === activeId ? 'is-active' : ''}" data-pid="${esc(p.id)}">
         <div class="project-row-main" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.title)}">
           <div class="flex items-center gap-2 min-w-0">
-            <strong class="project-row-title">${esc(p.title || 'Untitled Manuscript')}</strong>
+            <strong class="project-row-title">${esc(p.title || untitled(p.craft))}</strong>
             ${p.id === activeId ? '<span class="pill cyan">Current</span>' : ''}
           </div>
           <div class="muted project-row-meta">${p.author ? esc(p.author) + ' · ' : ''}${(p.words || 0).toLocaleString()} word${p.words === 1 ? '' : 's'} · Edited ${esc(relTime(p.updatedAt))}</div>

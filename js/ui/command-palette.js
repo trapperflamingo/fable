@@ -22,6 +22,7 @@ import { currentPass, isDone, openPasses, toggleDone } from './passes.js';
 import { startTour } from './tour.js';
 import { pickScriptFile } from '../features/script-export.js';
 import { craftOf } from '../core/craft.js';
+import { sectionOf } from '../core/customize.js';
 import { openNewFromTemplateModal, openSaveTemplateModal } from './templates-ui.js';
 import { openCompare } from './compare.js';
 import { openBeatModal, openCollectionModal, openPlotlineModal } from './dialogs.js';
@@ -63,7 +64,7 @@ export function openCommandPalette() {
   const render = () => {
     const raw = ($('cmd-in').value || '').trim(), q = raw.toLowerCase();
     const acts = [
-      ...S.state.documents.filter(d => !d.deleted && d.type !== 'folder').map(d => ({ l: d.title, m: d.category, fn: () => { selectDoc(d.id); setView('editor'); } })),
+      ...S.state.documents.filter(d => !d.deleted && d.type !== 'folder').map(d => ({ l: d.title, m: sectionOf(S.state.meta, d.category)?.label || 'Notes', fn: () => { selectDoc(d.id); setView('editor'); } })),
       { l: 'View: Editor', m: 'View', fn: () => setView('editor') },
       { l: 'View: Corkboard', m: 'View', fn: () => setView('corkboard') },
       { l: 'View: Outliner', m: 'View', fn: () => setView('outliner') },
@@ -94,7 +95,7 @@ export function openCommandPalette() {
       ...Projects.list().filter(p => p.id !== Projects.data.activeId).map(p => ({ l: `Open Project: ${p.title}`, m: 'Project', fn: () => openProject(p.id) })),
       { l: `Undo${UndoStack.canUndo() ? `: ${UndoStack.peekUndo().label}` : ''}`, m: 'Edit', fn: () => UndoStack.undo() },
       { l: `Redo${UndoStack.canRedo() ? `: ${UndoStack.peekRedo().label}` : ''}`, m: 'Edit', fn: () => UndoStack.redo() },
-      { l: 'Read Through the Manuscript', m: 'View', fn: () => openReadThrough() },
+      { l: `Read Through the ${craftOf(S.state.meta.projectType).work}`, m: 'View', fn: () => openReadThrough() },
       { l: `Toggle ${craftOf(S.state.meta.projectType).pane}`, m: 'View', fn: () => toggleTomePane() },
       { l: 'Compile & Publish (.docx / .epub)', m: 'Export', fn: openCompileModal },
       { l: 'Beta Readers: Make a Reader Copy…', m: 'Export', fn: openBetaReadersModal },
@@ -104,7 +105,7 @@ export function openCommandPalette() {
       { l: 'Story Beat Templates', m: 'Plot', fn: openBeatModal },
       { l: 'Takes of This Scene…', m: 'Scene', fn: () => openTakes() },
       { l: 'Revision Passes…', m: 'Revision', fn: openPasses },
-      ...(currentPass() && getActiveDoc()?.category === 'manuscript' ? [{ l: `${isDone(getActiveDoc(), currentPass().id) ? 'Untick' : 'Tick'} This Scene for the ${currentPass().name} Pass`, m: 'Revision', fn: () => toggleDone(getActiveDoc(), currentPass().id) }] : []),
+      ...(currentPass() && getActiveDoc()?.category === 'manuscript' ? [{ l: `${isDone(getActiveDoc(), currentPass().id) ? 'Untick' : 'Tick'} This ${craftOf(S.state.meta.projectType).docNoun} for the ${currentPass().name} Pass`, m: 'Revision', fn: () => toggleDone(getActiveDoc(), currentPass().id) }] : []),
       { l: 'New Take of This Scene', m: 'Scene', fn: () => { const d = getActiveDoc(); if (d && d.type !== 'folder') newTake(d); } },
       ...(craftOf(S.state.meta.projectType).reflow ? [] : [{ l: 'Rhymes for the Word at the Cursor', m: 'Verse', fn: () => openRhymes() }]),
       { l: 'Add Plotline…', m: 'Plot', fn: () => openPlotlineModal() },

@@ -1,6 +1,6 @@
 // New projects and data migrations.
 import { newDoc } from './documents.js';
-import { DEFAULT_CRAFT, craftOf, isCraft } from './craft.js';
+import { DEFAULT_CRAFT, craftOf, isCraft, untitled } from './craft.js';
 import { DEFAULT_FORMAT, FORMATS } from './screenplay.js';
 import { addDays, todayKey, uid } from './utils.js';
 
@@ -20,7 +20,7 @@ export function createBlankProject(projectType = DEFAULT_CRAFT, { scriptFormat }
   return {
     version: 2,
     meta: {
-      id: uid('proj'), title: 'Untitled Manuscript', author: 'Author Name', subtitle: '',
+      id: uid('proj'), title: untitled(c.id), author: 'Author Name', subtitle: '',
       dedication: '', copyright: `Copyright © ${new Date().getFullYear()}`, authorBio: '',
       projectType: c.id,
       ...(c.script ? { scriptFormat: FORMATS[scriptFormat] ? scriptFormat : DEFAULT_FORMAT } : {}),

@@ -83,7 +83,7 @@ function deletePass(passId) {
 export function openPasses() {
   openModal(`<div class="modal-head"><strong>Revision Passes</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
     <div class="modal-body flex flex-col gap-3">
-      <div class="muted fs-sm">A pass is one sweep through the manuscript with one job in mind. Tick each ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off as you finish it; the current pass shows its progress in ${craftOf(S.state.meta.projectType).thePane}, the Outliner and the editor.</div>
+      <div class="muted fs-sm">A pass is one sweep through the ${craftOf(S.state.meta.projectType).work.toLowerCase()} with one job in mind. Tick each ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off as you finish it; the current pass shows its progress in ${craftOf(S.state.meta.projectType).thePane}, the Outliner and the editor.</div>
       <div id="ps-list" class="flex flex-col gap-2"></div>
       <form id="ps-add" class="flex gap-2"><label class="sr-only" for="ps-name">New pass</label><input id="ps-name" class="input" maxlength="60" placeholder="New pass, e.g. Dialogue" autocomplete="off"><button class="btn btn-cyan shrink-0" type="submit">Add Pass</button></form>
       <div id="ps-suggest" class="flex wrap gap-1"></div>

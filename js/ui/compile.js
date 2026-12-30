@@ -133,7 +133,7 @@ export function buildHtml(o, limit = 0) {
 
 // Writes the file (or opens the print view) for one format and set of options.
 export function exportManuscript(fmt, opts) {
-  const o = { ...PRESET_DEFAULTS, ...opts }, m = S.state.meta, title = m.title || 'Manuscript';
+  const o = { ...PRESET_DEFAULTS, ...opts }, m = S.state.meta, title = m.title || craftOf(m.projectType).work;
   const reflow = craftOf(m.projectType).reflow;
   const sep = breakText(o, fmt);
 
@@ -292,7 +292,7 @@ export function openCompileModal() {
   // export" and opens by itself when a preset uses any of it.
   openModal(`<div class="modal-head"><strong>Compile &amp; Publish</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
       <div class="modal-body cm-body">
-        ${tkCnt ? `<div class="cm-tk">${icon('alert')} ${tkCnt} unresolved [TK] placeholder${tkCnt === 1 ? ' remains' : 's remain'} in your manuscript.</div>` : ''}
+        ${tkCnt ? `<div class="cm-tk">${icon('alert')} ${tkCnt} unresolved [TK] placeholder${tkCnt === 1 ? ' remains' : 's remain'} in your ${craftOf(S.state.meta.projectType).work.toLowerCase()}.</div>` : ''}
         <div class="cm-presets">
           <span class="label-xs">Start from</span>
           ${presets.map(p => `<button class="btn btn-sm ${chosen === p.id ? 'btn-cyan' : 'btn-surface'}" data-preset="${esc(p.id)}" title="${esc(EXPORT_FORMATS[p.format])}${p.home === 'starter' ? ' · built in' : p.home === 'project' ? ' · this project' : ''}">${p.home === 'starter' ? '' : '<span class="gold">★</span> '}${esc(p.name)}</button>`).join('')}

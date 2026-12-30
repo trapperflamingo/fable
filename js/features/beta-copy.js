@@ -49,7 +49,7 @@ function manuscriptHtml() {
 
 export function buildReaderCopy(message = '') {
   const m = S.state.meta, c = craftOf(m.projectType);
-  const cfg = { copy: uid('copy'), project: { id: m.id || '', title: m.title || 'Manuscript' }, author: m.author || '', noun: c.docNoun.toLowerCase() };
+  const cfg = { copy: uid('copy'), project: { id: m.id || '', title: m.title || c.work }, author: m.author || '', noun: c.docNoun.toLowerCase() };
   // JSON inside a <script> tag: "<" escaped so no text can close the tag early.
   const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
@@ -85,7 +85,7 @@ export function openBetaReadersModal() {
     <div class="modal-body flex flex-col gap-3">
       <div class="card bg-0 p-3 flex flex-col gap-2">
         <div class="font-semibold">Make a reader copy</div>
-        <div class="muted fs-sm">One file of the whole manuscript that opens in any browser. Readers select words to leave notes, then send you their notes as a small file.</div>
+        <div class="muted fs-sm">One file of the whole ${craftOf(S.state.meta.projectType).work.toLowerCase()} that opens in any browser. Readers select words to leave notes, then send you their notes as a small file.</div>
         <label class="fs-sm muted" for="bt-msg">A note for your readers (optional)</label>
         <textarea id="bt-msg" class="textarea" rows="3" placeholder="Thanks for reading! I’d love to know where you got bored or confused."></textarea>
         <div><button id="bt-make" class="btn btn-cyan">Download reader copy</button></div>
@@ -98,7 +98,7 @@ export function openBetaReadersModal() {
     </div>`, { sheet: true });
   $('bt-make').onclick = () => {
     const html = buildReaderCopy($('bt-msg').value);
-    downloadBlob(new Blob([html], { type: 'text/html' }), `${fileSafe(m.title, 'Manuscript')} - reader copy.html`);
+    downloadBlob(new Blob([html], { type: 'text/html' }), `${fileSafe(m.title, craftOf(m.projectType).work)} - reader copy.html`);
     toast('Reader copy saved. Send it to your readers.');
   };
   $('bt-import').onclick = () => pickNotesFile();

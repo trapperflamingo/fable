@@ -60,7 +60,7 @@ export function settingsFileHtml() {
   const p = prefs(), lib = p.library;
   return `<section class="cz-sec">
       <div class="cz-title">Export my settings</div>
-      <div class="cz-hint">A small file with your settings for all projects: ${plural(lib.sceneTemplates.length + lib.beatSheets.length, 'template', 'templates')}, ${plural(lib.exportPresets.length, 'export preset', 'export presets')}, ${plural(lib.projectTemplates.length, 'project template', 'project templates')}, your text, lens words, goals and layout. It holds no manuscript text unless a project template was saved with it.</div>
+      <div class="cz-hint">A small file with your settings for all projects: ${plural(lib.sceneTemplates.length + lib.beatSheets.length, 'template', 'templates')}, ${plural(lib.exportPresets.length, 'export preset', 'export presets')}, ${plural(lib.projectTemplates.length, 'project template', 'project templates')}, your text, lens words, goals and layout. It holds none of your writing unless a project template was saved with it.</div>
       <label class="flex items-center gap-2"><input type="checkbox" id="sf-setup" /> Include this project’s statuses, labels, fields and sections</label>
       <label class="flex items-center gap-2"><input type="checkbox" id="sf-projects" checked /> Include project templates</label>
       <div><button class="btn btn-cyan" id="sf-export">Export Settings File</button></div>

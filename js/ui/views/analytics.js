@@ -65,7 +65,7 @@ export function continuityIssues() {
         issues.push({ kind: 'pov', docId: d.id, text: `“${d.title}” is told from ${d.pov}'s point of view, but ${d.pov} is never named in it.` });
       }
     } else if (usesPov && words) {
-      issues.push({ kind: 'pov-missing', docId: d.id, text: `“${d.title}” has no point of view set, while the rest of the manuscript does.` });
+      issues.push({ kind: 'pov-missing', docId: d.id, text: `“${d.title}” has no point of view set, while the rest of the ${craftOf(S.state.meta.projectType).work.toLowerCase()} does.` });
     }
 
     // Status says it has been written; the page says otherwise.
@@ -160,7 +160,7 @@ export function renderAnalytics(root) {
   const strip = PANELS.map(p => `<button class="tab-btn ${p.id === tab ? 'active' : ''}" data-an-tab="${p.id}">${p.label}</button>`).join('');
   root.innerHTML = `<div class="view-scroll"><div class="flex flex-col gap-3 mx-auto container-wide">
       <div class="flex justify-between items-center wrap gap-2">
-        <h2 class="m-0 fs-lg">Manuscript Analytics</h2>
+        <h2 class="m-0 fs-lg">${craftOf(S.state.meta.projectType).work} Analytics</h2>
         <div class="tab-bar">${strip}</div>
       </div>
       <div id="an-panel" class="flex flex-col gap-3"></div>
@@ -206,7 +206,7 @@ export function sessionsSummary(list, unit, now = Date.now()) {
 function sessionsCard(c) {
   const sm = sessionsSummary(S.state.meta.sessions, c.unit);
   const head = `<div class="flex justify-between items-center wrap gap-2 mb-3"><strong>Writing Sessions</strong><span class="muted fs-sm">${sm.all ? `${sm.all} recorded` : ''}</span></div>`;
-  if (!sm.all) return `<div class="card">${head}<div class="muted fs-base">Your sessions will appear here. A session starts when you write in the manuscript and ends after 10 minutes without writing.</div></div>`;
+  if (!sm.all) return `<div class="card">${head}<div class="muted fs-base">Your sessions will appear here. A session starts when you write in the ${craftOf(S.state.meta.projectType).work.toLowerCase()} and ends after 10 minutes without writing.</div></div>`;
   const title = (id) => S.state.documents.find(d => d.id === id && !d.deleted);
   const live = (x) => Date.now() - Date.parse(x.end) < 10 * 60000;
   const when = (x) => {
@@ -292,7 +292,7 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
       <div class="grid-4">
         <div class="card"><div class="label-xs">Current Streak</div><div class="mono pink fs-xl font-extrabold mt-1">${st.cur}d</div></div>
         <div class="card"><div class="label-xs">Longest Streak</div><div class="mono gold fs-xl font-extrabold mt-1">${st.longest}d</div></div>
-        <div class="card"><div class="label-xs">Manuscript ${esc(c.unit[0].toUpperCase() + c.unit.slice(1))}</div><div class="mono cyan fs-xl font-extrabold mt-1">${totalW.toLocaleString()}</div></div>
+        <div class="card"><div class="label-xs">${c.work} ${esc(c.unit[0].toUpperCase() + c.unit.slice(1))}</div><div class="mono cyan fs-xl font-extrabold mt-1">${totalW.toLocaleString()}</div></div>
         <div class="card"><div class="label-xs">Daily Average</div><div class="mono violet fs-xl font-extrabold mt-1">${st.avg.toLocaleString()}</div></div>
       </div>
 
@@ -405,7 +405,7 @@ function renderCraft(panel, { c, scenes, totalW, field }) {
       <div class="card">
         <div class="flex justify-between items-center wrap gap-2 mb-1">
           <strong>Most-Used Words</strong>
-          <span class="muted fs-sm">Across the whole manuscript · common words excluded</span>
+          <span class="muted fs-sm">Across the whole ${craftOf(S.state.meta.projectType).work.toLowerCase()} · common words excluded</span>
         </div>
         <div class="muted fs-sm mb-3">Select a word to find every use of it.</div>
         ${freq.top.length ? `<div class="freq-list">${freq.top.map(w => `

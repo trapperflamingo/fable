@@ -2,7 +2,7 @@
 // starting one from a note. The page that lists them all is ui/notes-page.js.
 import { IDEA_MAX_CHARS, INBOX_MAX, titleFromIdea } from '../core/ideas.js';
 import { openNotesPage } from '../core/calls.js';
-import { craftOf } from '../core/craft.js';
+import { craftOf, untitled } from '../core/craft.js';
 import { newDoc } from '../core/documents.js';
 import { FableDB } from '../core/db.js';
 import { $, toast } from '../core/dom.js';
@@ -98,7 +98,7 @@ export function openSendNotes(ids, done) {
     <div class="modal-body">
       <div class="muted fs-sm">${one ? 'It moves' : 'They move'} out of Loose Notes and into the project.</div>
       <div class="ln-send">
-        <select id="ln-project" class="select" aria-label="Project">${projects.map(p => `<option value="${esc(p.id)}">${esc(p.title || 'Untitled Manuscript')}</option>`).join('')}</select>
+        <select id="ln-project" class="select" aria-label="Project">${projects.map(p => `<option value="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</option>`).join('')}</select>
         <select id="ln-kind" class="select" aria-label="What ${one ? 'it becomes' : 'they become'}">${Object.entries(KIND_LABELS).map(([k, l]) => `<option value="${k}">${l[one ? 0 : 1]}</option>`).join('')}</select>
         ${placeSelect('ln-where')}
       </div>
@@ -181,7 +181,7 @@ export async function sendNotes(notes, pid, kind, place = prefs().layout.noteIn)
     if (room < made.length) return { ok: false, error: room > 0 ? `That project’s Idea Inbox has room for ${room} more` : `That project’s Idea Inbox is full (${INBOX_MAX})` };
   } catch (_) { return { ok: false, error: 'Couldn’t save to that project: this device’s storage may be full' }; }
   return {
-    ok: true, title: entry.title || 'Untitled Manuscript',
+    ok: true, title: entry.title || untitled(entry.craft),
     undo: () => changeProject(pid, (proj) => {
       if (kind === 'idea') { proj.meta.inbox = (proj.meta.inbox || []).filter(x => !ids.has(x.id)); return { meta: true }; }
       proj.documents = proj.documents.filter(d => !ids.has(d.id));

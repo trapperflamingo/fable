@@ -13,6 +13,7 @@
 //   A .fountain or .fdx file becomes scenes in this project: a new act (or section) holds
 //   them, each scene heading starts a new scene, and Fountain's "#" sections become acts.
 //   One Undo takes the whole import back.
+import { isUntitled } from '../core/craft.js';
 import { refreshAll } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
 import { $, downloadBlob, showOwnFiles, toast } from '../core/dom.js';
@@ -321,7 +322,7 @@ export function applyImport(plan) {
   const m = S.state.meta, prevTitle = m.title, prevAuthor = m.author;
   const put = () => {
     plan.docs.forEach(d => { if (!S.state.documents.some(x => x.id === d.id)) S.state.documents.push({ ...d }); markDoc(d.id); });
-    if ((!m.title || m.title === 'Untitled Manuscript') && plan.meta.title) m.title = plan.meta.title;
+    if (isUntitled(m.title) && plan.meta.title) m.title = plan.meta.title;
     if ((!m.author || m.author === 'Author Name') && plan.meta.author) m.author = plan.meta.author;
     m.activeDocId = plan.docs.find(d => d.type === 'scene')?.id || m.activeDocId;
     markMeta(); ManuscriptIndexer.indexAll(S.state.documents); refreshAll();

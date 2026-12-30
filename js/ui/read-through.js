@@ -67,7 +67,7 @@ export function openReadThrough() {
       <header class="rt-bar">
         <div class="rt-bar-in">
           <div class="min-w-0">
-            <div class="rt-head-title">${esc(S.state.meta.title || 'Manuscript')}</div>
+            <div class="rt-head-title">${esc(S.state.meta.title || craftOf(S.state.meta.projectType).work)}</div>
             <div class="muted fs-sm rt-hold-hint">Press and hold a sentence to comment on it</div>
             <div class="muted fs-sm">${scenes.length} ${esc(scenes.length === 1 ? c.docNoun.toLowerCase() : c.docPlural.toLowerCase())} · ${words.toLocaleString()} words · about ${Math.max(1, Math.round(words / 230))} min</div>
           </div>
@@ -79,7 +79,7 @@ export function openReadThrough() {
         <div class="rt-progress"><span id="rt-progress-fill"></span></div>
       </header>
       <div class="rt-scroll" id="rt-scroll">
-        <article class="rt-body">${body || `<p class="rt-empty">There is nothing in the manuscript yet.</p>`}</article>
+        <article class="rt-body">${body || `<p class="rt-empty">There is nothing in the ${craftOf(S.state.meta.projectType).work.toLowerCase()} yet.</p>`}</article>
       </div>`;
   document.body.appendChild(el);
   document.body.classList.add('reading');

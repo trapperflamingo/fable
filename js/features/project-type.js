@@ -12,7 +12,7 @@
 //
 // The dialog lists exactly which of these apply before anything happens, and one Undo
 // reverses the whole switch.
-import { CRAFTS, FIELDS, craftOf } from '../core/craft.js';
+import { CRAFTS, FIELDS, craftOf, isUntitled, untitled } from '../core/craft.js';
 import { $, toast } from '../core/dom.js';
 import { S, delta, markDoc, markMeta } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
@@ -111,7 +111,7 @@ export function changeProjectType(type, { goal, daily, restore = false, scriptFo
   if (from.id === to.id) return;
   const day = todayKey();
   const before = {
-    type: meta.projectType, goal: meta.wordGoal, daily: meta.dailyGoal, scriptFormat: meta.scriptFormat,
+    type: meta.projectType, title: meta.title, goal: meta.wordGoal, daily: meta.dailyGoal, scriptFormat: meta.scriptFormat,
     changes: (meta.typeChanges || []).map(x => ({ ...x })),
     logToday: S.state.writingLog[day],
     targets: S.state.documents.filter(d => d.target).map(d => [d.id, d.target])
@@ -131,6 +131,7 @@ export function changeProjectType(type, { goal, daily, restore = false, scriptFo
       dayBefore: before.logToday || 0
     }];
     meta.projectType = to.id;
+    if (isUntitled(before.title)) meta.title = untitled(to.id);
     if (to.script) meta.scriptFormat = FORMATS[scriptFormat] ? scriptFormat : (meta.scriptFormat || DEFAULT_FORMAT);
     meta.wordGoal = goal || to.goal;
     meta.dailyGoal = daily || to.daily;
@@ -141,6 +142,7 @@ export function changeProjectType(type, { goal, daily, restore = false, scriptFo
   const revert = () => {
     S.state.documents.forEach(d => { if (d.target) { delete d.target; markDoc(d.id); } });
     before.targets.forEach(([id, n]) => { const d = S.state.documents.find(x => x.id === id); if (d) { d.target = n; markDoc(id); } });
+    if (isUntitled(meta.title)) meta.title = before.title;
     meta.projectType = before.type; meta.wordGoal = before.goal; meta.dailyGoal = before.daily;
     if (before.scriptFormat) meta.scriptFormat = before.scriptFormat; else delete meta.scriptFormat;
     meta.typeChanges = before.changes;

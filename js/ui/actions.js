@@ -2,7 +2,7 @@
 import { renderInspector, renderWorkspace } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
 import { craftOf } from '../core/craft.js';
-import { $, isCompactViewport, toast } from '../core/dom.js';
+import { $, fitTitleInput, isCompactViewport, toast } from '../core/dom.js';
 import { setInspectorOpen } from './layout.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { S, delta, getActiveDoc, getDoc, markDoc, markMeta, scheduleSave } from '../core/state.js';
@@ -93,6 +93,9 @@ export function jumpToOffset(docId, start, len) {
 // project changes, since a poetry collection adds Poems where a novel adds Scenes.
 export function relabelForCraft() {
   const c = craftOf(S.state.meta.projectType);
+  // Changing the kind of project renames one that has no name of its own yet.
+  const title = $('proj-title-input');
+  title.value = S.state.meta.title || 'Fable'; fitTitleInput(title);
   $('pane-name').textContent = c.pane;
   const toggle = $('btn-toggle-tome');
   toggle.title = `Toggle ${c.pane}`; toggle.setAttribute('aria-label', toggle.title);

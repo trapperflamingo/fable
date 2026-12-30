@@ -55,7 +55,7 @@ export function openBeatModal() {
         <div class="flex gap-1 wrap border-b py-3 px-4">${TPLS.map(t => `<button class="btn ${t.id === sel ? 'btn-cyan' : 'btn-surface'}" data-bt="${esc(t.id)}">${t.mine ? '<span class="gold">★</span> ' : ''}${esc(t.name)}</button>`).join('')}
           <button class="btn btn-surface" id="bt-own">+ Your own…</button></div>
         <div class="modal-body">${tpl.beats.map((b, i) => `<div class="card flex justify-between items-center gap-2 py-2 px-3 bg-0"><div><strong class="gold">${i + 1}. ${esc(b.name)}</strong><div class="muted fs-sm">${esc(b.prompt)}</div></div><button class="btn btn-surface shrink-0" data-pin-beat="${esc(b.name)}">Pin to Scene</button></div>`).join('')}</div>
-        <div class="modal-foot"><button id="bt-scaffold" class="btn btn-pink">Scaffold All into Manuscript</button></div>`);
+        <div class="modal-foot"><button id="bt-scaffold" class="btn btn-pink">Scaffold All into ${craftOf(S.state.meta.projectType).section}</button></div>`);
     $('modal-bg').querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { sel = b.dataset.bt; draw(); });
     $('bt-own').onclick = () => openCustomize('templates');
     $('modal-bg').querySelectorAll('[data-pin-beat]').forEach(b => b.onclick = () => {

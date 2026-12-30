@@ -5,7 +5,7 @@
 // instant. Customize › Layout, or the switch at the foot of Home, makes Fable open the last
 // project instead. Addresses with ?action= skip Home too (features/launch-actions.js).
 import { openProjectsModal } from '../core/calls.js';
-import { CRAFTS, craftOf } from '../core/craft.js';
+import { CRAFTS, craftOf, untitled } from '../core/craft.js';
 import { $, atHome, toast } from '../core/dom.js';
 import { todayGoal } from '../core/goals.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -85,7 +85,7 @@ function continueCard() {
   const goal = g.rest && g.done < g.target ? 'Rest day today' : g.done >= g.target ? `Today’s goal met: ${g.done.toLocaleString()} ${unit}` : `Today: ${g.done.toLocaleString()} of ${g.target.toLocaleString()} ${unit}`;
   return `<button id="home-continue" class="home-continue" data-craft="${esc(c.id)}">
       <span class="home-kicker">Continue</span>
-      <span class="home-title">${esc(m.title || 'Untitled Manuscript')}</span>
+      <span class="home-title">${esc(m.title || untitled(m.projectType))}</span>
       <span class="home-scene">${doc ? esc(doc.title) : ''}</span>
       <span class="home-figs"><span>${words.toLocaleString()} ${esc(c.unit)}</span><span>${esc(goal)}</span></span>
       <span class="progress-track" aria-hidden="true"><span class="progress-fill" style="display:block;width:${pct}%;--fill:${Math.max(1, pct)};"></span></span>
@@ -98,7 +98,7 @@ function projectCards() {
   return `<div class="home-head"><h2>Your projects</h2><button class="btn" data-home="projects">Manage all…</button></div>
     <div class="home-cards">${others.slice(0, 6).map(p => {
       const c = p.craft && CRAFTS[p.craft];
-      return `<button class="home-card" data-open="${esc(p.id)}" ${c ? `data-craft="${esc(p.craft)}"` : ''}><span class="home-card-title">${esc(p.title || 'Untitled Manuscript')}</span><span class="muted fs-sm">${c ? `${esc(KINDS[p.craft]?.[0] || c.label)} · ` : ''}${(p.words || 0).toLocaleString()} word${p.words === 1 ? '' : 's'}</span><span class="muted fs-sm">Edited ${esc(relTime(p.updatedAt))}</span></button>`;
+      return `<button class="home-card" data-open="${esc(p.id)}" ${c ? `data-craft="${esc(p.craft)}"` : ''}><span class="home-card-title">${esc(p.title || untitled(p.craft))}</span><span class="muted fs-sm">${c ? `${esc(KINDS[p.craft]?.[0] || c.label)} · ` : ''}${(p.words || 0).toLocaleString()} word${p.words === 1 ? '' : 's'}</span><span class="muted fs-sm">Edited ${esc(relTime(p.updatedAt))}</span></button>`;
     }).join('')}</div>${others.length > 6 ? `<button class="btn btn-surface" data-home="projects">All ${others.length + 1} projects</button>` : ''}`;
 }
 function drawProjects() {

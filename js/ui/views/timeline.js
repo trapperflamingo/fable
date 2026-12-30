@@ -1,4 +1,5 @@
 // Timeline view.
+import { craftOf } from '../../core/craft.js';
 import { renderWorkspace } from '../../core/calls.js';
 import { $ } from '../../core/dom.js';
 import { S, getManuscriptScenes } from '../../core/state.js';
@@ -50,7 +51,7 @@ export function renderTimeline(root) {
               </div>
               <button class="btn btn-cyan shrink-0" data-open-doc="${d.id}">Open →</button>
             </div>`;
-        }).join('') : '<div class="muted">No manuscript scenes yet.</div>'}
+        }).join('') : `<div class="muted">No ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} yet.</div>`}
         </div>
       </div>
     </div>`;

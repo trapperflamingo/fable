@@ -5,6 +5,7 @@
 // It always starts on this project. Remembering the last choice would sooner or later file
 // an idea for the book in Loose Notes without the writer noticing. Changing the choice
 // moves what's been written, so nothing is typed twice or left behind.
+import { untitled } from '../core/craft.js';
 import { IDEA_MAX_CHARS } from '../core/ideas.js';
 import { $, isCoarsePointer, toast } from '../core/dom.js';
 import { NOTE_MAX_CHARS, destroyNote, saveNote, stashNote } from '../core/loose-notes.js';
@@ -70,7 +71,7 @@ function unfit() { vv?.removeEventListener('resize', fit); vv?.removeEventListen
 
 export function openQuickCapture() {
   if (now) { now.area.focus(); return; }
-  const title = S.state.meta.title || 'Untitled Manuscript', touch = isCoarsePointer();
+  const title = S.state.meta.title || untitled(S.state.meta.projectType), touch = isCoarsePointer();
   openModal(`<div class="modal-head"><strong>Quick Note</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
     <div class="modal-body">
       <textarea id="qc-in" class="textarea ln-in" rows="4" maxlength="${IDEA_MAX_CHARS}" placeholder="What’s on your mind?" aria-label="Quick note"></textarea>

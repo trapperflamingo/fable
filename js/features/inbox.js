@@ -83,7 +83,7 @@ function promote(id, kind) {
   };
   add();
   UndoStack.push({ label: `make ${isScene ? c.docNoun.toLowerCase() : 'note'} from idea`, undo, redo: () => { removeIdea(id); delta.deletedDocIds.delete(doc.id); add(); } });
-  toast(`Added “${doc.title}” to ${isScene ? (parentId ? 'this ' + c.folderNoun.toLowerCase() : 'the manuscript') : 'Research'}${isScene && c.script ? (onPage ? ', on the script page' : ', in the synopsis') : ''}`, 'Undo', () => UndoStack.undo());
+  toast(`Added “${doc.title}” to ${isScene ? (parentId ? 'this ' + c.folderNoun.toLowerCase() : `the ${c.work.toLowerCase()}`) : 'Research'}${isScene && c.script ? (onPage ? ', on the script page' : ', in the synopsis') : ''}`, 'Undo', () => UndoStack.undo());
 }
 
 function deleteIdea(id) {

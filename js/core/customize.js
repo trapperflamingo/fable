@@ -6,6 +6,8 @@
 // Colours are named tones from the Vice City palette, not free hex values, so whatever a
 // writer picks stays readable against every theme.
 
+import { craftOf } from './craft.js';
+
 export const TONES = ['gold', 'pink', 'violet', 'cyan', 'green', 'slate'];
 export const TONE_NAMES = { gold: 'Sunset Gold', pink: 'Flamingo Pink', violet: 'Neon Violet', cyan: 'Miami Cyan', green: 'Palm Green', slate: 'Slate' };
 export const toneVar = (t) => (t === 'slate' ? 'var(--text-2)' : `var(--${TONES.includes(t) ? t : 'cyan'})`);
@@ -43,13 +45,15 @@ export const BUILTIN_SECTIONS = [
 ];
 export function sectionsOf(meta) {
   const saved = Array.isArray(meta?.sections) ? meta.sections : [];
-  if (!saved.length) return BUILTIN_SECTIONS;
+  // The writing's own section is named after the kind of project (js/core/craft.js).
+  const named = (list) => list.map(s => (s.key === 'manuscript' ? { ...s, label: craftOf(meta?.projectType).section } : s));
+  if (!saved.length) return named(BUILTIN_SECTIONS);
   // Built-ins always exist, even if a saved list somehow lost one.
   const out = saved.filter(s => s && s.key);
   BUILTIN_SECTIONS.forEach(b => { if (!out.some(s => s.key === b.key)) out.push(b); });
   const ms = out.findIndex(s => s.key === 'manuscript');
   if (ms > 0) out.unshift(out.splice(ms, 1)[0]);
-  return out.map(s => ({ ...(BUILTIN_SECTIONS.find(b => b.key === s.key) || {}), ...s, builtin: BUILTIN_SECTIONS.some(b => b.key === s.key) }));
+  return named(out.map(s => ({ ...(BUILTIN_SECTIONS.find(b => b.key === s.key) || {}), ...s, builtin: BUILTIN_SECTIONS.some(b => b.key === s.key) })));
 }
 export const noteSections = (meta) => sectionsOf(meta).filter(s => s.key !== 'manuscript');
 export const sectionOf = (meta, key) => sectionsOf(meta).find(s => s.key === key) || null;

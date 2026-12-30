@@ -1,4 +1,5 @@
 // What the writer sees when something about storage goes wrong as Fable starts.
+import { untitled } from '../core/craft.js';
 import { $ } from '../core/dom.js';
 import { FableDB } from '../core/db.js';
 import { createBlankProject } from '../core/project-factory.js';
@@ -18,7 +19,7 @@ export function showMemoryNotice(why) {
 
 // The last project is there but couldn't be read. Nothing is saved while this is showing.
 export function showUnreadable(entry) {
-  const others = Projects.list().filter(p => p.id !== entry.id).slice(0, 6), title = entry.title || 'Untitled Manuscript';
+  const others = Projects.list().filter(p => p.id !== entry.id).slice(0, 6), title = entry.title || untitled(entry.craft);
   coverWithHome();
   $('home').innerHTML = `<div class="startup-problem" role="alert">
       <h1>Fable couldn’t open “${esc(title)}”</h1>
@@ -26,7 +27,7 @@ export function showUnreadable(entry) {
       <button id="sp-retry" class="btn btn-pink">Try Again</button>
       <p class="muted">If it keeps happening, close Fable everywhere else it’s open, or restart the browser.</p>
       <h2>Or open something else</h2>
-      <div class="sp-others">${others.map(p => `<button class="btn btn-surface" data-sp="${esc(p.id)}">${esc(p.title || 'Untitled Manuscript')}</button>`).join('')}<button id="sp-new" class="btn btn-surface">New Project</button></div>
+      <div class="sp-others">${others.map(p => `<button class="btn btn-surface" data-sp="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</button>`).join('')}<button id="sp-new" class="btn btn-surface">New Project</button></div>
       <p id="sp-error" class="danger"></p>
     </div>`;
   const open = (id) => { Projects.data.activeId = id; Projects.write(); location.reload(); };

@@ -46,7 +46,7 @@ export function goalsHtml() {
           : `<input id="gl-daily" type="number" class="input mono" min="1" step="${c.unit === 'lines' ? 1 : 50}" value="${meta.dailyGoal || c.daily}" aria-label="${esc(cap(c.unit))} a day" /><span>${esc(c.unit)} a writing day <span class="cz-home project">This project</span></span>`}
       </div>
       <div class="cz-hint">${g.unit === 'minutes'
-        ? 'Time comes from your writing sessions: any stretch of writing in the manuscript with no pause longer than ten minutes.'
+        ? `Time comes from your writing sessions: any stretch of writing in the ${c.work.toLowerCase()} with no pause longer than ten minutes.`
         : `Measured in ${esc(c.unit)}, like the rest of this ${esc(c.short.toLowerCase())}.`}
         Today: ${tg.rest ? 'a rest day' : `${tg.done.toLocaleString()} of ${tg.target.toLocaleString()} ${tg.unit === 'minutes' ? 'minutes' : esc(c.unit)}`}.</div>
     </section>

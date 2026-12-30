@@ -189,14 +189,14 @@ function fieldsHtml() {
   const list = customFieldsOf(S.state.meta), c = craftOf(S.state.meta.projectType);
   const used = (id) => docs().filter(d => d.cf?.[id]).length;
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Your fields</div><div class="cz-hint">Extra fields in the Inspector, beside the ones every ${esc(c.label.toLowerCase())} project has. Manuscript fields also appear as Outliner columns and can filter smart collections.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Your fields</div><div class="cz-hint">Extra fields in the Inspector, beside the ones every ${esc(c.label.toLowerCase())} project has. Fields shown on ${c.docPlural.toLowerCase()} also appear as Outliner columns and can filter smart collections.</div></div>
         <button class="btn btn-cyan btn-sm" id="cz-add-field">+ Field</button></div>
       <div class="cz-list">${list.length ? list.map((f, i) => `<div class="cz-field">
           <div class="cz-row">
             ${moveBtns('data-f-move', i, list.length)}
             <input class="input cz-name" data-f-name="${i}" value="${esc(f.name)}" maxlength="40" aria-label="Field name" />
             <select class="select cz-small" data-f-type="${i}" aria-label="Kind of field">${Object.entries(FIELD_TYPES).map(([k, v]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-            <select class="select cz-small" data-f-scope="${i}" aria-label="Shown on">${Object.entries(FIELD_SCOPES).map(([k, v]) => `<option value="${k}" ${f.scope === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+            <select class="select cz-small" data-f-scope="${i}" aria-label="Shown on">${Object.entries(FIELD_SCOPES).map(([k, v]) => `<option value="${k}" ${f.scope === k ? 'selected' : ''}>${k === 'manuscript' ? c.section : v}</option>`).join('')}</select>
             <button class="del-btn cz-del" data-f-del="${i}" aria-label="Delete ${esc(f.name)}">✕</button>
           </div>
           ${f.type === 'choice' ? `<input class="input cz-options" data-f-opts="${i}" value="${esc(f.options.join(', '))}" placeholder="Choices, separated by commas: Spring, Summer, Autumn, Winter" />` : ''}

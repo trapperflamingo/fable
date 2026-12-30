@@ -1,6 +1,6 @@
 // Customize › Templates: scene templates, the writer's own beat sheets, and project
 // templates. Deleting any of them can be undone from the message that follows.
-import { CRAFTS, craftOf } from '../../core/craft.js';
+import { CRAFTS, craftOf, isUntitled } from '../../core/craft.js';
 import { sectionOf } from '../../core/customize.js';
 import { $, toast } from '../../core/dom.js';
 import { addLibraryItem, cleanBeatSheet, libraryItems, prefs, projectLibrary, removeLibraryItem, savePrefs, updateLibraryItem } from '../../core/prefs.js';
@@ -49,7 +49,7 @@ export function templatesHtml() {
       <label class="flex flex-col gap-1"><span class="label-xs">Beats, one per line: Name — what happens</span>
         <textarea id="bs-beats" class="textarea mono cz-beats" rows="9" placeholder="The Body — Open on the crime, or the moment before it.\nThe Sleuth Engages — Why this case, why now?">${esc(editing.text)}</textarea></label>
       <div class="flex wrap gap-2 items-center">
-        <button class="btn btn-surface btn-sm" id="bs-outline">Fill from this manuscript’s outline</button>
+        <button class="btn btn-surface btn-sm" id="bs-outline">Fill from this ${craftOf(S.state.meta.projectType).work.toLowerCase()}’s outline</button>
         ${editing.id ? '' : `<span class="cz-hint">Keep it for</span>${seg('Keep it for', editing.home, [['all', 'All my projects'], ['project', 'Just this project']], 'data-bs-home')}`}
       </div>
       <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="bs-cancel">Cancel</button><button class="btn btn-pink" id="bs-save">${editing.id ? 'Save Changes' : 'Add Beat Sheet'}</button></div>
@@ -77,10 +77,10 @@ export function templatesHtml() {
       <div class="cz-head"><div><div class="cz-title">Project templates</div><div class="cz-hint">Keep this project’s shape (folders, scenes, synopses, sections, statuses, fields and settings) to start new projects from in Projects › New Project.</div></div>
         ${projForm ? '' : '<button class="btn btn-cyan btn-sm" id="pt-open">Save this project as a template</button>'}</div>
       ${projForm ? `<div class="cz-field cz-editor">
-        <label class="flex flex-col gap-1"><span class="label-xs">Name</span><input id="pt-name" class="input" maxlength="60" value="${esc(meta.title === 'Untitled Manuscript' ? '' : `${meta.title} template`)}" placeholder="e.g. Series book" /></label>
+        <label class="flex flex-col gap-1"><span class="label-xs">Name</span><input id="pt-name" class="input" maxlength="60" value="${esc(isUntitled(meta.title) ? '' : `${meta.title} template`)}" placeholder="e.g. Series book" /></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Description</span><input id="pt-desc" class="input" maxlength="160" placeholder="Optional" /></label>
         <label class="flex items-center gap-2"><input id="pt-notes" type="checkbox" checked /> Keep the text of notes (characters, places, research)</label>
-        <label class="flex items-center gap-2"><input id="pt-text" type="checkbox" /> Keep the manuscript text too</label>
+        <label class="flex items-center gap-2"><input id="pt-text" type="checkbox" /> Keep the text of ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} too</label>
         <div class="cz-hint">History, comments, snapshots and images are never copied. The template stays on this device for all your projects, and goes into your backups.</div>
         <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="pt-cancel">Cancel</button><button class="btn btn-pink" id="pt-save">Save Template</button></div>
       </div>` : ''}
@@ -126,7 +126,7 @@ export function bindTemplates(body, ctx) {
     body.querySelectorAll('[data-bs-home]').forEach(b => b.onclick = () => { keep(); editing.home = b.dataset.bsHome; ctx.redraw(); });
     $('bs-outline').onclick = () => {
       const beats = beatsFromOutline();
-      if (!beats.length) { toast('This manuscript has no scenes yet'); return; }
+      if (!beats.length) { toast(`This ${craftOf(S.state.meta.projectType).work.toLowerCase()} has no ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} yet`); return; }
       keep(); editing.text = beatsToText(beats);
       if (!editing.name) editing.name = `${meta.title || 'My'} structure`.slice(0, 60);
       ctx.redraw();

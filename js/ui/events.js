@@ -1,4 +1,5 @@
 // Global event wiring.
+import { untitled } from '../core/craft.js';
 import { createProject, openProjectsModal, renderInspector, renderWorkspace } from '../core/calls.js';
 import { $, announce, atHome, downloadBlob, fitTitleInput, isCoarsePointer, isCompactViewport, showOwnFiles, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
@@ -45,7 +46,7 @@ function drawRecentProjects() {
   const others = Projects.list().filter(p => p.id !== Projects.data.activeId).slice(0, 4);
   $('project-recent').className = others.length ? 'flex flex-col gap-1 mb-2 pb-2 border-b' : 'hidden';
   $('project-recent').innerHTML = others.length ? `<div class="label-xs mb-1">Switch to</div>${others.map(p =>
-    `<button class="btn" data-switch="${esc(p.id)}"><span class="truncate">${esc(p.title || 'Untitled Manuscript')}</span></button>`).join('')}` : '';
+    `<button class="btn" data-switch="${esc(p.id)}"><span class="truncate">${esc(p.title || untitled(p.craft))}</span></button>`).join('')}` : '';
   $('project-recent').querySelectorAll('[data-switch]').forEach(b => b.onclick = () => { closePopovers(); openProject(b.dataset.switch); });
 }
 
