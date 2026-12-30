@@ -2,7 +2,7 @@
 import { $ } from './dom.js';
 
 /* ==========================================================================
-   7. WEB AUDIO VICE CITY SOUNDSCAPES (3.5s LOOP + IDLE SUSPEND + SAFE CATCH)
+   7. WEB AUDIO AMBIENT SOUNDSCAPES (3.5s LOOP + IDLE SUSPEND + SAFE CATCH)
    ========================================================================== */
 // Browsers refuse to start or stop audio at times. Writing goes on without it.
 const silent = () => {};

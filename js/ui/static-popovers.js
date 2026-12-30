@@ -59,7 +59,7 @@ export function renderStaticPopovers() {
       </div>`;
 
   $('sound-pop').innerHTML = `
-      <div class="flex justify-between items-center mb-3"><strong>Vice City Soundscapes</strong><button id="snd-toggle" class="btn btn-pink">Play</button></div>
+      <div class="flex justify-between items-center mb-3"><strong>Ambient Soundscapes</strong><button id="snd-toggle" class="btn btn-pink">Play</button></div>
       <div class="flex flex-col gap-2 fs-sm">
         <label>${icon('rain')} Miami Night Rain <input id="snd-rain" type="range" min="0" max="100" value="35" class="w-full" /></label>
         <label>${icon('waves')} Ocean Waves <input id="snd-ocean" type="range" min="0" max="100" value="25" class="w-full" /></label>
