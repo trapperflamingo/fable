@@ -9,8 +9,8 @@
     --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
     --font-sans: system-ui, -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-    --editor-font: var(--font-serif);
-    --editor-size: 17px;
+    
+    
     --editor-line: 1.78;
     /* Type scale. Fourteen sizes from 9.5px to 25px had crept in, several a half-pixel
        apart; these seven replace all of them. --fs-input stays at 16px because iOS Safari
@@ -111,11 +111,11 @@
     outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: var(--radius-sm);
   }
   .hidden { display: none !important; }
-  .flex { display: flex; } .flex-col { flex-direction: column; } .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+  .flex { display: flex; } .flex-col { flex-direction: column; } .items-center { align-items: center; } 
   .gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .wrap { flex-wrap: wrap; } .flex-1 { flex: 1; min-width: 0; } .shrink-0 { flex-shrink: 0; }
   .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mono { font-family: var(--font-mono); }
-  .muted { color: var(--text-2); } .text-1 { color: var(--text-1); } .pink { color: var(--pink); } .cyan { color: var(--cyan); } .gold { color: var(--gold); } .violet { color: var(--violet); } .green { color: var(--green); }
+  .muted { color: var(--text-2); } .pink { color: var(--pink); } .cyan { color: var(--cyan); } .gold { color: var(--gold); } .violet { color: var(--violet); } .green { color: var(--green); }
   .label-xs { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2); font-weight: 700; }
 
   /* Shell */
@@ -135,8 +135,7 @@
   .sheet-close-btn { position: absolute; right: 10px; top: 4px; }
   .mobile-bottom-nav { display: none; background: var(--bg-1); border-top: 1px solid var(--border); padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-shrink: 0; z-index: 30; }
   .mobile-bottom-nav::-webkit-scrollbar { display: none; }
-  .mobile-nav-btn { flex: 1 0 auto; min-width: 62px; min-height: 42px; padding: 4px 8px; border-radius: var(--radius-sm); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-xs); color: var(--text-2); border: 1px solid transparent; }
-  .mobile-nav-btn.active { background: var(--bg-2); color: var(--cyan); border-color: var(--border-strong); }
+  .mobile-nav-btn { min-height: 42px; padding: 4px 8px; border-radius: var(--radius-sm); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-xs); color: var(--text-2); border: 1px solid transparent; }
   .mobile-nav-ico { font-size: var(--fs-md); line-height: 1; }
   .touch-reorder-btns { display: none; align-items: center; gap: 2px; }
   .touch-move-btn { width: 26px; height: 26px; border-radius: var(--radius-xs); background: var(--bg-2); border: 1px solid var(--border); color: var(--text-1); font-size: var(--fs-sm); display: inline-flex; align-items: center; justify-content: center; }
@@ -169,7 +168,7 @@
   @media (max-width: 640px) {
     .studio-btn { margin-left: 0; }
     /* The title gives way rather than running under Find; the file chip moves into Studio. */
-    .input.proj-title { min-width: 0; flex: 1 1 auto; text-overflow: ellipsis; }
+    .input.proj-title { text-overflow: ellipsis; }
     #btn-file { display: none; }
   }
   /* Phone-only items show on landscape phones too (see the phone header block below). */
@@ -180,7 +179,7 @@
   .book-row[data-type="folder"] .book-ico { color: var(--gold); }
   .popover label .icon, .popover .btn .icon { color: var(--text-2); }
   .popover .btn:hover .icon { color: var(--cyan); }
-  .btn { height: 28px; padding: 0 9px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--text-1); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 5px; transition: var(--transition); white-space: nowrap; }
+  .btn { font-size: var(--fs-sm); font-weight: 500; color: var(--text-1); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 5px; transition: var(--transition); white-space: nowrap; }
   .btn:hover { color: var(--text-0); }
   .btn-surface { background: var(--bg-2); border-color: var(--border); }
   .btn-surface:hover { border-color: var(--border-strong); }
@@ -192,12 +191,11 @@
   .btn-pink:hover { filter: brightness(1.08); color: #fff; }
   .btn-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(0,240,255,0.3); }
   .btn-pink-soft { background: var(--pink-soft); color: var(--pink); }
-  .tab-bar { display: flex; gap: 2px; background: var(--bg-0); padding: 3px; border-radius: var(--radius-sm); border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .tab-bar { display: flex; gap: 2px; border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
   .tab-bar::-webkit-scrollbar { display: none; }
-  .tab-btn { padding: 4px 8px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); white-space: nowrap; transition: var(--transition); }
+  .tab-btn { font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); white-space: nowrap; transition: var(--transition); }
   .tab-btn:hover { color: var(--text-0); }
-  .tab-btn.active { background: var(--bg-2); color: var(--cyan); box-shadow: inset 0 0 0 1px var(--border-strong); }
-  .input, .select, .textarea { width: 100%; background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 9px; font-size: var(--fs-base); color: var(--text-0); outline: none; }
+  .input, .select, .textarea { width: 100%; background: var(--bg-0); border: 1px solid var(--border); padding: 6px 9px; font-size: var(--fs-base); color: var(--text-0); outline: none; }
   .input:focus, .select:focus, .textarea:focus { border-color: var(--cyan); }
   /* Sits after .input so it keeps its chromeless look; it gives way before the view tabs do. */
   .input.proj-title { background: transparent; border-color: transparent; font-weight: 600; padding: 3px 6px; flex: 0 1 150px; min-width: 64px; }
@@ -215,16 +213,16 @@
   /* Book */
   .book-tree { flex: 1; overflow-y: auto; padding: 8px 6px; }
   .book-sec { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; color: var(--text-2); text-transform: uppercase; padding: 8px 8px 4px; display: flex; align-items: center; justify-content: space-between; }
-  .book-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-1); font-size: var(--fs-base); border: 1px solid transparent; -webkit-user-select: none; user-select: none; }
+  .book-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; color: var(--text-1); font-size: var(--fs-base); border: 1px solid transparent; -webkit-user-select: none; user-select: none; }
   .book-row:hover { color: var(--text-0); }
-  .book-row.active { background: var(--cyan-soft); color: var(--text-0); border-color: rgba(0,240,255,0.28); }
-  .book-row .del-btn { opacity: 0; font-size: var(--fs-sm); color: var(--text-2); padding: 0 3px; }
+  .book-row.active { background: var(--cyan-soft); color: var(--text-0); }
+  .book-row .del-btn { opacity: 0; font-size: var(--fs-sm); color: var(--text-2); }
   .book-row:hover .del-btn { opacity: 1; }
   .book-row .del-btn:hover { color: var(--danger); }
   .drop-before { box-shadow: inset 0 2px 0 var(--cyan); }
   .drop-after  { box-shadow: inset 0 -2px 0 var(--cyan); }
   .drop-inside { background: rgba(0,240,255,0.18) !important; border-color: var(--cyan) !important; }
-  .book-footer { padding: 10px 12px; border-top: 1px solid var(--border); background: var(--bg-0); display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
+  .book-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
 
   /* Editor & Synchronized Mirror Backdrop */
   /* The toolbar and status bar span the whole pane, but their contents line up with the text
@@ -458,7 +456,6 @@
      which already holds both, so the seven view tabs keep their full width. */
   @media (max-width: 1280px) {
     .desk-hide { display: none !important; }
-    .file-chip { max-width: 120px; }
   }
 
   /* Tablet Breakpoint (<= 1024px): Slide-over drawers & stacked split-screen */
@@ -482,7 +479,7 @@
     .editor-toolbar::-webkit-scrollbar { display: none; }
     .editor-toolbar > div { flex-wrap: nowrap; }
     .touch-reorder-btns { display: inline-flex; }
-    .book-row .del-btn { opacity: 0.78; padding: 4px 6px; }
+    .book-row .del-btn { opacity: 0.78; }
     .toast-wrap { left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
   }
 
@@ -490,11 +487,10 @@
   /* Coarse Pointers (Tablets & Phones): meet the minimum touch target (--tap). Controls that
      sit inside a row stay at 36px so a Book row doesn't become three stacked buttons. */
   @media (pointer: coarse) {
-    .btn { min-height: var(--tap); padding: 0 12px; }
-    .book-row { min-height: var(--tap); padding: 7px 10px; }
+    .btn { min-height: var(--tap); }
     .status-pick, .studio-table .status-select { min-height: var(--tap); }
     .insp-tab { min-height: var(--tap); }
-    .book-row .del-btn { opacity: 0.8; min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+    .book-row .del-btn { opacity: 0.8; min-width: 36px; min-height: 36px; }
     .touch-move-btn { width: 36px; height: 36px; }
     .touch-reorder-btns { display: inline-flex; }
   }
@@ -510,7 +506,6 @@
     .doc-title-input { font-size: var(--fs-lg); }
     .mobile-bottom-nav { padding-top: 2px; padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
     .mobile-nav-btn { flex-direction: row; gap: 5px; min-height: 34px; font-size: var(--fs-xs); }
-    .mobile-nav-add { width: 36px; height: 36px; box-shadow: none; }
     .book-pane, .inspector-pane { top: calc(42px + env(safe-area-inset-top, 0px)); }
     /* Only the bars stay compact here; panels and dialogs keep full-size targets. */
     @media (pointer: coarse) { .topbar .btn, .topbar .input.proj-title { min-height: 40px; } }
@@ -770,7 +765,6 @@
     .input.proj-title { min-height: var(--tap); }
     #btn-toggle-book, #btn-toggle-insp, #btn-book-edit { min-width: var(--tap); }
     .book-sec > button { min-width: var(--tap); min-height: 32px; }
-    .book-row [data-edit-col] { min-width: 38px; min-height: 32px; }
     .rt-title button, .rt-chapter button { min-height: var(--tap); text-align: left; }
     .toast-btn { position: relative; height: 36px !important; padding: 0 var(--sp-4); }
     .toast-btn::after { content: ''; position: absolute; inset: -6px -2px; }
@@ -1156,7 +1150,7 @@
     .topbar .wordmark { display: none; }
     #btn-file { display: none; }
     .input.proj-title { flex: 0 1 auto; width: auto; min-width: 48px; max-width: 100%; field-sizing: content; text-overflow: ellipsis; padding: 3px 4px 3px 8px; }
-    #btn-projects { order: 1; flex: none; min-width: var(--tap); padding: 0; margin-left: -6px; background: transparent; border-color: transparent; justify-content: center; }
+    #btn-projects { order: 1; min-width: var(--tap); background: transparent; }
     #btn-projects .proj-chev { display: block; color: var(--text-2); }
     #btn-find, .studio-btn { flex: none; min-width: var(--tap); padding: 0; justify-content: center; margin-left: 0; }
     .hdr-ico { display: block; }
