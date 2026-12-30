@@ -347,7 +347,7 @@ export function formatRuntime(minutes) {
 }
 
 // The whole script as one run of elements, in manuscript order. Each element remembers its
-// scene; TV formats add their act headings, each starting a new page. Items are the Tome's
+// scene; TV formats add their act headings, each starting a new page. Items are the Book's
 // outline: { type: 'folder' | 'scene', doc }.
 //
 // Elements here hold the text as it prints: x without [[link]] brackets or italic and bold

@@ -97,7 +97,7 @@ function noteSession(doc, diff) {
   if (!S.sessionTimer) S.sessionTimer = setTimeout(() => { S.sessionTimer = null; if (S.sessionPending) { S.sessionPending = false; markMeta(); } }, SESSION_SAVE_MS);
 }
 
-// What the Tome's foot says once work is saved. It says so when nothing is really
+// What the Book's foot says once work is saved. It says so when nothing is really
 // kept, as in the preview.
 export const savedLabel = () => inMemory ? 'Saved until you reload' : 'Saved on this device';
 

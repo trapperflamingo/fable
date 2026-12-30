@@ -1,4 +1,4 @@
-// Tome (sidebar tree) rendering and reordering.
+// Book (sidebar tree) rendering and reordering.
 import { drawPicks, renderWorkspace } from '../core/calls.js';
 import { $ } from '../core/dom.js';
 import { labelOf, sectionsOf, toneVar } from '../core/customize.js';
@@ -13,7 +13,7 @@ import { esc, lineSyllables } from '../core/utils.js';
 import { icon } from './icons.js';
 
 /* ==========================================================================
-   10. TOME RENDERER & TARGETED IN-PLACE UPDATES
+   10. BOOK RENDERER & TARGETED IN-PLACE UPDATES
    ========================================================================== */
 export function updateInPlaceMetrics(doc) {
   // A verse project is measured in lines, so every figure here follows the craft's unit.
@@ -27,7 +27,7 @@ export function updateInPlaceMetrics(doc) {
   const tg = todayGoal(S.state.meta, c, S.state.writingLog);
   const todayW = tg.done, dg = tg.target;
 
-  // 1. Tome footer (null-safe for Zen Mode)
+  // 1. Book footer (null-safe for Zen Mode)
   const dgt = $('daily-goal-text'), dgf = $('daily-goal-fill'), mwt = $('ms-words-text');
   const dgPct = Math.min(100, Math.round((todayW / dg) * 100)), dgMet = todayW >= dg;
   if (dgt) {
@@ -53,7 +53,7 @@ export function updateInPlaceMetrics(doc) {
     }
   }
 
-  // 2. Active Tome item word count in place (no tree rebuild!)
+  // 2. Active Book item word count in place (no tree rebuild!)
   if (doc) {
     const badge = document.querySelector(`.tome-wc[data-doc-id="${doc.id}"]`);
     if (badge) badge.textContent = isScriptProject() && doc.category === 'manuscript' ? sceneLength(doc) : String(wc);
@@ -165,7 +165,7 @@ export function renderTome() {
       </div>
     </div>`;
 
-  // A full refresh often leaves the Tome exactly as it was (a status renamed, a setting
+  // A full refresh often leaves the Book exactly as it was (a status renamed, a setting
   // changed), so the rows are rebuilt only when their markup differs. Rebuilding and
   // laying out every row of a long book was the largest part of such a refresh.
   const tree = $('tome-tree');

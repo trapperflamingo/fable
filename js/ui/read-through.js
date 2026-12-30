@@ -1,6 +1,6 @@
 // Read Through — the whole manuscript as one continuous piece.
 //
-// Every other view treats the manuscript as a list: the Tome, Corkboard, Outliner, Timeline
+// Every other view treats the manuscript as a list: the Book, Corkboard, Outliner, Timeline
 // and Plot Grid all show documents side by side, and the editor shows one at a time.
 // Selecting a chapter folder gives a continuous read of that chapter, but nothing reads the
 // book end to end — which is what revision actually consists of. Pacing drag, a voice

@@ -102,7 +102,7 @@ export function relabelForCraft() {
 }
 
 // Re-index and redraw everything after a structural change (documents added, removed,
-// reparented or rewritten). Shared by the undo entries so a reversal leaves the Tome,
+// reparented or rewritten). Shared by the undo entries so a reversal leaves the Book,
 // workspace and Inspector consistent.
 export function refreshAll() {
   ManuscriptIndexer.indexAll(S.state.documents);

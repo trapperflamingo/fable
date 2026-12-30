@@ -12,7 +12,7 @@ import { getActiveDoc } from '../core/state.js';
 
 // A change to revision passes redraws what shows them. In the editor, the status-bar button
 // updates in place, so ticking a scene off never disturbs the text or the cursor.
-// Script figures caught up after a burst of typing: redraw the status line and Tome lengths.
+// Script figures caught up after a burst of typing: redraw the status line and Book lengths.
 onScriptStats(() => {
   const doc = getActiveDoc();
   if (doc) updateInPlaceMetrics(doc);

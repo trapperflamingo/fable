@@ -74,12 +74,12 @@ export function templatesHtml() {
       <div class="cz-list">${sheets.length ? sheets.map(sheetRow).join('') : (editing ? '' : '<div class="muted fs-sm">None yet.</div>')}</div>
     </section>
     <section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Project templates</div><div class="cz-hint">Keep this project’s shape (folders, scenes, synopses, Tome, statuses, fields and settings) to start new projects from in Projects › New Project.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Project templates</div><div class="cz-hint">Keep this project’s shape (folders, scenes, synopses, Book, statuses, fields and settings) to start new projects from in Projects › New Project.</div></div>
         ${projForm ? '' : '<button class="btn btn-cyan btn-sm" id="pt-open">Save this project as a template</button>'}</div>
       ${projForm ? `<div class="cz-field cz-editor">
         <label class="flex flex-col gap-1"><span class="label-xs">Name</span><input id="pt-name" class="input" maxlength="60" value="${esc(meta.title === 'Untitled Manuscript' ? '' : `${meta.title} template`)}" placeholder="e.g. Series book" /></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Description</span><input id="pt-desc" class="input" maxlength="160" placeholder="Optional" /></label>
-        <label class="flex items-center gap-2"><input id="pt-notes" type="checkbox" checked /> Keep the Tome notes’ text (characters, places, research)</label>
+        <label class="flex items-center gap-2"><input id="pt-notes" type="checkbox" checked /> Keep the Book notes’ text (characters, places, research)</label>
         <label class="flex items-center gap-2"><input id="pt-text" type="checkbox" /> Keep the manuscript text too</label>
         <div class="cz-hint">History, comments, snapshots and images are never copied. The template stays on this device for all your projects, and goes into your backups.</div>
         <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="pt-cancel">Cancel</button><button class="btn btn-pink" id="pt-save">Save Template</button></div>

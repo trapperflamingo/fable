@@ -1,4 +1,4 @@
-// The right-click menu for documents in the Tome and on the Corkboard, and the actions
+// The right-click menu for documents in the Book and on the Corkboard, and the actions
 // behind it: rename in place, duplicate, status, move, Trash. Each one can be undone.
 //
 // It opens with a right-click, or with the Menu key or Shift+F10 on a focused item. Text

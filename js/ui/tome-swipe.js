@@ -1,4 +1,4 @@
-// Swipe a Tome row left to move it to the Trash (touch only).
+// Swipe a Book row left to move it to the Trash (touch only).
 //
 // The row follows the finger and a red "Trash" label shows from the right edge. Past the
 // threshold it moves to the Trash through the row's own ✕ button, so it's the same action

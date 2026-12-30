@@ -290,7 +290,7 @@ const sceneTitle = (heading, n) => {
   return place ? `${n}. ${place}` : `Scene ${n}`;
 };
 
-// Turns a read file into Tome documents: one act folder per section, a scene per heading.
+// Turns a read file into Book documents: one act folder per section, a scene per heading.
 export function planImport(parsed, fileName) {
   const now = new Date().toISOString();
   const docs = [];

@@ -1,6 +1,6 @@
 // A one-minute tour for someone opening Fable for the first time.
 //
-// Five short steps, each pointing at the real control on screen: the Tome, the page, the
+// Five short steps, each pointing at the real control on screen: the Book, the page, the
 // Inspector, the Studio menu, and where the work is kept. Phones get their own five, since
 // the layout differs. It never starts by itself: the first visit offers it once, and it's
 // always in the Studio menu and the command palette. Esc or Skip ends it at any step.
@@ -21,13 +21,13 @@ function steps() {
   const phone = isCompactViewport() && window.matchMedia('(max-width: 640px), (max-height: 520px) and (pointer: coarse)').matches;
   if (phone) return [
     { at: () => first('#mirror-host', '.md-preview'), title: 'This is the page', text: `Tap to write. While the keyboard is up, everything else steps aside; tap Done to bring it back.` },
-    { at: () => first('#btn-toggle-tome'), title: 'Your Tome', text: `Every ${noun}, chapter and note lives in the Tome. Open it here, or swipe in from the left edge.` },
+    { at: () => first('#btn-toggle-tome'), title: 'Your Book', text: `Every ${noun}, chapter and note lives in the Book. Open it here, or swipe in from the left edge.` },
     { at: () => first('.mobile-bottom-nav'), title: 'Other views', text: `Cards, the plan and your stats are one tap away. The + jots a quick note, for this project or for none.` },
     { at: () => first('#ed-tools', '#btn-studio'), title: 'Writing tools', text: 'Aa holds the text size, Typewriter and Focus modes, lenses and Read Aloud.' },
     { at: () => first('#btn-studio'), title: 'The Studio menu', text: 'Compile your book, read it through, send it to beta readers, and track revision passes. Backups are in the ▾ beside the title.' }
   ];
   return [
-    { at: () => first('#tome-pane', '#btn-toggle-tome'), title: 'Your Tome', text: `Every ${noun}, chapter, character and note. Drag to reorder (or press Alt with the arrow keys). The foot of the Tome shows today’s goal.` },
+    { at: () => first('#tome-pane', '#btn-toggle-tome'), title: 'Your Book', text: `Every ${noun}, chapter, character and note. Drag to reorder (or press Alt with the arrow keys). The foot of the Book shows today’s goal.` },
     { at: () => first('#mirror-host', '.md-preview', '#workspace'), title: 'This is the page', text: `Write here. Type [[ to link a character or place. Typewriter, Focus and the lenses sit just above.` },
     { at: () => first('#inspector-pane', '#btn-toggle-insp'), title: 'The Inspector', text: `Status, details, comments and snapshots for the ${noun} you’re on. Snapshots let you compare any two versions.` },
     { at: () => first('#btn-studio'), title: 'The Studio menu', text: `Compile your ${nouns} into a manuscript, read the whole thing through, make a copy for beta readers, follow revision passes, and change how Fable looks and works.` },

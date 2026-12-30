@@ -57,7 +57,7 @@ export function renderEditor(root) {
     return;
   }
 
-  if (!doc) { root.innerHTML = '<div class="view-scroll muted">Select or create a scene in the Tome.</div>'; return; }
+  if (!doc) { root.innerHTML = '<div class="view-scroll muted">Select or create a scene in the Book.</div>'; return; }
   // Lenses the craft doesn't support are forced off here rather than rewritten in storage,
   // so switching a novel to poetry stops running the prose lenses and switching back
   // restores whatever was on before.
@@ -228,9 +228,9 @@ export function renderEditor(root) {
     });
   }
 
-  // Renaming used to re-index the whole manuscript and rebuild the Tome on every keystroke;
+  // Renaming used to re-index the whole manuscript and rebuild the Book on every keystroke;
   // on a full-length project that meant a complete entity re-scan per character typed.
-  // The title itself and its Tome label update immediately, and the expensive work is
+  // The title itself and its Book label update immediately, and the expensive work is
   // deferred until typing pauses.
   $('ed-title').addEventListener('input', (e) => {
     const isEntity = doc.category !== 'manuscript';

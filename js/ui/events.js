@@ -139,7 +139,7 @@ export function bindGlobalEvents() {
   $('m-keys').onclick = () => { closePopovers(); openShortcutsModal(); };
   $('m-customize').onclick = () => { closePopovers(); openCustomize(); };
   $('m-autobackup').classList.toggle('hidden', !AutoBackup.available);
-  // The Tome's add buttons name whatever this project writes — Scene, Poem or Song.
+  // The Book's add buttons name whatever this project writes — Scene, Poem or Song.
   relabelForCraft();
   $('m-autobackup').onclick = () => { closePopovers(); openAutoBackupModal(); };
   if (window.fableDesktop?.onMenu) window.fableDesktop.onMenu((a) => {
@@ -196,7 +196,7 @@ export function bindGlobalEvents() {
   $('sp-reset').onclick = resetSp;
   $('sp-mins').onchange = resetSp;
 
-  // Delegated Tome events (click, touch reorder, delete, DnD)
+  // Delegated Book events (click, touch reorder, delete, DnD)
   const tree = $('tome-tree');
   // Touch screens: reorder and delete buttons appear only in Edit mode, and a row can be
   // swiped left to move it to the Trash.
@@ -233,7 +233,7 @@ export function bindGlobalEvents() {
     const row = e.target.closest('[data-doc-id]');
     if (row) selectDoc(row.dataset.docId);
   });
-  // Tome rows are reachable by Tab; Enter and Space activate them the way a button would.
+  // Book rows are reachable by Tab; Enter and Space activate them the way a button would.
   tree.addEventListener('keydown', (e) => {
     // Alt + arrows: move the focused item without dragging.
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.startsWith('Arrow')) {

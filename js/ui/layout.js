@@ -71,7 +71,7 @@ export function renderBottomNav() {
 }
 
 /* ---------- Resizable panes ----------
-   A handle on the inner edge of the Tome and the Inspector. Drag it, or focus it and use
+   A handle on the inner edge of the Book and the Inspector. Drag it, or focus it and use
    the arrow keys; double-click puts the pane back to its usual width. Widths apply on
    wide screens only: on tablets and phones the panes are drawers with their own widths. */
 const DEFAULT_W = { tome: 256, inspector: 300 };
@@ -82,7 +82,7 @@ export function initPaneResizers() {
     h.className = `pane-resizer pane-resizer-${key}`;
     h.setAttribute('role', 'separator');
     h.setAttribute('aria-orientation', 'vertical');
-    h.setAttribute('aria-label', key === 'tome' ? 'Resize the Tome' : 'Resize the Inspector');
+    h.setAttribute('aria-label', key === 'tome' ? 'Resize the Book' : 'Resize the Inspector');
     h.setAttribute('aria-valuemin', String(PANE_LIMITS[key][0]));
     h.setAttribute('aria-valuemax', String(PANE_LIMITS[key][1]));
     h.tabIndex = 0;

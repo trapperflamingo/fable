@@ -1,5 +1,5 @@
 // Customize: everything a writer can set up for themselves, in four groups.
-//   This project — statuses, labels, fields and Tome sections (js/core/customize.js).
+//   This project — statuses, labels, fields and Book sections (js/core/customize.js).
 //     They belong to the open project and travel with its backups and .fable files.
 //   Writing — text, lens words and goals. Each applies to all projects unless this
 //     project is given its own (js/core/prefs.js, "scoped" settings).
@@ -237,7 +237,7 @@ function sectionsHtml() {
   const list = noteSections(S.state.meta);
   const count = (key) => docs().filter(d => d.category === key && d.type !== 'folder').length;
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Tome sections</div><div class="cz-hint">Where notes live. Anything in a section can be linked with [[double brackets]]; tick “Track” to follow it in Who Appears Where.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Book sections</div><div class="cz-hint">Where notes live. Anything in a section can be linked with [[double brackets]]; tick “Track” to follow it in Who Appears Where.</div></div>
         <button class="btn btn-cyan btn-sm" id="cz-add-sec">+ Section</button></div>
       <div class="cz-list">${list.map((sec, i) => `<div class="cz-field">
           <div class="cz-row">

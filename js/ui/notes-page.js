@@ -211,7 +211,7 @@ export function openNotesPage({ id = null, fresh = false } = {}) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.ln) {
       const more = e.ctrlKey || e.metaKey || e.shiftKey;
-      // As in the Tome, the open note counts as the first one chosen.
+      // As in the Book, the open note counts as the first one chosen.
       if (more && !page.picks) { keep(); page.picks = new Set(open?.saved ? [open.id] : []); page.last = open?.id || null; if (b.dataset.ln === page.last) { paint(); return; } }
       if (page.picks) pick(b.dataset.ln, e.shiftKey); else { page.direct = false; showNote(b.dataset.ln, { focus: wide() && !isCoarsePointer() }); }
     } else if ('npMore' in b.dataset) { page.limit += STEP; paint(); }

@@ -155,7 +155,7 @@ export function renderInspector() {
     };
     const setTags = (next) => {
       doc.tags = cleanTags(next); markDoc(doc.id); drawTags();
-      // Collection counts in the Tome depend on tags.
+      // Collection counts in the Book depend on tags.
       if (S.state.meta.smartCollections.some(c => c.tags?.length)) refreshTomeCounts();
       if (S.state.meta.activeView === 'corkboard') renderWorkspace();
     };
@@ -324,7 +324,7 @@ function renderTargetProgress(doc) {
   box.innerHTML = `<div class="flex justify-between fs-xs mb-1"><span class="muted">${have.toLocaleString()} of ${doc.target.toLocaleString()} ${c.unit}</span><span class="mono ${have >= doc.target ? 'green' : 'cyan'}">${have >= doc.target ? '✓ ' : ''}${pct}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>`;
 }
 
-// Collection counts sit in the Tome; recounting them in place avoids rebuilding the tree.
+// Collection counts sit in the Book; recounting them in place avoids rebuilding the tree.
 function refreshTomeCounts() {
   document.querySelectorAll('[data-col-count]').forEach(el => {
     const col = S.state.meta.smartCollections.find(c => c.id === el.dataset.colCount);

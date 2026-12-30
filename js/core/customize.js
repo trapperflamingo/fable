@@ -1,4 +1,4 @@
-// What a project can define for itself: its statuses, labels, extra fields, Tome sections
+// What a project can define for itself: its statuses, labels, extra fields, Book sections
 // and the look of its text. Each lives in the project's own data (meta), so it travels with
 // backups and .fable files, and every view reads it from here rather than from a list of
 // its own.
@@ -29,7 +29,7 @@ export function statusTone(meta, name) { return statusesOf(meta).find(s => s.nam
 export const labelsOf = (meta) => (Array.isArray(meta?.labels) ? meta.labels : []);
 export const labelOf = (meta, doc) => (doc?.label ? labelsOf(meta).find(l => l.id === doc.label) || null : null);
 
-/* ---------- Tome sections ----------
+/* ---------- Book sections ----------
    The manuscript plus note sections. Characters, Locations and Research are built in and
    can be renamed but not removed; writers can add their own ("Factions", "Magic System").
    Every note section is linkable with [[ ]]; `presence` says whether it appears in the

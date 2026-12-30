@@ -1,6 +1,6 @@
 // The writer's own templates (Customize › Templates holds the list):
 //   • Scene templates: a document saved with its title, synopsis, starting text, tags and
-//     beat, to start new documents from. They can be scenes or notes in any Tome section.
+//     beat, to start new documents from. They can be scenes or notes in any Book section.
 //   • Project templates: a whole project's shape (structure, sections, statuses, fields,
 //     settings, and optionally its text) to start new projects from.
 // Beat sheets are edited in the panel and offered alongside the built-in structures.

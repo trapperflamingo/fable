@@ -212,7 +212,7 @@
   .goal-track.goal-met { box-shadow: 0 0 10px rgba(0, 240, 255, 0.45); }
   #daily-goal-text.goal-met { color: var(--cyan); }
 
-  /* Tome */
+  /* Book */
   .tome-tree { flex: 1; overflow-y: auto; padding: 8px 6px; }
   .tome-sec { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; color: var(--text-2); text-transform: uppercase; padding: 8px 8px 4px; display: flex; align-items: center; justify-content: space-between; }
   .tome-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-1); font-size: var(--fs-base); border: 1px solid transparent; -webkit-user-select: none; user-select: none; }
@@ -488,7 +488,7 @@
 
   /* Coarse Pointers (Tablets & Phones): 40px+ comfortable tap targets */
   /* Coarse Pointers (Tablets & Phones): meet the minimum touch target (--tap). Controls that
-     sit inside a row stay at 36px so a Tome row doesn't become three stacked buttons. */
+     sit inside a row stay at 36px so a Book row doesn't become three stacked buttons. */
   @media (pointer: coarse) {
     .btn { min-height: var(--tap); padding: 0 12px; }
     .tome-row { min-height: var(--tap); padding: 7px 10px; }
@@ -740,7 +740,7 @@
   body.kbd-writing .stat-done { display: inline-flex; align-items: center; color: var(--cyan); border-color: var(--cyan); font-weight: 600; }
   body.kbd-writing .stat-btn { height: 36px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
 
-  /* Tome on touch screens: Edit mode and swipe to Trash (js/ui/tome-swipe.js). */
+  /* Book on touch screens: Edit mode and swipe to Trash (js/ui/tome-swipe.js). */
   .touch-only { display: none; }
   .tome-tree { overflow-x: hidden; }
   .tome-row { position: relative; }
@@ -1398,7 +1398,7 @@
   .input:focus, .select:focus, .textarea:focus { box-shadow: inset 0 0 0 1px var(--cyan); }
   .input.proj-title:focus { box-shadow: none; }
 
-  /* Tome rows are pill-shaped list items. */
+  /* Book rows are pill-shaped list items. */
   .tome-row { border-radius: var(--radius-pill); padding: 6px 12px; min-height: 34px; }
   .tome-row.active { border-color: transparent; }
   .tome-footer { background: transparent; }
@@ -1630,7 +1630,7 @@
   @media (min-width: 1025px) { .rail-hide { display: none; } }
 
   /* Fade panes while typing (js/ui/calm-writing.js). Slow to go, quick to come back. The
-     panes stay if the last save failed, because the Tome's foot is where that's said. */
+     panes stay if the last save failed, because the Book's foot is where that's said. */
   :is(.topbar, .nav-rail, .tome-pane, .inspector-pane, .mobile-bottom-nav, .editor-toolbar, #ed-linked-strip) { transition: opacity 140ms ease; }
   body.calm-on:not(:has(#save-pill.danger)) :is(.topbar, .nav-rail, .tome-pane, .inspector-pane, .mobile-bottom-nav, .editor-toolbar, #ed-linked-strip) { opacity: 0.12; transition: opacity 700ms ease; }
   #m-calm[aria-pressed="true"]::after { content: '✓'; margin-left: auto; color: var(--cyan); }

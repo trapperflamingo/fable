@@ -7,7 +7,7 @@ import { addDays, todayKey, uid } from './utils.js';
 /* ==========================================================================
    2. NEW PROJECTS
    ========================================================================== */
-// How a new script's Tome starts, by format: a feature in acts, a pilot with its teaser, a
+// How a new script's Book starts, by format: a feature in acts, a pilot with its teaser, a
 // sitcom with its cold open, a web series in episodes, an AV script in sections.
 const SCRIPT_START = { feature: 'Act 1', tv60: 'Teaser', tv30: 'Cold Open', short: 'Part 1', vertical: 'Episode 1', av: 'Section 1' };
 

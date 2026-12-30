@@ -22,7 +22,7 @@ export const CRAFTS = {
     unit: 'words', unitOne: 'word', unitShort: 'w',
     countBy: 'words',
     goal: 60000, daily: 1000,
-    // Vocabulary used across the Tome, Corkboard and dialogs.
+    // Vocabulary used across the Book, Corkboard and dialogs.
     docNoun: 'Scene', docPlural: 'Scenes', folderNoun: 'Chapter', folderPlural: 'Chapters',
     newDocTitle: 'Untitled Scene', newFolderTitle: 'New Chapter',
     // Which prose lenses make sense here. Ones left out can't be switched on, and are

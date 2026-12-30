@@ -14,7 +14,7 @@ export const isAVScript = () => isScriptProject() && S.state.meta.scriptFormat =
 
 let cache = { sig: '', at: 0, value: null, timer: 0 };
 let onRefresh = () => {};
-// Whoever shows the figures (the status bar and Tome) redraws through this.
+// Whoever shows the figures (the status bar and Book) redraws through this.
 export function onScriptStats(fn) { onRefresh = fn; }
 const outline = () => getManuscriptOutline();
 
@@ -34,7 +34,7 @@ export function scriptTotalsNow() {
   return cache.value;
 }
 
-// One scene's length, for the Tome and Outliner: eighths of a page, or seconds for AV.
+// One scene's length, for the Book and Outliner: eighths of a page, or seconds for AV.
 export function sceneLength(doc) {
   const t = scriptTotalsNow();
   const p = t?.per.find(x => x.id === doc.id);

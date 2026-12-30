@@ -27,7 +27,7 @@ export function layoutHtml() {
   const actions = ACTIONS.filter(a => !a.needsFiles || FileLink.available);
   return `<section class="cz-sec cz-sliders">
       <div class="cz-title">Pane widths</div>
-      ${slider('tome', 'Tome')}${slider('inspector', 'Inspector')}
+      ${slider('tome', 'Book')}${slider('inspector', 'Inspector')}
       <div class="cz-hint">You can also drag the inner edge of either pane. Double-click the edge to put it back. On tablets and phones the panes slide in at their own width.</div>
     </section>
     <section class="cz-sec">

@@ -1,10 +1,10 @@
-// Selecting several documents at once, in the Tome and on the Corkboard, and changing them
+// Selecting several documents at once, in the Book and on the Corkboard, and changing them
 // together: status, label, tags, moving and the Trash. Each change is a single undo.
 //
 //   Mouse     Ctrl/⌘+click adds or removes one; Shift+click takes everything in between.
 //   Keyboard  Shift+Space picks the focused item, Shift+arrows extend, Ctrl/⌘+A takes the
 //             section, Escape lets go.
-//   Touch     Tap items while the Tome is in Edit mode, or after Select on the Corkboard.
+//   Touch     Tap items while the Book is in Edit mode, or after Select on the Corkboard.
 //
 // S.picked holds the ids. A range skips folders, because moving a folder moves everything
 // in it, including scenes that weren't chosen; a folder is only picked by clicking it.
@@ -84,7 +84,7 @@ function pickRange(root, from, to) {
 }
 function changed() { drawPicks(); announce(S.picked.size ? `${countText()} selected` : 'Nothing selected'); }
 
-// Repaints the highlights and the bar. The Tome and Corkboard call it after they redraw.
+// Repaints the highlights and the bar. The Book and Corkboard call it after they redraw.
 export function drawPicks() {
   S.picked.forEach(id => { const d = getDoc(id); if (!d || d.deleted) S.picked.delete(id); });
   document.querySelectorAll(`${TOME}, ${CARD}`).forEach(el => {
@@ -103,7 +103,7 @@ export function drawPicks() {
 export function bindPicking(root) {
   const modified = (e) => e.ctrlKey || e.metaKey || e.shiftKey;
   const itemAt = (e) => e.target.closest('.tome-row[data-doc-id], .index-card[data-card-id]');
-  // On touch screens: the Tome's Edit mode, or Select on the Corkboard.
+  // On touch screens: the Book's Edit mode, or Select on the Corkboard.
   const tapMode = () => root.closest('.tome-editing, .is-selecting');
   // Without this a Shift+click would also select the text in between.
   root.addEventListener('mousedown', (e) => { if (modified(e) && itemAt(e) && !e.target.closest('textarea, input')) e.preventDefault(); });
@@ -114,7 +114,7 @@ export function bindPicking(root) {
     if (el && (modified(e) || tapMode())) {
       e.preventDefault(); e.stopPropagation();
       const id = idOf(el), card = el.matches('.index-card');
-      // In the Tome the open document is already highlighted, so it counts as the first one.
+      // In the Book the open document is already highlighted, so it counts as the first one.
       const start = !card && !tapMode() && !S.picked.size && el.closest('#tome-tree')?.querySelector('.tome-row.active[data-doc-id]')?.dataset.docId;
       if (e.shiftKey && (anchor || start)) pickRange(root, anchor || start, id);
       else { if (start && start !== id && getDoc(start)?.type !== 'folder') S.picked.add(start); pick(id); }

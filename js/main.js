@@ -32,7 +32,7 @@ async function openLast(entry) {
   return undefined;
 }
 // Stores a project that has never been stored. If that fails, all of it stays marked as
-// unsaved, so the Tome's foot says so and the next change tries again.
+// unsaved, so the Book's foot says so and the next change tries again.
 async function saveNew() {
   try { await FableDB.saveFull(S.state); }
   catch (err) { console.warn('Fable couldn’t save:', err); markMeta(); S.state.documents.forEach(d => markDoc(d.id)); }

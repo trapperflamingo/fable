@@ -3,7 +3,7 @@
 //
 // The project keeps its passes in meta.passes and which one you're on in meta.currentPass;
 // each scene keeps the passes it has been through in doc.passesDone. The current pass shows
-// its progress at the foot of the Tome, ticks beside the scenes it's done for, a column in
+// its progress at the foot of the Book, ticks beside the scenes it's done for, a column in
 // the Outliner and a button in the editor's status bar, so ticking a scene off happens
 // where you're working. The Inspector lists every pass for the open scene.
 import { craftOf } from '../core/craft.js';
@@ -83,7 +83,7 @@ function deletePass(passId) {
 export function openPasses() {
   openModal(`<div class="modal-head"><strong>Revision Passes</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
     <div class="modal-body flex flex-col gap-3">
-      <div class="muted fs-sm">A pass is one sweep through the manuscript with one job in mind. Tick each ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off as you finish it; the current pass shows its progress in the Tome, the Outliner and the editor.</div>
+      <div class="muted fs-sm">A pass is one sweep through the manuscript with one job in mind. Tick each ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off as you finish it; the current pass shows its progress in the Book, the Outliner and the editor.</div>
       <div id="ps-list" class="flex flex-col gap-2"></div>
       <form id="ps-add" class="flex gap-2"><label class="sr-only" for="ps-name">New pass</label><input id="ps-name" class="input" maxlength="60" placeholder="New pass, e.g. Dialogue" autocomplete="off"><button class="btn btn-cyan shrink-0" type="submit">Add Pass</button></form>
       <div id="ps-suggest" class="flex wrap gap-1"></div>
