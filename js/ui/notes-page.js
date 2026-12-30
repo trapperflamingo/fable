@@ -6,7 +6,7 @@
 // "reading" class on the page says which.
 import { redrawHome } from '../core/calls.js';
 import { $, announce, atHome, isCoarsePointer, toast } from '../core/dom.js';
-import { NOTES_MAX, NOTE_MAX_CHARS, deletedNotes, destroyNote, getNote, loadNotes, looseNotes, onNotesChanged, pinNotes, restoreNotes, saveNote, sortNotes, stashNote, trashNotes } from '../core/loose-notes.js';
+import { NOTES_MAX, NOTE_MAX_CHARS, deletedNotes, destroyNote, getNote, loadNotes, looseNotes, onNoteSplit, onNotesChanged, pinNotes, restoreNotes, saveNote, sortNotes, stashNote, trashNotes } from '../core/loose-notes.js';
 import { NOTE_SORTS, prefs, savePrefs } from '../core/prefs.js';
 import { esc, relTime, uid } from '../core/utils.js';
 import { finishDraft, growNote, noteLines, openSendNotes } from '../features/loose-notes-ui.js';
@@ -18,7 +18,7 @@ const STEP = 200; // rows drawn at a time
 const wide = () => window.matchMedia('(min-width: 841px)').matches;
 const plural = (n) => `${n.toLocaleString()} note${n === 1 ? '' : 's'}`;
 let page = null; // { query, limit, picks: Set | null, last, from, direct } while the page is open
-let open = null; // { id, area, timer, first, saved } the note being written
+let open = null; // { id, area, timer, first, saved, was } the note being written; was: its text as last stored
 
 export const atNotes = () => !!page;
 
@@ -27,10 +27,19 @@ function keep() {
   if (!open) return;
   clearTimeout(open.timer); open.timer = null;
   if (open.area.value.trim()) {
-    const ok = !!saveNote(open.id, open.area.value);
+    const n = saveNote(open.id, open.area.value, open.was), ok = !!n;
+    if (n) {
+      open.was = open.area.value;
+      if (n.id !== open.id) goApart(n.id);
+    }
     if (!ok && !open.warned) { open.warned = true; toast(`Fable keeps up to ${NOTES_MAX.toLocaleString()} loose notes. Delete some to save this one.`); }
     open.saved ||= ok;
   }
+}
+// The open note was changed in another tab as well, so what's here has become its own note.
+function goApart(id) {
+  open.id = id; open.first = '';
+  toast('This note was also changed in another tab, so yours is kept as a separate note'); paint();
 }
 // Finishes with the open note. One that's been emptied goes to Recently deleted, as it was
 // when it was opened; a new one that was never written in leaves nothing.
@@ -57,14 +66,14 @@ function showNote(id, { focus = false, reading = true } = {}) {
       <textarea id="ln-edit" class="textarea np-edit" maxlength="${NOTE_MAX_CHARS}" placeholder="A line, an image, a what-if…" aria-label="Note"></textarea>
       <div id="np-when" class="muted fs-sm"></div>`;
     const area = $('ln-edit'); area.value = text;
-    open = { id, area, timer: null, first: text, saved: !!note };
+    open = { id, area, timer: null, first: text, saved: !!note, was: note ? text : undefined };
     area.oninput = () => { if (!open) return; clearTimeout(open.timer); open.timer = setTimeout(keep, 400); };
     // Each of these needs a note with something in it.
-    const act = (el, fn) => { $(el).onclick = () => { keep(); if (getNote(id) && area.value.trim()) fn(); else area.focus(); }; };
-    act('ln-pin', () => pinNotes([id], !getNote(id).pinned));
-    act('ln-send-to', () => openSendNotes([id]));
-    act('ln-grow', () => growNote(id));
-    $('ln-del').onclick = () => { if (open?.saved && area.value.trim()) { keep(); trash([id]); } else { finishNote(); closeNote(); } };
+    const act = (el, fn) => { $(el).onclick = () => { keep(); if (getNote(open.id) && area.value.trim()) fn(open.id); else area.focus(); }; };
+    act('ln-pin', (n) => pinNotes([n], !getNote(n).pinned));
+    act('ln-send-to', (n) => openSendNotes([n]));
+    act('ln-grow', (n) => growNote(n));
+    $('ln-del').onclick = () => { if (open?.saved && area.value.trim()) { keep(); trash([open.id]); } else { finishNote(); closeNote(); } };
   }
   paint();
   if (focus) { const a = open.area; a.focus(); a.setSelectionRange(a.value.length, a.value.length); }
@@ -164,12 +173,19 @@ function bulk(what) {
 }
 
 /* ---- Coming and going ---- */
+onNoteSplit((id, copy) => { if (open?.id === id) goApart(copy); });
 onNotesChanged(() => {
   if (!page) return;
   if (page.picks) page.picks.forEach(id => { const n = getNote(id); if (!n || n.deletedAt) page.picks.delete(id); });
   // The open note was deleted or sent away.
   const n = open && getNote(open.id);
-  if (open?.saved && (!n || n.deletedAt)) { clearTimeout(open.timer); open = null; const direct = page.direct; if (direct && !wide()) { closeNotesPage(); return; } closeNote(); return; }
+  const writing = open && open.area.value.trim() && open.area.value !== open.was; // since the last pause
+  if (open?.saved && !writing && (!n || n.deletedAt)) { clearTimeout(open.timer); open = null; const direct = page.direct; if (direct && !wide()) { closeNotesPage(); return; } closeNote(); return; }
+  // It was changed in another tab, and not here. If it was changed here too, keep() sees to it.
+  if (n && !writing && n.text !== open.area.value && n.text !== open.was) {
+    const { area } = open, at = [area.selectionStart, area.selectionEnd];
+    area.value = open.was = n.text; area.setSelectionRange(...at);
+  }
   paint();
 });
 // On an iPhone the keyboard covers the foot of the page instead of shrinking it.
@@ -260,9 +276,6 @@ window.matchMedia('(min-width: 841px)').addEventListener('change', () => paint()
 document.addEventListener('visibilitychange', async () => {
   if (!page) return;
   if (document.visibilityState === 'hidden') { keep(); return; }
-  const was = open, text = was?.area.value;
   await loadNotes();
-  const n = was && was === open && getNote(was.id);
-  if (n && was.area.value === text && n.text !== text) was.area.value = n.text;
 });
 window.addEventListener('pagehide', () => { if (open?.area.value.trim()) { keep(); stashNote(open.id, open.area.value); } });

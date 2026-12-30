@@ -6,7 +6,7 @@
 // the editor and sending a note to a project are in features/loose-notes-ui.js.
 import { SAFE_ID } from './sanitize.js';
 import { logged } from './problems.js';
-import { keepLocal, local, transact } from './storage.js';
+import { inMemory, keepLocal, local, transact } from './storage.js';
 import { uid } from './utils.js';
 import { dataChanged } from './calls.js';
 
@@ -24,11 +24,56 @@ export const onNotesChanged = (fn) => { listeners.add(fn); return () => listener
 export const onNotesError = (fn) => { errorListeners.add(fn); return () => errorListeners.delete(fn); };
 const changed = () => listeners.forEach(fn => fn());
 
-// Writes go one after another, so an older version of a note can't land after a newer one.
-function write(work) {
+// Other tabs hear of every change once it's stored, so a note open in two windows is the same
+// in both. known: the text of each note as it was last stored or read, for telling whether
+// one has changed elsewhere since.
+const channel = !inMemory && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('fable-notes') : null;
+const known = new Map();
+if (channel) channel.onmessage = ({ data }) => {
+  cleanNotes(data?.put).forEach(n => { all.set(n.id, n); known.set(n.id, n.text); });
+  (Array.isArray(data?.gone) ? data.gone : []).forEach(id => { all.delete(id); known.delete(id); });
+  changed();
+};
+
+// Stores and removes notes. Writes go one after another, so an older version of a note can't
+// land after a newer one.
+//
+// from: what this tab took each note's text to be. The database is asked as it's written, so
+// even two tabs saving at the same instant can't lose anything: if the text is no longer
+// that, new words become a note of their own, and a pin or a deletion leaves the words be.
+const splits = new Set(), apartAs = new Map(); // note id → the copy last made of it
+export const onNoteSplit = (fn) => { splits.add(fn); return () => splits.delete(fn); };
+function write({ put = [], gone = [], from = null }) {
   dataChanged();
-  queue = queue.then(() => transact(DB, STORES, 'readwrite', tx => { work(tx.objectStore(STORE)); }))
-    .then(() => true, err => { errorListeners.forEach(fn => fn(err)); return false; });
+  let stored = [], split = [];
+  queue = queue.then(() => transact(DB, STORES, 'readwrite', tx => {
+    const s = tx.objectStore(STORE);
+    stored = []; split = [];
+    const store = (n) => { s.put(n); stored.push(n); };
+    put.forEach(n => {
+      const was = from?.get(n.id);
+      if (was === undefined) { store(n); return; }
+      s.get(n.id).onsuccess = ({ target }) => {
+        const row = cleanNote(target.result);
+        if (!row || row.text === was || row.text === n.text) store(n);
+        else if (n.text === was) store({ ...n, text: row.text, updatedAt: row.updatedAt });
+        else {
+          // Words typed since the last split, saved before this tab had heard of it.
+          const last = apartAs.get(n.id), copy = { ...n, id: last?.text === was ? last.id : uid('ln') };
+          apartAs.set(n.id, copy); store(copy); split.push([row, copy]);
+        }
+      };
+    });
+    gone.forEach(id => s.delete(id));
+  })).then(() => {
+      stored.forEach(n => known.set(n.id, n.text)); gone.forEach(id => known.delete(id));
+      unstash(stored); channel?.postMessage({ put: stored, gone });
+      if (split.length) {
+        split.forEach(([row, copy]) => { all.set(row.id, row); known.set(row.id, row.text); all.set(copy.id, copy); splits.forEach(fn => fn(row.id, copy.id)); });
+        changed();
+      }
+      return true;
+    }, err => { errorListeners.forEach(fn => fn(err)); return false; });
   return queue;
 }
 // Whether the last write worked, once it's finished.
@@ -54,8 +99,9 @@ export async function loadNotes() {
   try {
     const rows = await transact(DB, STORES, 'readonly', (tx) => { const r = tx.objectStore(STORE).getAll(); return () => r.result; });
     all = new Map(cleanNotes(rows).map(n => [n.id, n]));
+    known.clear(); all.forEach(n => known.set(n.id, n.text));
     const old = [...all.values()].filter(n => n.deletedAt && Date.now() - Date.parse(n.deletedAt) > KEEP_DELETED_MS);
-    if (old.length) { old.forEach(n => all.delete(n.id)); void write(s => old.forEach(n => s.delete(n.id))); }
+    if (old.length) { old.forEach(n => all.delete(n.id)); void write({ gone: old.map(n => n.id) }); }
     changed();
     return true;
   } catch (err) { logged('couldn’t read the loose notes')(err); unread = true; return false; }
@@ -71,38 +117,57 @@ export function sortNotes(list, order = 'edited') {
 export const deletedNotes = () => [...all.values()].filter(n => n.deletedAt).sort(newest('deletedAt'));
 export const getNote = (id) => all.get(id) || null;
 
-const putAll = (list) => { if (!list.length) return; list.forEach(n => all.set(n.id, n)); void write(s => list.forEach(n => s.put(n))); changed(); };
+const putAll = (list) => {
+  if (!list.length) return;
+  const from = new Map(list.filter(n => all.has(n.id)).map(n => [n.id, all.get(n.id).text]));
+  list.forEach(n => all.set(n.id, n)); void write({ put: list, from }); changed();
+};
 const put = (n) => { putAll([n]); return n; };
 const each = (ids, change) => putAll(ids.map(id => all.get(id)).filter(Boolean).map(change));
 
 // A page that's closing may not get to finish a database write, so what was being typed is
 // also set down in local storage, which is immediate, and picked up the next time.
 const STASH = 'fable_notes_unsaved';
+// Each is { text, was }, where was is the note as this tab last knew it to be stored.
+function readStash() { try { const s = JSON.parse(local.getItem(STASH) || 'null'); return s && typeof s === 'object' ? s : {}; } catch (_) { return {}; /* damaged: start again */ } }
+function writeStash(s) { if (Object.keys(s).length) keepLocal(STASH, JSON.stringify(s)); else try { local.removeItem(STASH); } catch (_) { /* it's harmless */ } }
 export function stashNote(id, text) {
-  let s = null;
-  try { s = JSON.parse(local.getItem(STASH)); } catch (_) { /* damaged: start again */ }
-  keepLocal(STASH, JSON.stringify({ ...s, [id]: String(text).slice(0, NOTE_MAX_CHARS) }));
+  const t = String(text).slice(0, NOTE_MAX_CHARS), was = known.get(id);
+  if (t !== was) writeStash({ ...readStash(), [id]: { text: t, was: was ?? '' } });
+}
+// The page didn't close after all, and they've been stored in the ordinary way.
+function unstash(list) {
+  const s = readStash(), done = list.filter(n => s[n.id]?.text === n.text);
+  if (done.length) { done.forEach(n => delete s[n.id]); writeStash(s); }
 }
 export async function takeStash() {
-  let s = null;
-  try { s = JSON.parse(local.getItem(STASH) || 'null'); } catch (_) { /* damaged */ }
-  if (!s || typeof s !== 'object') return;
-  Object.entries(s).forEach(([id, text]) => { if (SAFE_ID.test(id) && typeof text === 'string') saveNote(id, text); });
+  const s = readStash(), ids = Object.keys(s);
+  ids.forEach(id => {
+    const { text, was } = typeof s[id] === 'string' ? { text: s[id], was: all.get(id)?.text } : s[id] || {}; // text alone, before v54
+    if (SAFE_ID.test(id) && typeof text === 'string') saveNote(id, text, was);
+  });
   // If they couldn't be stored, they wait here for the next time.
-  if (await notesSaved()) try { local.removeItem(STASH); } catch (_) { /* it's harmless */ }
+  if (ids.length && await notesSaved()) { const left = readStash(); ids.forEach(id => { if (JSON.stringify(left[id]) === JSON.stringify(s[id])) delete left[id]; }); writeStash(left); }
 }
+// Another tab closed with words that may not have been stored: this one stores them.
+if (!inMemory) window.addEventListener('storage', (e) => { if (e.key === STASH && e.newValue) void takeStash(); });
 
-// Makes a note, or changes the text of one. Returns null for an empty or surplus note.
-export function saveNote(id, text) {
+// Makes a note, or changes the text of one. Returns null for an empty or surplus note. was is
+// the text the writer started from: if the note has been changed in another tab since, theirs
+// is left alone and this becomes a note of its own, with a new id.
+export function saveNote(id, text, was) {
   const t = String(text ?? '').slice(0, NOTE_MAX_CHARS), now = new Date().toISOString(), had = id && all.get(id);
-  if (!t.trim() || (!had && all.size >= NOTES_MAX)) return null;
+  const apart = had && was !== undefined && had.text !== was && had.text !== t;
+  if (!t.trim() || t === was && apart) return had || null;
+  if ((!had || apart) && all.size >= NOTES_MAX) return null;
   if (had && had.text === t) return had;
-  return put({ ...(had || { id: id || uid('ln'), createdAt: now }), text: t, updatedAt: now });
+  const { deletedAt, ...kept } = had || {}; // writing in one that was deleted elsewhere brings it back
+  return put(had && !apart ? { ...kept, text: t, updatedAt: now } : { id: apart || !id ? uid('ln') : id, createdAt: now, text: t, updatedAt: now });
 }
 export function trashNotes(ids) { const deletedAt = new Date().toISOString(); each(ids, n => ({ ...n, deletedAt })); }
 export const restoreNotes = (ids) => each(ids, ({ deletedAt, ...n }) => n);
 export const pinNotes = (ids, on) => each(ids, ({ pinned, ...n }) => (on ? { ...n, pinned: true } : n));
-export function destroyNote(id) { if (all.delete(id)) { void write(s => s.delete(id)); changed(); } }
+export function destroyNote(id) { if (all.delete(id)) { void write({ gone: [id] }); changed(); } }
 
 /* ---- Backups ---- */
 export const notesForBackup = () => ({ format: NOTES_FORMAT, version: 1, notes: looseNotes() });
@@ -120,6 +185,6 @@ export function mergeNotes(list) {
     const fresh = { ...n, id: mine && !mine.deletedAt ? uid('ln') : n.id };
     texts.add(n.text); all.set(fresh.id, fresh); added.push(fresh);
   });
-  if (added.length) { void write(s => added.forEach(n => s.put(n))); changed(); }
+  if (added.length) { void write({ put: added }); changed(); }
   return added.length;
 }
