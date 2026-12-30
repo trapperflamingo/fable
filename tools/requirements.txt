@@ -1,0 +1,4 @@
+# What the tests need, besides Google Chrome. The app itself needs nothing.
+playwright==1.63.0
+python-docx==1.2.0
+pillow>=11

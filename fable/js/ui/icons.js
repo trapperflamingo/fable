@@ -3,6 +3,8 @@
 // different on every system and ignore the theme.
 //
 // The shapes live once in an SVG sprite at the top of index.html; icon() references one.
+//
+// Drawn in the style of Feather and Lucide, with some shapes taken from them: see THIRD-PARTY-NOTICES.txt.
 // Decorative by default (aria-hidden): every use sits beside a text label or inside a
 // control that has its own accessible name.
 

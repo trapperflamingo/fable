@@ -1,0 +1,43 @@
+"""v35: a loose note sent to a script goes in the synopsis or on the page.  python3 tools/note_place_test.py"""
+from harness import APP, CHROME, OUT, ready, serve, settle
+import asyncio,sys,subprocess,time
+from playwright.async_api import async_playwright
+srvs=[serve(p, d) for p,d in(('9126',APP),('9127',APP))]
+R=[]
+def ok(n,c,d=''): R.append(bool(c)); print('PASS' if c else 'FAIL',n,'' if c else d)
+T='INT. LIGHTHOUSE - NIGHT\n\nMara winds the lamp.\n\nMARA\nNot tonight.'
+MK="async([c,t,f])=>{const p=await import('/js/core/project-factory.js');const {createProject}=await import('/js/features/projects.js');const x=p.createBlankProject(c,{scriptFormat:f});x.meta.title=t;await createProject(x)}"
+LAST="async(t)=>{const {S,flushSaves}=await import('/js/core/state.js');await flushSaves();const {Projects}=await import('/js/core/registry.js');const {FableDB}=await import('/js/core/db.js');const p=await FableDB.load(Projects.list().find(p=>p.title===t).dbName);const d=p.documents.filter(d=>d.type==='scene').find(d=>/LIGHTHOUSE/.test(d.content+d.synopsis));return d?[d.synopsis,d.content]:null}"
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox']); errs=[]
+    async def new(w=1440,h=900,t=False,port=9126):
+      c=await b.new_context(viewport={'width':w,'height':h},is_mobile=t,has_touch=t); g=await c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); await g.goto(f'http://localhost:{port}/index.html?action=open'); await ready(g)
+      await g.evaluate("()=>{for(const el of document.querySelectorAll('body > div'))if(/Preview —/.test(el.textContent)&&!el.id)el.remove()}"); return g
+    async def edit(g,text=T,send=True):
+      await g.evaluate("async(t)=>{const m=await import('/js/core/loose-notes.js');for(const n of m.looseNotes())m.destroyNote(n.id);const n=m.saveNote(null,t);const u=await import('/js/ui/notes-page.js');u.closeNotesPage();u.openNotesPage({id:m.looseNotes()[0].id})}",text); await settle(g); await (g.click('#ln-send-to') if send else settle(g))
+    g=await new(); await g.evaluate(MK,['screenplay','Reel','feature']); await g.evaluate(MK,['screenplay','Spot','av']); await g.evaluate(MK,['novel','Book','']); await settle(g)
+    vis=lambda i='#ln-where': g.locator(i).is_visible(); toast=lambda: g.evaluate("[...document.querySelectorAll('.toast')].map(t=>t.innerText).join('|')")
+    await edit(g); await g.select_option('#ln-project',label='Reel'); ok('no choice for an idea',not await vis()); await g.select_option('#ln-kind','scene'); ok('a scene in a script offers it, synopsis first',await vis() and await g.input_value('#ln-where')=='synopsis'); await g.screenshot(path=OUT+'/p1.png')
+    await g.select_option('#ln-project',label='Book'); ok('not for a novel',not await vis()); await g.select_option('#ln-kind','note'); await g.select_option('#ln-project',label='Reel'); ok('nor a research note',not await vis()); await g.select_option('#ln-kind','scene')
+    await g.click('#ln-send'); await settle(g, saves=True); ok('synopsis',await g.evaluate(LAST,'Reel')==[T,''] and 'in the synopsis' in await toast(),[await g.evaluate(LAST,'Reel'),await toast()]); await g.locator('.toast button',has_text='Undo').last.click(); await settle(g, saves=True); ok('undone',await g.evaluate(LAST,'Reel') is None)
+    await edit(g); await g.select_option('#ln-project',label='Reel'); await g.select_option('#ln-kind','scene'); await g.select_option('#ln-where','page'); await g.click('#ln-send'); await settle(g, saves=True); ok('script page',await g.evaluate(LAST,'Reel')==['',T] and 'on the script page' in await toast())
+    await edit(g); await g.select_option('#ln-project',label='Book'); await g.select_option('#ln-kind','scene'); await g.click('#ln-send'); await settle(g, saves=True); ok('a novel still gets it as text',await g.evaluate(LAST,'Book')==['',T] and 'script' not in (await toast()).split('|')[-1])
+    # open script, laid out
+    await g.evaluate("async()=>{(await import('/js/ui/notes-page.js')).closeNotesPage();const {Projects}=await import('/js/core/registry.js');await (await import('/js/features/projects.js')).openProject(Projects.list().find(p=>p.title==='Reel').id)}"); await settle(g, saves=True)
+    await g.evaluate("async()=>{const {S}=await import('/js/core/state.js');(await import('/js/ui/actions.js')).selectDoc(S.state.documents.find(d=>/LIGHTHOUSE/.test(d.content)).id)}"); await settle(g, saves=True); e=await g.evaluate("[...document.querySelectorAll('.el')].map(x=>[...x.classList].find(c=>c.startsWith('el-'))+':'+x.textContent)"); ok('laid out as a script',e==['el-scene:INT. LIGHTHOUSE - NIGHT','el-action:Mara winds the lamp.','el-character:MARA','el-dialogue:Not tonight.'],e); await g.screenshot(path=OUT+'/p2.png')
+    n=await g.evaluate("import('/js/core/state.js').then(({S})=>S.state.documents.length)"); await edit(g,'LIGHTHOUSE two\nplain thought'); await g.select_option('#ln-kind','scene'); ok('last choice comes first next time',await g.input_value('#ln-where')=='page'); await g.click('#ln-send'); await settle(g, saves=True); ok('into the open script',await g.evaluate("import('/js/core/state.js').then(({S})=>S.state.documents.at(-1).content)")=='LIGHTHOUSE two\nplain thought'); await g.locator('.toast button',has_text='Undo').last.click(); await settle(g); ok('and undone',await g.evaluate("import('/js/core/state.js').then(({S})=>S.state.documents.length)")==n)
+    await edit(g,'A LIGHTHOUSE, wide.\n\nThe lamp turns.'); await g.select_option('#ln-project',label='Spot'); await g.select_option('#ln-kind','scene'); await g.click('#ln-send'); await settle(g, saves=True); await g.evaluate("async()=>{(await import('/js/ui/notes-page.js')).closeNotesPage();const {Projects}=await import('/js/core/registry.js');await (await import('/js/features/projects.js')).openProject(Projects.list().find(p=>p.title==='Spot').id)}"); await settle(g, saves=True); await g.evaluate("async()=>{const {S}=await import('/js/core/state.js');(await import('/js/ui/actions.js')).selectDoc(S.state.documents.find(d=>/LIGHTHOUSE/.test(d.content)).id)}"); await settle(g, saves=True); v=await g.evaluate("[...document.querySelectorAll('#editor-root textarea, .av-row textarea')].map(x=>x.value)"); ok('AV: each paragraph is a picture row','A LIGHTHOUSE, wide.' in v and 'The lamp turns.' in v,v)
+    # new project from a note
+    async def grow(place,title):
+      await edit(g,send=False); await g.click('#ln-grow'); await settle(g); a=await vis('#np-extra'); await g.click('[data-craft=screenplay]'); b2=await vis('#np-extra'); await g.select_option('#ln-new-where',place); await g.screenshot(path=OUT+'/p3.png'); await g.click('#craft-go'); await settle(g, saves=True); d=await g.evaluate("import('/js/core/state.js').then(({S})=>{const d=S.state.documents.find(d=>d.type==='scene');return [d.synopsis,d.content]})"); return a,b2,d
+    r=await grow('page','x'); ok('new script from a note: only scripts ask',r[0]==False and r[1]); ok('onto its first page',r[2]==['',T],r[2]); r=await grow('synopsis','y'); ok('or its first synopsis',r[2]==[T,''],r[2])
+    # phones
+    for w,h in((390,844),(360,740),(844,390)):
+      q=await new(w,h,True); await q.evaluate(MK,['screenplay','Reel','feature']); await edit(q); await q.select_option('#ln-kind','scene'); r=await q.evaluate("(()=>{const c=document.querySelector('.modal-card').getBoundingClientRect();return [[...document.querySelectorAll('.ln-send select,#ln-send')].map(x=>x.getBoundingClientRect()).filter(r=>r.height<43.5||r.left<0||r.right>innerWidth).length,c.right<=innerWidth]})()"); ok(f'{w}: fits',r==[0,True],r)
+      if w==390: await q.screenshot(path=OUT+'/p4.png'); await q.keyboard.press('Escape'); await q.tap('#ln-grow'); await q.tap('[data-craft=screenplay]'); await settle(q); await q.screenshot(path=OUT+'/p5.png'); ok('390: new project choice in view',await q.evaluate("(()=>{const r=document.querySelector('#ln-new-where').getBoundingClientRect();return r.height>=43.5&&r.bottom<=innerHeight})()"))
+    q=await new(port=9127); await q.evaluate(MK,['screenplay','Reel','feature']); await edit(q); await q.select_option('#ln-kind','scene'); await q.select_option('#ln-where','page'); await q.click('#ln-send'); await settle(q, saves=True); await q.reload(); await ready(q); ok('kept after a reload, choice too',await q.evaluate(LAST,'Reel')==['',T] and await q.evaluate("import('/js/core/prefs.js').then(m=>m.prefs().layout.noteIn)")=='page')
+    ok('no page errors',not errs,errs); await b.close()
+try: asyncio.run(main())
+finally: [s.kill() for s in srvs]
+print(f'{sum(R)}/{len(R)} passed')

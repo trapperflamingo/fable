@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.fable -text
+fable/js/data/rhymes.js linguist-generated=true -diff

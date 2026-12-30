@@ -1,0 +1,24 @@
+# Python and Node leftovers
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+tools/package-lock.json
+
+# What the tests produce
+fable-tests/
+
+# Editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Never commit keys
+.env
+*.pem
+*client_secret*.json
+
+# Writers' own work. The demo is the one exception.
+*.fable
+!demo/Neon Tide.fable
