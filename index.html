@@ -70,7 +70,7 @@
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="flex items-center gap-2 min-w-0">
-      <button id="btn-toggle-tome" class="btn btn-surface" title="Toggle Book" aria-label="Toggle Book"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-panel-left"></use></svg></button>
+      <button id="btn-toggle-book" class="btn btn-surface" title="Toggle Book" aria-label="Toggle Book"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-panel-left"></use></svg></button>
       <button id="btn-home" type="button" class="wordmark shrink-0" title="Home" aria-label="Fable: go to Home">FABLE</button>
       <input id="proj-title-input" type="text" class="input proj-title" aria-label="Project title" />
       <button id="btn-projects" class="btn btn-surface" title="Project menu: switch, import, export, back up" aria-label="Project menu" aria-haspopup="true" aria-expanded="false"><svg class="icon proj-chev" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg></button>
@@ -104,16 +104,16 @@
       <button class="tab-btn rail-btn" data-view="analytics"><span class="rail-ind"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chart"></use></svg></span><span class="rail-label">Stats</span></button>
     </nav>
     <div id="drawer-scrim" class="drawer-scrim hidden" aria-hidden="true"></div>
-    <aside id="tome-pane" class="tome-pane">
+    <aside id="book-pane" class="book-pane">
       <div class="flex items-center justify-between gap-1 border-b py-2 px-3">
         <span id="pane-name" class="label-xs">Book</span>
         <div class="flex gap-1">
-          <button id="btn-tome-edit" class="btn btn-surface py-0 px-2 btn-sm fs-sm touch-only" aria-pressed="false" title="Select, reorder and delete">Edit</button>
+          <button id="btn-book-edit" class="btn btn-surface py-0 px-2 btn-sm fs-sm touch-only" aria-pressed="false" title="Select, reorder and delete">Edit</button>
           <button id="btn-add-folder" class="btn btn-surface py-0 px-2 btn-sm fs-sm">+ Folder</button>
         </div>
       </div>
-      <div id="tome-tree" class="tome-tree"></div>
-      <div class="tome-footer">
+      <div id="book-tree" class="book-tree"></div>
+      <div class="book-footer">
         <button id="pass-line" class="pass-line hidden" type="button" title="Revision passes"><span class="flex justify-between gap-2"><span id="pass-name" class="truncate"></span><span id="pass-count" class="mono"></span></span><span class="progress-track pass-track" aria-hidden="true"><span id="pass-fill" class="progress-fill pass-fill"></span></span></button>
         <div class="flex justify-between">
           <span class="muted">Daily Goal</span>
@@ -171,7 +171,7 @@
 <div id="modal-bg" class="modal-bg hidden"></div>
 <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
 <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-<div id="tome-move-help" class="sr-only">Alt and the arrow keys move this item: up or down to reorder, right into the folder above it, left out of its folder. Shift and F10 opens a menu to rename, duplicate or move it. Shift and Space selects it, and Shift with the arrow keys selects more.</div>
+<div id="book-move-help" class="sr-only">Alt and the arrow keys move this item: up or down to reorder, right into the folder above it, left out of its folder. Shift and F10 opens a menu to rename, duplicate or move it. Shift and Space selects it, and Shift with the arrow keys selects more.</div>
 <input id="file-import" type="file" accept=".fable,.fablebackup,.json" class="hidden" />
 <input id="file-restore" type="file" accept=".fablebackup,.fable,.json" class="hidden" />
 

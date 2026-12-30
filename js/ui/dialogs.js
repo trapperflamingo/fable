@@ -12,7 +12,7 @@ import { esc, uid } from '../core/utils.js';
 import { refreshAll } from './actions.js';
 import { openCustomize } from './customize-panel.js';
 import { closeModal, openModal } from './modal.js';
-import { renderTome } from './tome.js';
+import { renderBook } from './book.js';
 
 export function openLensesPopover(anchor) {
   const pop = $('lenses-pop'), l = S.state.meta.settings.lenses, r = anchor.getBoundingClientRect();
@@ -217,7 +217,7 @@ export function openCollectionModal(colId = null) {
     const v = read(); if (!v.name) { $('sc-name').focus(); return; }
     if (col) Object.assign(col, v);
     else S.state.meta.smartCollections.push({ id: uid('sc'), ...v });
-    markMeta(); closeModal(); renderTome();
+    markMeta(); closeModal(); renderBook();
     if (col && S.state.meta.activeCollectionId === col.id) renderWorkspace();
   };
   if (col) $('sc-del').onclick = () => {
@@ -225,12 +225,12 @@ export function openCollectionModal(colId = null) {
     const remove = () => {
       S.state.meta.smartCollections = S.state.meta.smartCollections.filter(c => c.id !== col.id);
       if (S.state.meta.activeCollectionId === col.id) S.state.meta.activeCollectionId = null;
-      markMeta(); renderTome(); renderWorkspace();
+      markMeta(); renderBook(); renderWorkspace();
     };
     const restore = () => {
       S.state.meta.smartCollections.splice(Math.min(idx, S.state.meta.smartCollections.length), 0, col);
       if (wasActive) S.state.meta.activeCollectionId = col.id;
-      markMeta(); renderTome(); renderWorkspace();
+      markMeta(); renderBook(); renderWorkspace();
     };
     closeModal(); remove();
     UndoStack.push({ label: `delete collection "${col.name}"`, undo: restore, redo: remove });

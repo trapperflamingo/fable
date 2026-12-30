@@ -98,7 +98,7 @@
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; background: transparent; border: 0; padding: 0; }
   /* Removes the 300ms tap delay and double-tap-to-zoom on controls in iOS Safari. */
-  button, .tab-btn, .mobile-nav-btn, .tome-row, label, select, summary { touch-action: manipulation; }
+  button, .tab-btn, .mobile-nav-btn, .book-row, label, select, summary { touch-action: manipulation; }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: var(--radius-pill); }
@@ -106,7 +106,7 @@
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
   }
   /* Keyboard focus was previously visible on two elements only. */
-  :where(.btn, .tab-btn, .tome-row, .mobile-nav-btn, .index-card button, .web-node):focus-visible,
+  :where(.btn, .tab-btn, .book-row, .mobile-nav-btn, .index-card button, .web-node):focus-visible,
   .input:focus-visible, .select:focus-visible, .textarea:focus-visible {
     outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: var(--radius-sm);
   }
@@ -126,7 +126,7 @@
   /* The seven view tabs are the widest thing in the top bar, so they keep their width and
      the project title gives way instead. */
   .studio-body { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
-  .tome-pane { position: relative; width: var(--tome-w, 256px); background: var(--bg-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
+  .book-pane { position: relative; width: var(--book-w, 256px); background: var(--bg-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
   .workspace-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-0); overflow: hidden; position: relative; }
   .inspector-pane { position: relative; width: var(--insp-w, 300px); background: var(--bg-1); border-left: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
   .drawer-scrim { position: fixed; inset: 0; background: rgba(6,5,14,0.62); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); z-index: 45; }
@@ -141,7 +141,7 @@
   .touch-reorder-btns { display: none; align-items: center; gap: 2px; }
   .touch-move-btn { width: 26px; height: 26px; border-radius: var(--radius-xs); background: var(--bg-2); border: 1px solid var(--border); color: var(--text-1); font-size: var(--fs-sm); display: inline-flex; align-items: center; justify-content: center; }
   .plot-sticky-col { position: sticky; left: 0; z-index: 2; background: var(--bg-1); }
-  body.zen-mode .topbar, body.zen-mode .tome-pane, body.zen-mode .inspector-pane, body.zen-mode .mobile-bottom-nav, body.zen-mode .drawer-scrim { display: none !important; }
+  body.zen-mode .topbar, body.zen-mode .book-pane, body.zen-mode .inspector-pane, body.zen-mode .mobile-bottom-nav, body.zen-mode .drawer-scrim { display: none !important; }
   body.zen-mode #zen-exit { display: inline-flex !important; }
   /* Kept clear of the notch and Dynamic Island; it is fixed to the viewport, so it does not
      inherit the shell's safe-area padding. */
@@ -154,7 +154,7 @@
   /* Line icons (js/ui/icons.js). The sprite holds the shapes and takes no space. */
   .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
   .icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
-  .tome-ico { width: 14px; height: 14px; color: var(--text-2); }
+  .book-ico { width: 14px; height: 14px; color: var(--text-2); }
   .icon-sm { width: 0.95em; height: 0.95em; }
   .mobile-nav-ico .icon { width: 20px; height: 20px; }
   /* Studio is a menu, not a call to action: neutral at rest, pink only while open, so the
@@ -164,7 +164,7 @@
   .studio-btn[aria-expanded="true"] { color: var(--pink); border-color: var(--pink); background: var(--pink-soft); }
   .studio-btn[aria-expanded="true"] .icon { color: var(--pink); }
   .studio-btn[aria-expanded="true"] .studio-chev { transform: rotate(180deg); }
-  #btn-toggle-tome .icon, #btn-projects .icon, #btn-toggle-insp .icon { width: 16px; height: 16px; }
+  #btn-toggle-book .icon, #btn-projects .icon, #btn-toggle-insp .icon { width: 16px; height: 16px; }
   /* Phones: no room for the gap or the chevron; Studio still opens as a sheet. */
   @media (max-width: 640px) {
     .studio-btn { margin-left: 0; }
@@ -176,8 +176,8 @@
   @media (min-width: 641px) and (min-height: 521px), (min-width: 1025px), (min-width: 641px) and (orientation: portrait), (min-width: 641px) and (pointer: fine), (min-width: 641px) and (pointer: none) {
   }
 
-  .tome-row.active .tome-ico { color: var(--cyan); }
-  .tome-row[data-type="folder"] .tome-ico { color: var(--gold); }
+  .book-row.active .book-ico { color: var(--cyan); }
+  .book-row[data-type="folder"] .book-ico { color: var(--gold); }
   .popover label .icon, .popover .btn .icon { color: var(--text-2); }
   .popover .btn:hover .icon { color: var(--cyan); }
   .btn { height: 28px; padding: 0 9px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--text-1); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 5px; transition: var(--transition); white-space: nowrap; }
@@ -213,18 +213,18 @@
   #daily-goal-text.goal-met { color: var(--cyan); }
 
   /* Book */
-  .tome-tree { flex: 1; overflow-y: auto; padding: 8px 6px; }
-  .tome-sec { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; color: var(--text-2); text-transform: uppercase; padding: 8px 8px 4px; display: flex; align-items: center; justify-content: space-between; }
-  .tome-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-1); font-size: var(--fs-base); border: 1px solid transparent; -webkit-user-select: none; user-select: none; }
-  .tome-row:hover { color: var(--text-0); }
-  .tome-row.active { background: var(--cyan-soft); color: var(--text-0); border-color: rgba(0,240,255,0.28); }
-  .tome-row .del-btn { opacity: 0; font-size: var(--fs-sm); color: var(--text-2); padding: 0 3px; }
-  .tome-row:hover .del-btn { opacity: 1; }
-  .tome-row .del-btn:hover { color: var(--danger); }
+  .book-tree { flex: 1; overflow-y: auto; padding: 8px 6px; }
+  .book-sec { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; color: var(--text-2); text-transform: uppercase; padding: 8px 8px 4px; display: flex; align-items: center; justify-content: space-between; }
+  .book-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-1); font-size: var(--fs-base); border: 1px solid transparent; -webkit-user-select: none; user-select: none; }
+  .book-row:hover { color: var(--text-0); }
+  .book-row.active { background: var(--cyan-soft); color: var(--text-0); border-color: rgba(0,240,255,0.28); }
+  .book-row .del-btn { opacity: 0; font-size: var(--fs-sm); color: var(--text-2); padding: 0 3px; }
+  .book-row:hover .del-btn { opacity: 1; }
+  .book-row .del-btn:hover { color: var(--danger); }
   .drop-before { box-shadow: inset 0 2px 0 var(--cyan); }
   .drop-after  { box-shadow: inset 0 -2px 0 var(--cyan); }
   .drop-inside { background: rgba(0,240,255,0.18) !important; border-color: var(--cyan) !important; }
-  .tome-footer { padding: 10px 12px; border-top: 1px solid var(--border); background: var(--bg-0); display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
+  .book-footer { padding: 10px 12px; border-top: 1px solid var(--border); background: var(--bg-0); display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
 
   /* Editor & Synchronized Mirror Backdrop */
   /* The toolbar and status bar span the whole pane, but their contents line up with the text
@@ -466,8 +466,8 @@
     /* Below this the tab strip can only show two of seven views, so the bottom bar takes over. */
     .mobile-hide { display: none !important; }
     .mobile-bottom-nav { display: flex; }
-    .tome-pane, .inspector-pane { position: fixed; top: calc(50px + env(safe-area-inset-top, 0px)); bottom: 0; z-index: 60; box-shadow: var(--shadow); }
-    .tome-pane { left: 0; width: min(290px, 84vw); padding-left: env(safe-area-inset-left, 0px); }
+    .book-pane, .inspector-pane { position: fixed; top: calc(50px + env(safe-area-inset-top, 0px)); bottom: 0; z-index: 60; box-shadow: var(--shadow); }
+    .book-pane { left: 0; width: min(290px, 84vw); padding-left: env(safe-area-inset-left, 0px); }
     .inspector-pane { right: 0; width: min(330px, 88vw); padding-right: env(safe-area-inset-right, 0px); }
     .editor-split-wrap { flex-direction: column; }
     .editor-col.secondary { width: 100%; height: 42%; border-left: 0; border-top: 1px solid var(--border); }
@@ -482,7 +482,7 @@
     .editor-toolbar::-webkit-scrollbar { display: none; }
     .editor-toolbar > div { flex-wrap: nowrap; }
     .touch-reorder-btns { display: inline-flex; }
-    .tome-row .del-btn { opacity: 0.78; padding: 4px 6px; }
+    .book-row .del-btn { opacity: 0.78; padding: 4px 6px; }
     .toast-wrap { left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
   }
 
@@ -491,10 +491,10 @@
      sit inside a row stay at 36px so a Book row doesn't become three stacked buttons. */
   @media (pointer: coarse) {
     .btn { min-height: var(--tap); padding: 0 12px; }
-    .tome-row { min-height: var(--tap); padding: 7px 10px; }
+    .book-row { min-height: var(--tap); padding: 7px 10px; }
     .status-pick, .studio-table .status-select { min-height: var(--tap); }
     .insp-tab { min-height: var(--tap); }
-    .tome-row .del-btn { opacity: 0.8; min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+    .book-row .del-btn { opacity: 0.8; min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
     .touch-move-btn { width: 36px; height: 36px; }
     .touch-reorder-btns { display: inline-flex; }
   }
@@ -511,7 +511,7 @@
     .mobile-bottom-nav { padding-top: 2px; padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
     .mobile-nav-btn { flex-direction: row; gap: 5px; min-height: 34px; font-size: var(--fs-xs); }
     .mobile-nav-add { width: 36px; height: 36px; box-shadow: none; }
-    .tome-pane, .inspector-pane { top: calc(42px + env(safe-area-inset-top, 0px)); }
+    .book-pane, .inspector-pane { top: calc(42px + env(safe-area-inset-top, 0px)); }
     /* Only the bars stay compact here; panels and dialogs keep full-size targets. */
     @media (pointer: coarse) { .topbar .btn, .topbar .input.proj-title { min-height: 40px; } }
   }
@@ -623,8 +623,8 @@
   .plotline-name:hover .plotline-edit, .plotline-name:focus-visible .plotline-edit { opacity: 1; }
   @media (hover: none) { .plotline-edit { opacity: 0.7; } }
 
-  .tome-row [data-edit-col]:hover { color: var(--cyan); }
-  .tome-row .del-btn:focus-visible { opacity: 1; }
+  .book-row [data-edit-col]:hover { color: var(--cyan); }
+  .book-row .del-btn:focus-visible { opacity: 1; }
 
   .cmd-row { gap: var(--sp-3); }
   .cmd-meta { max-width: 40%; }
@@ -740,37 +740,37 @@
   body.kbd-writing .stat-done { display: inline-flex; align-items: center; color: var(--cyan); border-color: var(--cyan); font-weight: 600; }
   body.kbd-writing .stat-btn { height: 36px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
 
-  /* Book on touch screens: Edit mode and swipe to Trash (js/ui/tome-swipe.js). */
+  /* Book on touch screens: Edit mode and swipe to Trash (js/ui/book-swipe.js). */
   .touch-only { display: none; }
-  .tome-tree { overflow-x: hidden; }
-  .tome-row { position: relative; }
+  .book-tree { overflow-x: hidden; }
+  .book-row { position: relative; }
   @media (hover: none) and (pointer: coarse) {
     .touch-only { display: inline-flex; }
-    .tome-pane:not(.tome-editing) .touch-reorder-btns,
-    .tome-pane:not(.tome-editing) .tome-row .del-btn[data-del-id] { display: none; }
-    .tome-row[data-doc-id] { touch-action: pan-y; }
-    #btn-tome-edit[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); }
+    .book-pane:not(.book-editing) .touch-reorder-btns,
+    .book-pane:not(.book-editing) .book-row .del-btn[data-del-id] { display: none; }
+    .book-row[data-doc-id] { touch-action: pan-y; }
+    #btn-book-edit[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); }
   }
-  .tome-row.swiping { z-index: 1; background: var(--bg-2); transition: none; }
-  .tome-row.swipe-return { transition: transform 180ms ease; }
-  .tome-row.swiping::after { content: 'Trash'; position: absolute; top: 0; bottom: 0; left: 100%; width: 70vw; display: flex; align-items: center; padding-left: var(--sp-4); font-weight: 600; font-size: var(--fs-sm); color: var(--on-accent); background: color-mix(in srgb, var(--danger) 55%, var(--bg-1)); }
-  .tome-row.swipe-armed::after { background: var(--danger); }
+  .book-row.swiping { z-index: 1; background: var(--bg-2); transition: none; }
+  .book-row.swipe-return { transition: transform 180ms ease; }
+  .book-row.swiping::after { content: 'Trash'; position: absolute; top: 0; bottom: 0; left: 100%; width: 70vw; display: flex; align-items: center; padding-left: var(--sp-4); font-weight: 600; font-size: var(--fs-sm); color: var(--on-accent); background: color-mix(in srgb, var(--danger) 55%, var(--bg-1)); }
+  .book-row.swipe-armed::after { background: var(--danger); }
 
   /* Touch screens: every control at least --tap (48px) to tap. Where a full box would be too
      heavy (chips, small inline buttons), the visible shape stays compact and an invisible
      ::after extends the area that answers a tap. */
   @media (hover: none) and (pointer: coarse) {
-    .linked-pill, .stat-btn, .tome-sec > button, .tome-row [data-edit-col] { position: relative; }
-    .linked-pill::after, .stat-btn::after, .tome-sec > button::after, .tome-row [data-edit-col]::after { content: ''; position: absolute; inset: -8px -4px; }
+    .linked-pill, .stat-btn, .book-sec > button, .book-row [data-edit-col] { position: relative; }
+    .linked-pill::after, .stat-btn::after, .book-sec > button::after, .book-row [data-edit-col]::after { content: ''; position: absolute; inset: -8px -4px; }
     .linked-pill { min-height: 32px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
     #ed-linked-strip { row-gap: var(--sp-3); column-gap: var(--sp-2); padding-bottom: var(--sp-1); }
     .editor-statusbar { min-height: var(--tap); }
     .stat-btn { height: 32px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
     .doc-title-input { min-height: var(--tap); }
     .input.proj-title { min-height: var(--tap); }
-    #btn-toggle-tome, #btn-toggle-insp, #btn-tome-edit { min-width: var(--tap); }
-    .tome-sec > button { min-width: var(--tap); min-height: 32px; }
-    .tome-row [data-edit-col] { min-width: 38px; min-height: 32px; }
+    #btn-toggle-book, #btn-toggle-insp, #btn-book-edit { min-width: var(--tap); }
+    .book-sec > button { min-width: var(--tap); min-height: 32px; }
+    .book-row [data-edit-col] { min-width: 38px; min-height: 32px; }
     .rt-title button, .rt-chapter button { min-height: var(--tap); text-align: left; }
     .toast-btn { position: relative; height: 36px !important; padding: 0 var(--sp-4); }
     .toast-btn::after { content: ''; position: absolute; inset: -6px -2px; }
@@ -1201,7 +1201,7 @@
   .ed-takes-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ed-takes-btn:hover { color: var(--cyan); border-color: var(--cyan); }
   .ed-takes-btn.has-takes { color: var(--cyan); background: var(--bg-2); }
-  .tome-takes { display: inline-flex; color: var(--cyan); opacity: .8; } .tome-takes .icon { width: 12px; height: 12px; }
+  .book-takes { display: inline-flex; color: var(--cyan); opacity: .8; } .book-takes .icon { width: 12px; height: 12px; }
   .tk-card.is-current { border-color: color-mix(in srgb, var(--cyan) 45%, var(--border)); }
   .tk-first { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--editor-font); }
   .tk-name { max-width: 260px; }
@@ -1223,7 +1223,7 @@
   .pass-fill { display: block; height: 100%; background: var(--violet); border-radius: inherit; transition: width .3s ease; }
   .pass-line.is-done .pass-fill { background: var(--green); }
   .pass-line.is-done #pass-count { color: var(--green); }
-  .tome-pass { color: var(--green); font-size: 12px; font-weight: 700; line-height: 1; }
+  .book-pass { color: var(--green); font-size: 12px; font-weight: 700; line-height: 1; }
   .ps-card.is-current { border-color: color-mix(in srgb, var(--cyan) 45%, var(--border)); }
   .ps-track { height: 6px; }
   .ps-fill { background: var(--violet); }
@@ -1399,9 +1399,9 @@
   .input.proj-title:focus { box-shadow: none; }
 
   /* Book rows are pill-shaped list items. */
-  .tome-row { border-radius: var(--radius-pill); padding: 6px 12px; min-height: 34px; }
-  .tome-row.active { border-color: transparent; }
-  .tome-footer { background: transparent; }
+  .book-row { border-radius: var(--radius-pill); padding: 6px 12px; min-height: 34px; }
+  .book-row.active { border-color: transparent; }
+  .book-footer { background: transparent; }
 
   /* Navigation rail: wide screens only; at 1024px and below the bottom bar takes over. */
   .nav-rail { display: none; flex-direction: column; align-items: center; gap: 6px; width: 80px; flex-shrink: 0; padding: 4px 0 12px; overflow-y: auto; scrollbar-width: none; }
@@ -1429,9 +1429,9 @@
     /* The top bar sits flat on the page; panes float as rounded cards beside the page. */
     .topbar { height: 56px; background: var(--surface); border-bottom: 0; }
     .studio-body { padding: 0 var(--pane-gap) var(--pane-gap) 0; gap: var(--pane-gap); }
-    .tome-pane, .inspector-pane { border: 1px solid var(--border); border-radius: var(--radius-pane); }
+    .book-pane, .inspector-pane { border: 1px solid var(--border); border-radius: var(--radius-pane); }
     .workspace-pane { border-radius: var(--radius-pane); }
-    .tome-pane > :first-child { border-bottom: 0; padding-top: 10px; }
+    .book-pane > :first-child { border-bottom: 0; padding-top: 10px; }
     .inspector-pane > .tab-bar { margin: 12px 12px 4px; }
     .pane-resizer-book { right: -10px; }
     .pane-resizer-inspector { left: -10px; }
@@ -1505,9 +1505,9 @@
     .plan-tab, .cz-tab { display: inline-flex; align-items: center; }
     .seg-btn { padding-inline: var(--sp-2); }
     summary { min-height: var(--tap); display: flex; align-items: center; }
-    .tome-row { min-height: var(--tap); }
+    .book-row { min-height: var(--tap); }
     #btn-projects { min-width: 44px; }
-    .touch-move-btn, .tome-row .del-btn, .tome-row [data-edit-col], .cz-del { min-width: 40px; min-height: var(--tap); }
+    .touch-move-btn, .book-row .del-btn, .book-row [data-edit-col], .cz-del { min-width: 40px; min-height: var(--tap); }
     .cz-del { width: 40px; align-items: center; }
     /* Titles that open something, inside cards and tables. */
     [data-open-doc], .plotline-name { min-height: var(--tap); display: inline-flex; align-items: center; text-align: left; }
@@ -1524,7 +1524,7 @@
   @media (max-width: 1024px) and (min-height: 521px) and (pointer: coarse) {
     .topbar { height: 56px; }
     :root { --pop-top: 62px; }
-    .tome-pane, .inspector-pane { top: calc(58px + env(safe-area-inset-top, 0px)); }
+    .book-pane, .inspector-pane { top: calc(58px + env(safe-area-inset-top, 0px)); }
   }
   @media (max-width: 640px) and (min-height: 521px) and (pointer: coarse) { .inspector-pane { top: auto; } }
   /* The Inspector sheet's ✕ gets a row of its own, clear of the tabs under it. */
@@ -1545,7 +1545,7 @@
   :where(button, summary, .proj-title) { min-height: 24px; }
   /* Only the icon-sized ones: on any other button this would let its label be squashed. */
   :where(.del-btn, .tag-pill button) { min-width: 24px; }
-  .tome-row .del-btn { display: inline-flex; align-items: center; justify-content: center; margin: -3px -4px -3px 0; padding: 0; }
+  .book-row .del-btn { display: inline-flex; align-items: center; justify-content: center; margin: -3px -4px -3px 0; padding: 0; }
   .tag-pill:has(button) { padding-block: 0; }
 
   .doc-menu { position: fixed; z-index: 130; min-width: 190px; max-width: 280px; max-height: calc(100dvh - 16px); overflow-y: auto; padding: 6px; background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -1594,7 +1594,7 @@
   /* ==========================================================================
      SELECTING SEVERAL (v31)
      ========================================================================== */
-  .tome-row.is-picked { background: color-mix(in srgb, var(--violet, var(--cyan)) 26%, transparent); color: var(--text-0); }
+  .book-row.is-picked { background: color-mix(in srgb, var(--violet, var(--cyan)) 26%, transparent); color: var(--text-0); }
   .index-card.is-picked { outline: 2px solid var(--violet, var(--cyan)); outline-offset: -1px; }
   .pick-bar { position: fixed; z-index: 125; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100vw - 24px); padding: 6px 6px 6px 16px; background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: 22px; box-shadow: var(--shadow); }
   .pick-bar.hidden { display: none; }
@@ -1604,9 +1604,9 @@
   body.zen-mode .pick-bar { display: none; }
 
   /* Touch: a ring on each item shows that a tap selects it. */
-  .tome-editing .tome-row[data-doc-id]::before, .is-selecting > .index-card::before { content: ''; flex: none; width: 18px; height: 18px; border: 2px solid var(--text-2); border-radius: 50%; }
-  .tome-editing .tome-row[data-doc-id] > :first-child { flex: 1; }
-  .tome-editing .tome-row.is-picked::before, .is-selecting > .is-picked::before { border-color: var(--cyan); background: radial-gradient(var(--cyan) 45%, transparent 50%); }
+  .book-editing .book-row[data-doc-id]::before, .is-selecting > .index-card::before { content: ''; flex: none; width: 18px; height: 18px; border: 2px solid var(--text-2); border-radius: 50%; }
+  .book-editing .book-row[data-doc-id] > :first-child { flex: 1; }
+  .book-editing .book-row.is-picked::before, .is-selecting > .is-picked::before { border-color: var(--cyan); background: radial-gradient(var(--cyan) 45%, transparent 50%); }
   .is-selecting > .index-card { position: relative; cursor: pointer; }
   .is-selecting > .index-card::before { position: absolute; top: 27px; left: 12px; }
   .is-selecting > .index-card > :first-child { padding-left: 28px; }
@@ -1619,7 +1619,7 @@
     .pick-acts { order: 3; flex: 1 0 100%; justify-content: space-between; margin-left: -10px; }
     .pick-acts .btn { padding-inline: 10px; }
     body.has-picks .toast-wrap { bottom: calc(184px + env(safe-area-inset-bottom, 0px)); }
-    body.has-picks .view-scroll, body.has-picks #tome-tree { padding-bottom: 130px; }
+    body.has-picks .view-scroll, body.has-picks #book-tree { padding-bottom: 130px; }
   }
 
   /* ==========================================================================
@@ -1631,8 +1631,8 @@
 
   /* Fade panes while typing (js/ui/calm-writing.js). Slow to go, quick to come back. The
      panes stay if the last save failed, because the Book's foot is where that's said. */
-  :is(.topbar, .nav-rail, .tome-pane, .inspector-pane, .mobile-bottom-nav, .editor-toolbar, #ed-linked-strip) { transition: opacity 140ms ease; }
-  body.calm-on:not(:has(#save-pill.danger)) :is(.topbar, .nav-rail, .tome-pane, .inspector-pane, .mobile-bottom-nav, .editor-toolbar, #ed-linked-strip) { opacity: 0.12; transition: opacity 700ms ease; }
+  :is(.topbar, .nav-rail, .book-pane, .inspector-pane, .mobile-bottom-nav, .editor-toolbar, #ed-linked-strip) { transition: opacity 140ms ease; }
+  body.calm-on:not(:has(#save-pill.danger)) :is(.topbar, .nav-rail, .book-pane, .inspector-pane, .mobile-bottom-nav, .editor-toolbar, #ed-linked-strip) { opacity: 0.12; transition: opacity 700ms ease; }
   #m-calm[aria-pressed="true"]::after { content: '✓'; margin-left: auto; color: var(--cyan); }
 
   /* The Web's own toolbar shows on phones too: the writing tools move to the Aa sheet there,

@@ -14,7 +14,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION with every change, or installed copies won't get it.
-const VERSION = 'v54';
+const VERSION = 'v55';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline
@@ -96,12 +96,12 @@ const SHELL = [
   './js/core/loose-notes.js',
   './js/features/loose-notes-ui.js',
   './js/features/quick-capture.js',
-  './js/ui/tome-swipe.js',
+  './js/ui/book-swipe.js',
   './js/ui/title-swipe.js',
   './js/ui/rt-comment.js',
   './js/ui/customize-panel.js', './js/core/prefs.js', './js/core/inline-format.js', './js/core/diff.js', './js/ui/compare.js', './js/core/goals.js', './js/ui/templates-ui.js', './js/ui/layout.js', './js/ui/keymap.js', './js/ui/sound-mixes.js', './js/ui/cz/common.js', './js/ui/cz/templates.js', './js/ui/cz/lenses.js', './js/ui/cz/goals.js', './js/ui/cz/exporting.js', './js/ui/cz/layout.js', './js/ui/cz/settings-file.js',
   './js/core/customize.js',
-'./js/ui/tome.js',
+'./js/ui/book.js',
 './js/ui/tts.js',
 './js/ui/tour.js',
 './js/ui/script-stats.js',

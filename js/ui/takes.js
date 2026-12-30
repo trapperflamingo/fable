@@ -18,7 +18,7 @@ import { UndoStack } from '../core/undo.js';
 import { countWords, countLines, esc, relTime, uid } from '../core/utils.js';
 import { openCompare } from './compare.js';
 import { closeModal, openModal } from './modal.js';
-import { renderTome } from './tome.js';
+import { renderBook } from './book.js';
 
 export const MAX_TAKES = 12;
 export const takeCount = (doc) => 1 + (doc?.takes?.length || 0);
@@ -32,7 +32,7 @@ function restore(docId, state) {
   if (state.takes.length) doc.takes = state.takes.map(t => ({ ...t })); else delete doc.takes;
   doc.updatedAt = new Date().toISOString();
   ManuscriptIndexer.indexDoc(doc); markDoc(docId);
-  renderWorkspace(); renderTome(); renderInspector();
+  renderWorkspace(); renderBook(); renderInspector();
   if ($('tk-list') && view.docId === docId) draw();
 }
 

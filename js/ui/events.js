@@ -15,7 +15,7 @@ import { FileLink, openFileDialog, openFileModal, saveNow, saveProjectAs, showFi
 import { openNewProjectModal, openProject } from '../features/projects.js';
 import { UndoStack } from '../core/undo.js';
 import { openReadThrough } from './read-through.js';
-import { closeDrawers, createDoc, relabelForCraft, selectDoc, setTheme, setView, syncDrawerScrim, toggleInspectorPane, toggleTomePane } from './actions.js';
+import { closeDrawers, createDoc, relabelForCraft, selectDoc, setTheme, setView, syncDrawerScrim, toggleInspectorPane, toggleBookPane } from './actions.js';
 import { openCommandPalette } from './command-palette.js';
 import { openCompileModal } from './compile.js';
 import { openBetaReadersModal } from '../features/beta-copy.js';
@@ -25,7 +25,7 @@ import { openBeatModal, openCollectionModal, openCommentModal } from './dialogs.
 import { openShortcutsModal } from './shortcuts.js';
 import { actionFor, capture as keyCapture } from './keymap.js';
 import { openCustomize } from './customize-panel.js';
-import { bindTomeSwipe } from './tome-swipe.js';
+import { bindBookSwipe } from './book-swipe.js';
 import { toggleCalm } from './calm-writing.js';
 import { goHome } from './home.js';
 import { atNotes, notesKey, openLooseNotes } from './notes-page.js';
@@ -36,7 +36,7 @@ import { openQuickCapture } from '../features/quick-capture.js';
 import { openFindModal } from './find-replace.js';
 import { closeModal, closePopovers } from './modal.js';
 import { runSelfCheckModal } from './self-check.js';
-import { moveDocIn, moveDocOut, moveDocStep, placementText, renderTome, reorderDocs } from './tome.js';
+import { moveDocIn, moveDocOut, moveDocStep, placementText, renderBook, reorderDocs } from './book.js';
 import { lastPlanView } from './workspace.js';
 
 const isTextField = (el) => !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || el.isContentEditable);
@@ -52,7 +52,7 @@ function drawRecentProjects() {
 
 export function bindGlobalEvents() {
   $('proj-title-input').oninput = (e) => { S.state.meta.title = e.target.value; fitTitleInput(e.target); markMeta(); };
-  $('btn-toggle-tome').onclick = toggleTomePane;
+  $('btn-toggle-book').onclick = toggleBookPane;
   $('btn-toggle-insp').onclick = toggleInspectorPane;
   $('drawer-scrim').onclick = closeDrawers;
   $('btn-close-insp-sheet').onclick = closeDrawers;
@@ -198,18 +198,18 @@ export function bindGlobalEvents() {
   $('sp-mins').onchange = resetSp;
 
   // Delegated Book events (click, touch reorder, delete, DnD)
-  const tree = $('tome-tree');
+  const tree = $('book-tree');
   // Touch screens: reorder and delete buttons appear only in Edit mode, and a row can be
   // swiped left to move it to the Trash.
-  $('btn-tome-edit').onclick = () => {
-    const on = !$('tome-pane').classList.contains('tome-editing');
-    $('tome-pane').classList.toggle('tome-editing', on);
-    $('btn-tome-edit').setAttribute('aria-pressed', String(on));
-    $('btn-tome-edit').textContent = on ? 'Done' : 'Edit';
+  $('btn-book-edit').onclick = () => {
+    const on = !$('book-pane').classList.contains('book-editing');
+    $('book-pane').classList.toggle('book-editing', on);
+    $('btn-book-edit').setAttribute('aria-pressed', String(on));
+    $('btn-book-edit').textContent = on ? 'Done' : 'Edit';
     if (!on) clearPicks();
   };
-  bindTomeSwipe(tree);
-  bindDocMenu(tree, 'tome');
+  bindBookSwipe(tree);
+  bindDocMenu(tree, 'book');
   bindPicking(tree); bindPickBar();
   tree.addEventListener('click', (e) => {
     const mvUp = e.target.closest('[data-move-up]');
@@ -227,10 +227,10 @@ export function bindGlobalEvents() {
     if (colEl) {
       S.state.meta.activeCollectionId = colEl.dataset.colId;
       if (S.state.meta.activeView === 'trash') S.state.meta.activeView = 'editor';
-      markMeta(); renderTome(); renderWorkspace(); closeDrawers(); return;
+      markMeta(); renderBook(); renderWorkspace(); closeDrawers(); return;
     }
     if (e.target.closest('[data-open-inbox]')) { openInboxModal(); return; }
-    if (e.target.closest('[data-open-trash]')) { setView('trash'); renderTome(); return; }
+    if (e.target.closest('[data-open-trash]')) { setView('trash'); renderBook(); return; }
     const row = e.target.closest('[data-doc-id]');
     if (row) selectDoc(row.dataset.docId);
   });
@@ -238,19 +238,19 @@ export function bindGlobalEvents() {
   tree.addEventListener('keydown', (e) => {
     // Alt + arrows: move the focused item without dragging.
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.startsWith('Arrow')) {
-      const row = e.target.closest('.tome-row[data-doc-id]'); if (!row) return;
+      const row = e.target.closest('.book-row[data-doc-id]'); if (!row) return;
       e.preventDefault();
       const id = row.dataset.docId, d = getDoc(id);
       const moved = e.key === 'ArrowUp' ? moveDocStep(id, -1) : e.key === 'ArrowDown' ? moveDocStep(id, 1)
         : e.key === 'ArrowRight' ? moveDocIn(id) : moveDocOut(id);
-      const again = tree.querySelector(`.tome-row[data-doc-id="${CSS.escape(id)}"]`);
+      const again = tree.querySelector(`.book-row[data-doc-id="${CSS.escape(id)}"]`);
       again?.focus();
       announce(moved ? `Moved “${d.title}” to ${placementText(id)}` : `“${d.title}” can’t move ${{ ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'into a folder from here', ArrowLeft: 'out of a folder from here' }[e.key]}`);
       return;
     }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (e.target.closest('button')) return; // buttons already handle both keys natively
-    const row = e.target.closest('.tome-row');
+    const row = e.target.closest('.book-row');
     if (!row) return;
     e.preventDefault();
     row.click();
@@ -261,7 +261,7 @@ export function bindGlobalEvents() {
     S.dragDocId = row.dataset.docId; S.dragIds = dragIdsFor(S.dragDocId);
     countDragged(e);
     // After the browser has taken its picture of the row, fade what's being moved.
-    setTimeout(() => tree.querySelectorAll('.tome-row[data-doc-id]').forEach(r => r.classList.toggle('is-dragging', S.dragIds.includes(r.dataset.docId))));
+    setTimeout(() => tree.querySelectorAll('.book-row[data-doc-id]').forEach(r => r.classList.toggle('is-dragging', S.dragIds.includes(r.dataset.docId))));
   });
   tree.addEventListener('dragend', () => {
     S.dragDocId = null; S.dragIds = [];
@@ -348,7 +348,7 @@ export function bindGlobalEvents() {
     if (!isCompactViewport()) {
       document.body.classList.remove('kbd-open');
       if (shell) shell.style.height = '';
-      $('tome-pane').classList.toggle('hidden', S.state.meta.settings.showBook === false);
+      $('book-pane').classList.toggle('hidden', S.state.meta.settings.showBook === false);
       applyInspector();
       $('drawer-scrim').classList.add('hidden');
     } else {

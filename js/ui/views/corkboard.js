@@ -8,7 +8,7 @@ import { esc } from '../../core/utils.js';
 import { createDoc, selectDoc, setView } from '../actions.js';
 import { bindDocMenu } from '../doc-menu.js';
 import { bindPicking, bindSelectButton, countDragged, dragIdsFor } from '../multi-select.js';
-import { moveDocStep, placementText, reorderDocs } from '../tome.js';
+import { moveDocStep, placementText, reorderDocs } from '../book.js';
 
 /* Corkboard */
 export function renderCorkboard(root) {

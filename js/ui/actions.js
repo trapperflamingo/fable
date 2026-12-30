@@ -8,7 +8,7 @@ import { ManuscriptIndexer } from '../core/indexer.js';
 import { S, delta, getActiveDoc, getDoc, markDoc, markMeta, scheduleSave } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
 import { countWords, uid } from '../core/utils.js';
-import { markTomeActive, renderTome } from './tome.js';
+import { markBookActive, renderBook } from './book.js';
 import { stopTTS } from './tts.js';
 import { FONTS, itemNameOf } from '../core/customize.js';
 import { scopedValue, setScopedValue } from '../core/prefs.js';
@@ -21,40 +21,40 @@ export function syncDrawerScrim() {
   const scrim = $('drawer-scrim');
   if (!scrim) return;
   if (!isCompactViewport()) { scrim.classList.add('hidden'); return; }
-  const tomeOpen = !$('tome-pane').classList.contains('hidden');
+  const bookOpen = !$('book-pane').classList.contains('hidden');
   const inspOpen = !$('inspector-pane').classList.contains('hidden');
-  scrim.classList.toggle('hidden', !(tomeOpen || inspOpen));
+  scrim.classList.toggle('hidden', !(bookOpen || inspOpen));
 }
 
 export function closeDrawers() {
   if (!isCompactViewport()) return;
-  $('tome-pane').classList.add('hidden');
+  $('book-pane').classList.add('hidden');
   $('inspector-pane').classList.add('hidden');
   syncDrawerScrim();
 }
 
 export function setView(v) { S.state.meta.activeView = v; markMeta(); renderWorkspace(); closeDrawers(); }
 
-export function toggleTomePane() {
-  const tome = $('tome-pane'), insp = $('inspector-pane');
+export function toggleBookPane() {
+  const book = $('book-pane'), insp = $('inspector-pane');
   if (isCompactViewport()) {
-    const opening = tome.classList.contains('hidden');
-    tome.classList.toggle('hidden', !opening);
+    const opening = book.classList.contains('hidden');
+    book.classList.toggle('hidden', !opening);
     if (opening) insp.classList.add('hidden');
     syncDrawerScrim();
     return;
   }
   S.state.meta.settings.showBook = S.state.meta.settings.showBook === false;
-  tome.classList.toggle('hidden', !S.state.meta.settings.showBook);
+  book.classList.toggle('hidden', !S.state.meta.settings.showBook);
   markMeta();
 }
 
 export function toggleInspectorPane() {
-  const tome = $('tome-pane'), insp = $('inspector-pane');
+  const book = $('book-pane'), insp = $('inspector-pane');
   const opening = insp.classList.contains('hidden');
   if (!isCompactViewport()) { setInspectorOpen(opening); return; }
   insp.classList.toggle('hidden', !opening);
-  if (opening) tome.classList.add('hidden');
+  if (opening) book.classList.add('hidden');
   syncDrawerScrim();
 }
 
@@ -62,7 +62,7 @@ export function selectDoc(id) {
   S.state.meta.activeDocId = id; S.state.meta.activeCollectionId = null;
   if (S.state.meta.activeView === 'trash') S.state.meta.activeView = 'editor';
   markMeta(); stopTTS();
-  if (!markTomeActive()) renderTome();
+  if (!markBookActive()) renderBook();
   renderWorkspace(); renderInspector();
   if (isCompactViewport()) closeDrawers();
 }
@@ -73,7 +73,7 @@ export function jumpToOffset(docId, start, len) {
     S.state.meta.activeCollectionId = null;
     S.state.meta.activeView = 'editor';
     markMeta();
-    if (!markTomeActive()) renderTome();
+    if (!markBookActive()) renderBook();
     renderWorkspace(); renderInspector();
     if (isCompactViewport()) closeDrawers();
   }
@@ -97,7 +97,7 @@ export function relabelForCraft() {
   const title = $('proj-title-input');
   title.value = S.state.meta.title || 'Fable'; fitTitleInput(title);
   $('pane-name').textContent = c.pane;
-  const toggle = $('btn-toggle-tome');
+  const toggle = $('btn-toggle-book');
   toggle.title = `Toggle ${c.pane}`; toggle.setAttribute('aria-label', toggle.title);
   document.querySelector('.pane-resizer-book')?.setAttribute('aria-label', `Resize ${c.thePane}`);
   const folder = $('btn-add-folder');
@@ -113,7 +113,7 @@ export function relabelForCraft() {
 // workspace and Inspector consistent.
 export function refreshAll() {
   ManuscriptIndexer.indexAll(S.state.documents);
-  renderTome(); renderWorkspace(); renderInspector();
+  renderBook(); renderWorkspace(); renderInspector();
 }
 
 // init fills in a new document from a template: its title, text, synopsis, tags and beat.

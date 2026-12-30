@@ -24,7 +24,7 @@ import { ELEMENT_LABELS, FORMATS, METRICS, PAGE, contdFlags, formatOf, paginate,
 import { S, markDoc, markMeta, recordWordDelta } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
 import { scriptTotalsNow, setScriptFormat } from '../script-stats.js';
-import { updateInPlaceMetrics } from '../tome.js';
+import { updateInPlaceMetrics } from '../book.js';
 
 const NEXT = { scene: 'action', action: 'action', character: 'dialogue', paren: 'dialogue', dialogue: 'character', transition: 'scene' };
 const EMPTY_ENTER = { scene: 'action', character: 'action', dialogue: 'action', paren: 'dialogue', transition: 'action' };

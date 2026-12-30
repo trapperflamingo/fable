@@ -14,7 +14,7 @@ import { S, markDoc } from '../core/state.js';
 import { UndoStack } from '../core/undo.js';
 import { esc, relTime } from '../core/utils.js';
 import { openModal } from './modal.js';
-import { renderTome } from './tome.js';
+import { renderBook } from './book.js';
 
 const view = { docId: null, older: null, newer: 'current', inline: false, onlyChanges: true, at: -1, open: {} };
 const narrow = () => window.matchMedia('(max-width: 840px)').matches;
@@ -155,7 +155,7 @@ function putBackRow(row) {
   const set = (text) => {
     const doc = S.state.documents.find(x => x.id === docId); if (!doc) return;
     doc.content = text; ManuscriptIndexer.indexDoc(doc); markDoc(docId);
-    renderWorkspace(); renderTome(); renderInspector();
+    renderWorkspace(); renderBook(); renderInspector();
     if ($('cmp-body') && view.docId === docId) draw();
   };
   set(after);

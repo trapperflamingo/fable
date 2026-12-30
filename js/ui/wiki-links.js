@@ -17,7 +17,7 @@ export function checkWikiAutocomplete(ta) {
   const r = ta.getBoundingClientRect();
   pop.style.left = Math.min(window.innerWidth - 250, Math.max(12, r.left + 28)) + 'px';
   pop.style.top = Math.min(window.innerHeight - 220, Math.max(70, r.top + 48)) + 'px';
-  pop.innerHTML = cands.map((c, i) => `<div class="tome-row ${i === 0 ? 'active' : ''}" data-widx="${i}"><span class="truncate">${esc(c.title)}</span><span class="label-xs">${esc(itemNameOf(S.state.meta, c.category))}</span></div>`).join('');
+  pop.innerHTML = cands.map((c, i) => `<div class="book-row ${i === 0 ? 'active' : ''}" data-widx="${i}"><span class="truncate">${esc(c.title)}</span><span class="label-xs">${esc(itemNameOf(S.state.meta, c.category))}</span></div>`).join('');
   pop.classList.remove('hidden');
   pop.querySelectorAll('[data-widx]').forEach(el => el.onclick = () => insertWiki(parseInt(el.dataset.widx, 10), ta));
 }

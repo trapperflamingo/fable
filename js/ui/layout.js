@@ -27,7 +27,7 @@ const TOOL_SELECTORS = {
 export function applyLayout() {
   applyCalm();
   const l = prefs().layout, root = document.documentElement;
-  root.style.setProperty('--tome-w', `${l.paneWidths.book}px`);
+  root.style.setProperty('--book-w', `${l.paneWidths.book}px`);
   root.style.setProperty('--insp-w', `${l.paneWidths.inspector}px`);
   const hide = [
     ...l.hiddenTop.map(id => `#${id}`),
@@ -76,7 +76,7 @@ export function renderBottomNav() {
    wide screens only: on tablets and phones the panes are drawers with their own widths. */
 const DEFAULT_W = { book: 256, inspector: 300 };
 export function initPaneResizers() {
-  [['book', 'tome-pane', 1], ['inspector', 'inspector-pane', -1]].forEach(([key, paneId, dir]) => {
+  [['book', 'book-pane', 1], ['inspector', 'inspector-pane', -1]].forEach(([key, paneId, dir]) => {
     const pane = $(paneId); if (!pane || pane.querySelector('.pane-resizer')) return;
     const h = document.createElement('div');
     h.className = `pane-resizer pane-resizer-${key}`;
@@ -91,7 +91,7 @@ export function initPaneResizers() {
     const set = (w, persist) => {
       const [a, b] = PANE_LIMITS[key], v = Math.round(Math.min(b, Math.max(a, w)));
       prefs().layout.paneWidths[key] = v;
-      document.documentElement.style.setProperty(key === 'book' ? '--tome-w' : '--insp-w', `${v}px`);
+      document.documentElement.style.setProperty(key === 'book' ? '--book-w' : '--insp-w', `${v}px`);
       h.setAttribute('aria-valuenow', String(v));
       h.setAttribute('aria-valuetext', `${v} pixels wide`);
       if (persist) savePrefs();

@@ -8,7 +8,7 @@ import { UndoStack } from '../core/undo.js';
 import { esc, escRe } from '../core/utils.js';
 import { createSnapshot, jumpToOffset, refreshAll } from './actions.js';
 import { closeModal, openModal } from './modal.js';
-import { renderTome } from './tome.js';
+import { renderBook } from './book.js';
 
 export function openFindModal() {
   openModal(`<div class="modal-head"><strong>Project-Wide Find &amp; Replace (Web Worker)</strong><button data-close-modal class="btn">✕</button></div>
@@ -70,7 +70,7 @@ export function openFindModal() {
         redo: () => applyContents(after)
       });
     }
-    renderTome(); renderWorkspace(); run(); toast(`Replaced in ${cnt} doc(s) · Safety snapshots saved`);
+    renderBook(); renderWorkspace(); run(); toast(`Replaced in ${cnt} doc(s) · Safety snapshots saved`);
   };
   run(); $('fr-q').focus();
 }

@@ -5,7 +5,7 @@ import { ManuscriptIndexer } from '../../core/indexer.js';
 import { S, delta, getDoc, markDoc, scheduleSave } from '../../core/state.js';
 import { UndoStack } from '../../core/undo.js';
 import { esc } from '../../core/utils.js';
-import { renderTome } from '../tome.js';
+import { renderBook } from '../book.js';
 
 /* Trash */
 export function renderTrash(root) {
@@ -31,18 +31,18 @@ export function renderTrash(root) {
       removed.forEach(d => delta.deletedDocIds.add(d.id));
       const gone = new Set(removed.map(d => d.id));
       S.state.documents = S.state.documents.filter(d => !gone.has(d.id));
-      scheduleSave(); renderTome(); renderWorkspace();
+      scheduleSave(); renderBook(); renderWorkspace();
     };
     drop();
     UndoStack.push({
       label: `empty trash (${removed.length} item${removed.length === 1 ? '' : 's'})`,
-      undo: () => { removed.forEach(d => { S.state.documents.push(d); markDoc(d.id); }); renderTome(); renderWorkspace(); },
+      undo: () => { removed.forEach(d => { S.state.documents.push(d); markDoc(d.id); }); renderBook(); renderWorkspace(); },
       redo: drop
     });
     toast(`Trash emptied · ${removed.length} item${removed.length === 1 ? '' : 's'}`, 'Undo', () => UndoStack.undo());
   };
   root.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => {
     const d = getDoc(b.dataset.restore);
-    if (d) { d.deleted = false; d.parentId = S.state.documents.some(p => p.id === d.originalParentId && !p.deleted) ? d.originalParentId : null; markDoc(d.id); ManuscriptIndexer.indexAll(S.state.documents); renderTome(); renderWorkspace(); toast(`Restored "${d.title}"`); }
+    if (d) { d.deleted = false; d.parentId = S.state.documents.some(p => p.id === d.originalParentId && !p.deleted) ? d.originalParentId : null; markDoc(d.id); ManuscriptIndexer.indexAll(S.state.documents); renderBook(); renderWorkspace(); toast(`Restored "${d.title}"`); }
   });
 }

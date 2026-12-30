@@ -15,7 +15,7 @@ import { prefs, savePrefs } from '../core/prefs.js';
 import { openCommentModal } from './dialogs.js';
 import { bindImagesCard, imagesCardHtml } from './images-ui.js';
 import { openCustomize } from './customize-panel.js';
-import { renderTome, updateInPlaceMetrics } from './tome.js';
+import { renderBook, updateInPlaceMetrics } from './book.js';
 import { isDone, openPasses, passesOf, setDone } from './passes.js';
 
 /* ==========================================================================
@@ -108,12 +108,12 @@ export function renderInspector() {
       if (e.target.value === '__edit') { e.target.value = doc.status; openCustomize('statuses'); return; }
       doc.status = e.target.value; markDoc(doc.id);
       e.target.style.setProperty('--tone', toneVar(statusTone(S.state.meta, doc.status)));
-      if (S.state.meta.activeView !== 'editor') renderWorkspace(); else renderTome();
+      if (S.state.meta.activeView !== 'editor') renderWorkspace(); else renderBook();
     };
     $('in-label').onchange = (e) => {
       if (e.target.value === '__edit') { e.target.value = doc.label || ''; openCustomize('statuses'); return; }
       if (e.target.value) doc.label = e.target.value; else delete doc.label;
-      markDoc(doc.id); renderTome(); if (S.state.meta.activeView !== 'editor') renderWorkspace();
+      markDoc(doc.id); renderBook(); if (S.state.meta.activeView !== 'editor') renderWorkspace();
       renderInspector();
     };
     body.querySelectorAll('[data-field]').forEach(inp => inp.oninput = () => {
@@ -156,7 +156,7 @@ export function renderInspector() {
     const setTags = (next) => {
       doc.tags = cleanTags(next); markDoc(doc.id); drawTags();
       // Collection counts in the Book depend on tags.
-      if (S.state.meta.smartCollections.some(c => c.tags?.length)) refreshTomeCounts();
+      if (S.state.meta.smartCollections.some(c => c.tags?.length)) refreshBookCounts();
       if (S.state.meta.activeView === 'corkboard') renderWorkspace();
     };
     const addFromInput = () => {
@@ -325,7 +325,7 @@ function renderTargetProgress(doc) {
 }
 
 // Collection counts sit in the Book; recounting them in place avoids rebuilding the tree.
-function refreshTomeCounts() {
+function refreshBookCounts() {
   document.querySelectorAll('[data-col-count]').forEach(el => {
     const col = S.state.meta.smartCollections.find(c => c.id === el.dataset.colCount);
     if (col) el.textContent = String(getCollectionDocs(col).length);

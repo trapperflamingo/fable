@@ -9,7 +9,7 @@ import { ManuscriptIndexer } from '../../core/indexer.js';
 import { countFieldFor } from '../../core/craft.js';
 import { S, markMeta } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
-import { updateInPlaceMetrics } from '../tome.js';
+import { updateInPlaceMetrics } from '../book.js';
 import { bindScope, scopeBar, seg } from './common.js';
 
 const cur = () => scopedValue(S.state.meta, 'goals');

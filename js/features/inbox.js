@@ -16,7 +16,7 @@ import { esc, relTime, uid } from '../core/utils.js';
 import { refreshAll } from '../ui/actions.js';
 import { openModal } from '../ui/modal.js';
 import { openLooseNotes } from '../ui/notes-page.js';
-import { renderTome } from '../ui/tome.js';
+import { renderBook } from '../ui/book.js';
 import { placeSelect, rememberPlace } from './loose-notes-ui.js';
 
 const inbox = () => (S.state.meta.inbox = Array.isArray(S.state.meta.inbox) ? S.state.meta.inbox : []);
@@ -27,7 +27,7 @@ export function addIdea(text) {
   if (inbox().length >= INBOX_MAX) { toast(`The inbox holds ${INBOX_MAX} ideas; clear some first`); return null; }
   const idea = { id: uid('idea'), text: t, createdAt: new Date().toISOString() };
   inbox().unshift(idea);
-  markMeta(); renderTome();
+  markMeta(); renderBook();
   return idea;
 }
 
@@ -39,10 +39,10 @@ export function keepIdea(id, text) {
   if (had) { if (had.text !== t) { had.text = t; markMeta(); } return had; }
   if (inbox().length >= INBOX_MAX) { toast(`The inbox holds ${INBOX_MAX} ideas; clear some first`); return null; }
   const idea = { id, text: t, createdAt: new Date().toISOString() };
-  inbox().unshift(idea); markMeta(); renderTome();
+  inbox().unshift(idea); markMeta(); renderBook();
   return idea;
 }
-export function dropIdea(id) { if (removeIdea(id)) renderTome(); }
+export function dropIdea(id) { if (removeIdea(id)) renderBook(); }
 
 function removeIdea(id) {
   const list = inbox(), at = list.findIndex(x => x.id === id);
@@ -89,8 +89,8 @@ function promote(id, kind) {
 function deleteIdea(id) {
   const taken = removeIdea(id);
   if (!taken) return;
-  renderTome(); redrawIfOpen();
-  UndoStack.push({ label: 'delete idea', undo: () => { putBack(taken); renderTome(); redrawIfOpen(); }, redo: () => { removeIdea(id); renderTome(); redrawIfOpen(); } });
+  renderBook(); redrawIfOpen();
+  UndoStack.push({ label: 'delete idea', undo: () => { putBack(taken); renderBook(); redrawIfOpen(); }, redo: () => { removeIdea(id); renderBook(); redrawIfOpen(); } });
   toast('Idea deleted', 'Undo', () => UndoStack.undo());
 }
 
@@ -129,7 +129,7 @@ export function openInboxModal() {
     const idea = addIdea(box.value);
     if (!idea) return;
     box.value = ''; drawList(); box.focus();
-    UndoStack.push({ label: 'add idea', undo: () => { removeIdea(idea.id); renderTome(); redrawIfOpen(); }, redo: () => { inbox().unshift(idea); markMeta(); renderTome(); redrawIfOpen(); } });
+    UndoStack.push({ label: 'add idea', undo: () => { removeIdea(idea.id); renderBook(); redrawIfOpen(); }, redo: () => { inbox().unshift(idea); markMeta(); renderBook(); redrawIfOpen(); } });
   };
   $('inbox-in').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); save(); } };
   $('inbox-save').onclick = save;

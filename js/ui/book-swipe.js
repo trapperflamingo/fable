@@ -7,7 +7,7 @@
 // the document. Mouse and pen are ignored: they have the ✕ button and drag-and-drop.
 export const SWIPE_DELETE_PX = 96;
 
-export function bindTomeSwipe(tree) {
+export function bindBookSwipe(tree) {
   let row = null, x0 = 0, y0 = 0, dx = 0, swiping = false, swallowClick = false;
 
   const reset = (animate) => {
@@ -22,7 +22,7 @@ export function bindTomeSwipe(tree) {
 
   tree.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch' || e.target.closest('button, input')) return;
-    const r = e.target.closest('.tome-row[data-doc-id]');
+    const r = e.target.closest('.book-row[data-doc-id]');
     if (!r) return;
     row = r; x0 = e.clientX; y0 = e.clientY; dx = 0; swiping = false;
   });

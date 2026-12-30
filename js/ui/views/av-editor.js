@@ -15,7 +15,7 @@ import { PAGE, avRowSeconds, formatRuntime, parseAV, toAV } from '../../core/scr
 import { S, markDoc, recordWordDelta } from '../../core/state.js';
 import { UndoStack } from '../../core/undo.js';
 import { esc } from '../../core/utils.js';
-import { updateInPlaceMetrics } from '../tome.js';
+import { updateInPlaceMetrics } from '../book.js';
 
 const GAP_IN = 0.4;
 

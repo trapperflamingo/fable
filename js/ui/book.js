@@ -55,7 +55,7 @@ export function updateInPlaceMetrics(doc) {
 
   // 2. Active Book item word count in place (no tree rebuild!)
   if (doc) {
-    const badge = document.querySelector(`.tome-wc[data-doc-id="${doc.id}"]`);
+    const badge = document.querySelector(`.book-wc[data-doc-id="${doc.id}"]`);
     if (badge) badge.textContent = isScriptProject() && doc.category === 'manuscript' ? sceneLength(doc) : String(wc);
   }
 
@@ -108,7 +108,7 @@ function markLinkedOverflow(strip) {
 // One listener for good: one for each strip would keep every page ever opened in memory.
 window.addEventListener('resize', () => { const strip = $('ed-linked-strip'); if (strip) markLinkedOverflow(strip); });
 
-export function renderTome() {
+export function renderBook() {
   const cp = currentPass();
   // The project's own sections: the manuscript, the built-in note sections (renamable)
   // and any the writer added.
@@ -117,16 +117,16 @@ export function renderTome() {
   let html = '';
   const renderNode = (doc, depth) => {
     const active = !S.state.meta.activeCollectionId && S.state.meta.activeView !== 'trash' && S.state.meta.activeDocId === doc.id;
-    const ico = icon(doc.type === 'folder' ? 'folder' : iconFor.get(doc.category) || 'file', 'tome-ico');
+    const ico = icon(doc.type === 'folder' ? 'folder' : iconFor.get(doc.category) || 'file', 'book-ico');
     const lab = labelOf(S.state.meta, doc);
     // Scripts show each scene's length in eighths of a page (seconds for AV), as schedules do.
     const wc = isScriptProject() && doc.category === 'manuscript' && doc.type !== 'folder' ? sceneLength(doc) : (ManuscriptIndexer.get(doc.id)?.[countFieldFor(S.state.meta.projectType)] ?? 0);
-    html += `<div class="tome-row ${active ? 'active' : ''}" role="button" tabindex="0" aria-current="${active ? 'true' : 'false'}" aria-describedby="tome-move-help" draggable="true" data-doc-id="${doc.id}" data-type="${doc.type}" style="padding-left:${depth * 14 + 8}px;">
+    html += `<div class="book-row ${active ? 'active' : ''}" role="button" tabindex="0" aria-current="${active ? 'true' : 'false'}" aria-describedby="book-move-help" draggable="true" data-doc-id="${doc.id}" data-type="${doc.type}" style="padding-left:${depth * 14 + 8}px;">
         <div class="flex items-center gap-2 truncate">${ico}<span class="truncate" data-title-for="${doc.id}">${esc(doc.title)}</span>${lab ? `<span class="label-dot" style="--tone:${toneVar(lab.tone)};" title="${esc(lab.name)}" aria-label="Label: ${esc(lab.name)}"></span>` : ''}</div>
         <div class="flex items-center gap-1 shrink-0">
-          ${cp && doc.type !== 'folder' && isDone(doc, cp.id) ? `<span class="tome-pass" title="${esc(cp.name)}: done" aria-label="${esc(cp.name)} done">✓</span>` : ''}
-          ${doc.takes?.length ? `<span class="tome-takes" title="${doc.takes.length + 1} takes" aria-label="${doc.takes.length + 1} takes">${icon('layers')}</span>` : ''}
-          ${doc.type !== 'folder' ? `<span class="mono muted tome-wc fs-xs" data-doc-id="${doc.id}">${wc}</span>` : ''}
+          ${cp && doc.type !== 'folder' && isDone(doc, cp.id) ? `<span class="book-pass" title="${esc(cp.name)}: done" aria-label="${esc(cp.name)} done">✓</span>` : ''}
+          ${doc.takes?.length ? `<span class="book-takes" title="${doc.takes.length + 1} takes" aria-label="${doc.takes.length + 1} takes">${icon('layers')}</span>` : ''}
+          ${doc.type !== 'folder' ? `<span class="mono muted book-wc fs-xs" data-doc-id="${doc.id}">${wc}</span>` : ''}
           <span class="touch-reorder-btns">
             <button class="touch-move-btn" data-move-up="${doc.id}" title="Move Up" aria-label="Move Up">↑</button>
             <button class="touch-move-btn" data-move-down="${doc.id}" title="Move Down" aria-label="Move Down">↓</button>
@@ -140,14 +140,14 @@ export function renderTome() {
   };
 
   sections.forEach(sec => {
-    html += `<div class="tome-sec"><span>${esc(sec.label)}</span><button class="cyan font-bold fs-md py-1 px-2" data-add-cat="${sec.key}" title="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}" aria-label="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}">+</button></div>`;
+    html += `<div class="book-sec"><span>${esc(sec.label)}</span><button class="cyan font-bold fs-md py-1 px-2" data-add-cat="${sec.key}" title="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}" aria-label="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}">+</button></div>`;
     S.state.documents.filter(d => !d.deleted && d.category === sec.key && d.parentId === null).sort((a, b) => a.order - b.order).forEach(d => renderNode(d, 0));
   });
 
-  html += `<div class="tome-sec mt-2 border-t pt-3"><span>Smart Collections</span><button id="btn-new-col" class="cyan font-bold fs-md py-1 px-2">+</button></div>`;
+  html += `<div class="book-sec mt-2 border-t pt-3"><span>Smart Collections</span><button id="btn-new-col" class="cyan font-bold fs-md py-1 px-2">+</button></div>`;
   S.state.meta.smartCollections.forEach(c => {
     const active = S.state.meta.activeCollectionId === c.id && S.state.meta.activeView !== 'trash';
-    html += `<div class="tome-row ${active ? 'active' : ''}" role="button" tabindex="0" data-col-id="${c.id}">
+    html += `<div class="book-row ${active ? 'active' : ''}" role="button" tabindex="0" data-col-id="${c.id}">
         <span class="truncate">✦ ${esc(c.name)}</span>
         <span class="flex items-center gap-1 shrink-0">
           <span class="mono muted fs-xs" data-col-count="${c.id}">${getCollectionDocs(c).length}</span>
@@ -159,10 +159,10 @@ export function renderTome() {
   const trashCnt = S.state.documents.filter(d => d.deleted).length;
   const ideas = (S.state.meta.inbox || []).length;
   html += `<div class="mt-2 border-t pt-2">
-      <div class="tome-row" role="button" tabindex="0" data-open-inbox="1" title="Idea Inbox">
+      <div class="book-row" role="button" tabindex="0" data-open-inbox="1" title="Idea Inbox">
         <span class="flex items-center gap-2">${icon('bulb')} Idea Inbox</span><span class="mono ${ideas ? 'gold' : 'muted'} fs-xs" data-inbox-count>${ideas}</span>
       </div>
-      <div class="tome-row ${S.state.meta.activeView === 'trash' ? 'active' : ''}" role="button" tabindex="0" data-open-trash="1">
+      <div class="book-row ${S.state.meta.activeView === 'trash' ? 'active' : ''}" role="button" tabindex="0" data-open-trash="1">
         <span class="flex items-center gap-2">${icon('trash')} Trash Bin</span><span class="mono muted fs-xs">${trashCnt}</span>
       </div>
     </div>`;
@@ -170,7 +170,7 @@ export function renderTome() {
   // A full refresh often leaves the Book exactly as it was (a status renamed, a setting
   // changed), so the rows are rebuilt only when their markup differs. Rebuilding and
   // laying out every row of a long book was the largest part of such a refresh.
-  const tree = $('tome-tree');
+  const tree = $('book-tree');
   if (tree._html !== html || !tree.firstChild) { tree.innerHTML = html; tree._html = html; }
   drawPicks();
   updateInPlaceMetrics(getActiveDoc());
@@ -179,12 +179,12 @@ export function renderTome() {
 // Choosing a document only moves the highlight, so there's no need to rebuild every row
 // (on a long book that was most of the time a scene switch took). Returns false when the
 // row isn't there yet, such as a document just created; the caller then redraws.
-export function markTomeActive() {
-  const tree = $('tome-tree'), m = S.state.meta;
+export function markBookActive() {
+  const tree = $('book-tree'), m = S.state.meta;
   if (!tree || !tree.firstChild || m.activeCollectionId || m.activeView === 'trash') return false;
-  const row = tree.querySelector(`.tome-row[data-doc-id="${CSS.escape(m.activeDocId || '')}"]`);
+  const row = tree.querySelector(`.book-row[data-doc-id="${CSS.escape(m.activeDocId || '')}"]`);
   if (!row) return false;
-  tree.querySelectorAll('.tome-row.active').forEach(r => { r.classList.remove('active'); if (r.hasAttribute('aria-current')) r.setAttribute('aria-current', 'false'); });
+  tree.querySelectorAll('.book-row.active').forEach(r => { r.classList.remove('active'); if (r.hasAttribute('aria-current')) r.setAttribute('aria-current', 'false'); });
   row.classList.add('active'); row.setAttribute('aria-current', 'true');
   updateInPlaceMetrics(getActiveDoc());
   return true;
@@ -203,7 +203,7 @@ function restorePlacement(snapshot) {
     d.parentId = s.parentId; d.category = s.category; d.order = s.order;
     markDoc(d.id);
   });
-  renderTome(); renderWorkspace();
+  renderBook(); renderWorkspace();
 }
 
 function pushPlacementChange(label, before) {
@@ -229,7 +229,7 @@ export function reorderDocs(ids, targetId, pos, make = null) {
   if (pos === 'inside') sibs.push(...docs);
   else { const idx = sibs.findIndex(s => s.id === targetId); sibs.splice(pos === 'before' ? Math.max(0, idx) : idx + 1, 0, ...docs); }
   sibs.forEach((d, i) => { d.order = i; markDoc(d.id); });
-  renderTome(); renderWorkspace();
+  renderBook(); renderWorkspace();
   const label = docs.length > 1 ? `move ${docs.length} items` : `move "${docs[0].title}"`;
   const after = capturePlacement();
   UndoStack.push({
@@ -252,7 +252,7 @@ export function moveDocStep(docId, dir) {
   const [moved] = sibs.splice(idx, 1);
   sibs.splice(nextIdx, 0, moved);
   sibs.forEach((d, i) => { d.order = i; markDoc(d.id); });
-  renderTome(); renderWorkspace();
+  renderBook(); renderWorkspace();
   pushPlacementChange(`move "${doc.title}"`, before);
   return true;
 }

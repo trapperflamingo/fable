@@ -19,12 +19,12 @@ import { esc, uid } from '../core/utils.js';
 import { refreshAll } from './actions.js';
 import { openMenu } from './menu.js';
 import { closeModal, openModal } from './modal.js';
-import { reorderDocs } from './tome.js';
+import { reorderDocs } from './book.js';
 
 let anchor = null; // where a Shift+click range starts
-const TOME = '#tome-tree .tome-row[data-doc-id]', CARD = '.index-card[data-card-id]';
+const BOOK = '#book-tree .book-row[data-doc-id]', CARD = '.index-card[data-card-id]';
 const idOf = (el) => el.dataset.docId || el.dataset.cardId;
-const itemsIn = (root) => [...root.querySelectorAll('.tome-row[data-doc-id], .index-card[data-card-id]')];
+const itemsIn = (root) => [...root.querySelectorAll('.book-row[data-doc-id], .index-card[data-card-id]')];
 
 export const isPicked = (id) => S.picked.has(id);
 
@@ -87,7 +87,7 @@ function changed() { drawPicks(); announce(S.picked.size ? `${countText()} selec
 // Repaints the highlights and the bar. The Book and Corkboard call it after they redraw.
 export function drawPicks() {
   S.picked.forEach(id => { const d = getDoc(id); if (!d || d.deleted) S.picked.delete(id); });
-  document.querySelectorAll(`${TOME}, ${CARD}`).forEach(el => {
+  document.querySelectorAll(`${BOOK}, ${CARD}`).forEach(el => {
     const on = S.picked.has(idOf(el));
     if (el.classList.contains('is-picked') === on) return;
     el.classList.toggle('is-picked', on);
@@ -102,9 +102,9 @@ export function drawPicks() {
 
 export function bindPicking(root) {
   const modified = (e) => e.ctrlKey || e.metaKey || e.shiftKey;
-  const itemAt = (e) => e.target.closest('.tome-row[data-doc-id], .index-card[data-card-id]');
+  const itemAt = (e) => e.target.closest('.book-row[data-doc-id], .index-card[data-card-id]');
   // On touch screens: the Book's Edit mode, or Select on the Corkboard.
-  const tapMode = () => root.closest('.tome-editing, .is-selecting');
+  const tapMode = () => root.closest('.book-editing, .is-selecting');
   // Without this a Shift+click would also select the text in between.
   root.addEventListener('mousedown', (e) => { if (modified(e) && itemAt(e) && !e.target.closest('textarea, input')) e.preventDefault(); });
   // Ahead of the items' own click handlers, which would open the document.
@@ -115,7 +115,7 @@ export function bindPicking(root) {
       e.preventDefault(); e.stopPropagation();
       const id = idOf(el), card = el.matches('.index-card');
       // In the Book the open document is already highlighted, so it counts as the first one.
-      const start = !card && !tapMode() && !S.picked.size && el.closest('#tome-tree')?.querySelector('.tome-row.active[data-doc-id]')?.dataset.docId;
+      const start = !card && !tapMode() && !S.picked.size && el.closest('#book-tree')?.querySelector('.book-row.active[data-doc-id]')?.dataset.docId;
       if (e.shiftKey && (anchor || start)) pickRange(root, anchor || start, id);
       else { if (start && start !== id && getDoc(start)?.type !== 'folder') S.picked.add(start); pick(id); }
       return;

@@ -6,7 +6,7 @@ import { ManuscriptIndexer } from '../../core/indexer.js';
 import { S, getDoc, getManuscriptScenes, markDoc } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
 import { createDoc, selectDoc, setView } from '../actions.js';
-import { renderTome } from '../tome.js';
+import { renderBook } from '../book.js';
 import { currentPass, isDone, setDone } from '../passes.js';
 import { isAVScript, isScriptProject, sceneLength, sceneMinutes } from '../script-stats.js';
 
@@ -81,7 +81,7 @@ export function renderOutliner(root) {
     };
     sel.onchange = () => {
       const doc = getDoc(d.id); if (!doc) return;
-      doc.status = sel.value; markDoc(doc.id); renderTome(); back();
+      doc.status = sel.value; markDoc(doc.id); renderBook(); back();
     };
     sel.onblur = () => setTimeout(back, 0);
     sel.onkeydown = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };

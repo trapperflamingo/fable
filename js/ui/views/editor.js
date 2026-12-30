@@ -22,7 +22,7 @@ import { esc } from '../../core/utils.js';
 import { createSnapshot, selectDoc } from '../actions.js';
 import { openCompare } from '../compare.js';
 import { openCommentModal, openLensesPopover } from '../dialogs.js';
-import { renderTome, updateInPlaceMetrics } from '../tome.js';
+import { renderBook, updateInPlaceMetrics } from '../book.js';
 import { stopTTS, wireTTSControls } from '../tts.js';
 import { checkWikiAutocomplete, handleWikiKey } from '../wiki-links.js';
 import { icon } from '../icons.js';
@@ -246,7 +246,7 @@ export function renderEditor(root) {
         ManuscriptIndexer.indexAll(S.state.documents);
         if (S.activeInspTab === 'details') renderInspector();
       }
-      renderTome();
+      renderBook();
     }, 300);
   });
 

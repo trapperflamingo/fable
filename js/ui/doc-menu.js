@@ -12,7 +12,7 @@ import { uid } from '../core/utils.js';
 import { refreshAll, selectDoc, setView } from './actions.js';
 import { closeMenu, openMenu } from './menu.js';
 import { clearPicks, isPicked, openPickMenu, pick } from './multi-select.js';
-import { moveDocIn, moveDocOut, moveDocStep, placementText } from './tome.js';
+import { moveDocIn, moveDocOut, moveDocStep, placementText } from './book.js';
 
 /* ---- Actions ---- */
 
@@ -120,13 +120,13 @@ function renameInPlace(id, titleEl, after) {
 
 /* ---- The menu ---- */
 
-// where: 'tome' or 'cork'. x and y are where the pointer is.
+// where: 'book' or 'cork'. x and y are where the pointer is.
 function openDocMenu(id, where, x, y) {
   closeMenu();
   const d = getDoc(id); if (!d) return;
   const cork = where === 'cork', sel = CSS.escape(id);
-  const titleEl = () => document.querySelector(cork ? `[data-card-id="${sel}"] [data-open-doc]` : `.tome-row [data-title-for="${sel}"]`);
-  const focusItem = () => (cork ? titleEl() : document.querySelector(`.tome-row[data-doc-id="${sel}"]`))?.focus();
+  const titleEl = () => document.querySelector(cork ? `[data-card-id="${sel}"] [data-open-doc]` : `.book-row [data-title-for="${sel}"]`);
+  const focusItem = () => (cork ? titleEl() : document.querySelector(`.book-row[data-doc-id="${sel}"]`))?.focus();
   const move = (fn) => () => {
     const ok = fn(); focusItem();
     if (ok) announce(`Moved “${d.title}” to ${placementText(id)}`);
@@ -155,7 +155,7 @@ function openDocMenu(id, where, x, y) {
 
 // Listens on a container for right-clicks and the Menu key on the items inside it.
 export function bindDocMenu(root, where) {
-  const itemOf = (e) => e.target.closest(where === 'cork' ? '[data-card-id]' : '.tome-row[data-doc-id]');
+  const itemOf = (e) => e.target.closest(where === 'cork' ? '[data-card-id]' : '.book-row[data-doc-id]');
   const idOf = (el) => where === 'cork' ? el.dataset.cardId : el.dataset.docId;
   // On one of several chosen items the menu is about all of them; anywhere else it's about
   // the item under the pointer, and the selection is let go.

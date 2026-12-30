@@ -13,7 +13,7 @@ import { backupAllProjects } from '../features/backup.js';
 import { FileLink, openFileDialog, openFileModal, saveProjectAs } from '../features/file-link.js';
 import { openProject } from '../features/projects.js';
 import { openProjectTypeModal } from '../features/project-type.js';
-import { jumpToOffset, selectDoc, setTheme, setView, toggleTomePane } from './actions.js';
+import { jumpToOffset, selectDoc, setTheme, setView, toggleBookPane } from './actions.js';
 import { allPresets, exportWithPreset, openCompileModal } from './compile.js';
 import { openBetaReadersModal, pickNotesFile } from '../features/beta-copy.js';
 import { openRhymes } from './verse-help.js';
@@ -33,7 +33,7 @@ import { openCustomize } from './customize-panel.js';
 import { openInboxModal } from '../features/inbox.js';
 import { openQuickCapture } from '../features/quick-capture.js';
 import { Dictation, toggleDictation } from './dictation.js';
-import { renderTome } from './tome.js';
+import { renderBook } from './book.js';
 import { duplicateDoc } from './doc-menu.js';
 import { prefs } from '../core/prefs.js';
 import { toggleCalm } from './calm-writing.js';
@@ -44,7 +44,7 @@ import { openLooseNotes } from './notes-page.js';
 function openCollection(id) {
   S.state.meta.activeCollectionId = id;
   if (S.state.meta.activeView === 'trash') S.state.meta.activeView = 'editor';
-  markMeta(); renderTome(); renderWorkspace();
+  markMeta(); renderBook(); renderWorkspace();
 }
 
 export function openCommandPalette() {
@@ -96,7 +96,7 @@ export function openCommandPalette() {
       { l: `Undo${UndoStack.canUndo() ? `: ${UndoStack.peekUndo().label}` : ''}`, m: 'Edit', fn: () => UndoStack.undo() },
       { l: `Redo${UndoStack.canRedo() ? `: ${UndoStack.peekRedo().label}` : ''}`, m: 'Edit', fn: () => UndoStack.redo() },
       { l: `Read Through the ${craftOf(S.state.meta.projectType).work}`, m: 'View', fn: () => openReadThrough() },
-      { l: `Toggle ${craftOf(S.state.meta.projectType).pane}`, m: 'View', fn: () => toggleTomePane() },
+      { l: `Toggle ${craftOf(S.state.meta.projectType).pane}`, m: 'View', fn: () => toggleBookPane() },
       { l: 'Compile & Publish (.docx / .epub)', m: 'Export', fn: openCompileModal },
       { l: 'Beta Readers: Make a Reader Copy…', m: 'Export', fn: openBetaReadersModal },
       ...(craftOf(S.state.meta.projectType).script ? [{ l: 'Import Script (Fountain or Final Draft)…', m: 'Import', fn: pickScriptFile }] : []),
@@ -155,7 +155,7 @@ export function openCommandPalette() {
     }
     const top = acts.slice(0, hits.length ? 6 : 12);
     shown = [...top, ...hits];
-    const row = (a, i) => `<div class="tome-row cmd-row" role="option" data-ci="${i}">${a.html || `<span class="truncate">${esc(a.l)}</span>`}<span class="label-xs shrink-0 truncate cmd-meta">${esc(a.m)}</span></div>`;
+    const row = (a, i) => `<div class="book-row cmd-row" role="option" data-ci="${i}">${a.html || `<span class="truncate">${esc(a.l)}</span>`}<span class="label-xs shrink-0 truncate cmd-meta">${esc(a.m)}</span></div>`;
     $('cmd-list').innerHTML = top.map(row).join('')
       + (hits.length ? `<div class="label-xs muted px-3 pt-3 pb-1">In the text</div>${hits.map((h, k) => row(h, top.length + k)).join('')}` : '')
       + (!shown.length ? `<div class="muted fs-sm p-3">${q.length < 3 ? 'No matching document or action.' : `Nothing matches “${esc(raw)}”.`}</div>` : '');
