@@ -14,7 +14,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION with every change, or installed copies won't get it.
-const VERSION = 'v55';
+const VERSION = 'v56';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline

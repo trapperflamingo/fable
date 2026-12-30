@@ -45,10 +45,13 @@
     --transition: 140ms ease;
     /* Comfortable prose measure (~75 characters), scaled by the chosen editor size. */
     --measure: calc(var(--editor-size) * var(--measure-k, 36));
+    --editor-font: var(--font-serif); --editor-size: 17px;
+    accent-color: var(--cyan); scrollbar-color: var(--bg-3) transparent;
+    --primary: var(--cyan); --primary-container: var(--cyan-soft); --secondary: var(--pink); --secondary-container: var(--pink-soft); --tertiary: var(--gold); --surface: var(--bg-0); --surface-container-low: var(--bg-1); --surface-container: var(--bg-2); --surface-container-high: var(--bg-3); --on-surface: var(--text-0); --on-surface-variant: var(--text-1); --outline: color-mix(in srgb, var(--text-2) 60%, transparent); --state-hover: color-mix(in srgb, var(--text-0) 8%, transparent); --state-press: color-mix(in srgb, var(--text-0) 12%, transparent); --radius-pane: 20px; --pane-gap: 12px; --on-fab: var(--bg-0);
+    --tint-hover: 8%; --tint-press: 14%;
   }
   /* Defaults until a project loads; each project's own choices are applied by
      applyTypography() in js/ui/actions.js. */
-  :root { --editor-font: var(--font-serif); --editor-size: 17px; }
 
   html[data-theme="vice-night"] {
     color-scheme: dark;
@@ -80,6 +83,7 @@
     --pink-soft: rgba(217,43,122,0.12); --cyan-soft: rgba(0,143,163,0.12);
     --gold-soft: rgba(201,122,0,0.12); --violet-soft: rgba(124,77,255,0.12);
     --shadow: 0 10px 28px rgba(24,18,42,0.12); --caret: #008fa3; --sel-bg: rgba(0,143,163,0.18);
+    --on-fab: #fff;
   }
 
   * { box-sizing: border-box; }
@@ -92,7 +96,6 @@
     overscroll-behavior: none;
   }
   /* Form controls follow the active theme rather than the operating system. */
-  :root { accent-color: var(--cyan); scrollbar-color: var(--bg-3) transparent; }
   /* iOS paints a grey block on every tap target without this. */
   html { -webkit-tap-highlight-color: transparent; }
   button, input, select, textarea { font: inherit; color: inherit; }
@@ -133,10 +136,10 @@
   .sheet-handle { display: none; align-items: center; justify-content: center; padding: 8px 12px 2px; position: relative; flex-shrink: 0; }
   .sheet-handle-bar { width: 38px; height: 4px; border-radius: var(--radius-pill); background: var(--bg-3); }
   .sheet-close-btn { position: absolute; right: 10px; top: 4px; }
-  .mobile-bottom-nav { display: none; background: var(--bg-1); border-top: 1px solid var(--border); padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-shrink: 0; z-index: 30; }
+  .mobile-bottom-nav { display: none; background: var(--bg-1); border-top: 1px solid var(--border); padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-shrink: 0; z-index: 30; align-items: center; }
   .mobile-bottom-nav::-webkit-scrollbar { display: none; }
-  .mobile-nav-btn { min-height: 42px; padding: 4px 8px; border-radius: var(--radius-sm); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-xs); color: var(--text-2); border: 1px solid transparent; }
-  .mobile-nav-ico { font-size: var(--fs-md); line-height: 1; }
+  .mobile-nav-btn { min-height: 42px; padding: 4px 8px; border-radius: var(--radius-sm); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-xs); color: var(--text-2); border: 1px solid transparent; flex: 1 1 0; min-width: 0; }
+  .mobile-nav-ico { font-size: var(--fs-md); line-height: 1; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 28px; border-radius: 14px; transition: background var(--transition); }
   .touch-reorder-btns { display: none; align-items: center; gap: 2px; }
   .touch-move-btn { width: 26px; height: 26px; border-radius: var(--radius-xs); background: var(--bg-2); border: 1px solid var(--border); color: var(--text-1); font-size: var(--fs-sm); display: inline-flex; align-items: center; justify-content: center; }
   .plot-sticky-col { position: sticky; left: 0; z-index: 2; background: var(--bg-1); }
@@ -146,7 +149,6 @@
      inherit the shell's safe-area padding. */
   #zen-exit { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 160; }
   body.kbd-open .mobile-bottom-nav { display: none !important; }
-  .web-node { touch-action: none; }
 
   /* Controls */
   .toast-btn { height: 22px; }
@@ -191,12 +193,12 @@
   .btn-pink:hover { filter: brightness(1.08); color: #fff; }
   .btn-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(0,240,255,0.3); }
   .btn-pink-soft { background: var(--pink-soft); color: var(--pink); }
-  .tab-bar { display: flex; gap: 2px; border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .tab-bar { display: flex; gap: 2px; border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; background: transparent; border-color: var(--outline); border-radius: var(--radius-pill); padding: 3px; }
   .tab-bar::-webkit-scrollbar { display: none; }
-  .tab-btn { font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); white-space: nowrap; transition: var(--transition); }
+  .tab-btn { font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); white-space: nowrap; transition: var(--transition); border-radius: var(--radius-pill); padding: 5px 12px; }
   .tab-btn:hover { color: var(--text-0); }
   .input, .select, .textarea { width: 100%; background: var(--bg-0); border: 1px solid var(--border); padding: 6px 9px; font-size: var(--fs-base); color: var(--text-0); outline: none; }
-  .input:focus, .select:focus, .textarea:focus { border-color: var(--cyan); }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan); }
   /* Sits after .input so it keeps its chromeless look; it gives way before the view tabs do. */
   .input.proj-title { background: transparent; border-color: transparent; font-weight: 600; padding: 3px 6px; flex: 0 1 150px; min-width: 64px; }
   .input.proj-title:focus, .input.proj-title:hover { background: var(--bg-0); border-color: var(--border); }
@@ -211,18 +213,18 @@
   #daily-goal-text.goal-met { color: var(--cyan); }
 
   /* Book */
-  .book-tree { flex: 1; overflow-y: auto; padding: 8px 6px; }
+  .book-tree { flex: 1; overflow-y: auto; padding: 8px 6px; overflow-x: hidden; }
   .book-sec { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; color: var(--text-2); text-transform: uppercase; padding: 8px 8px 4px; display: flex; align-items: center; justify-content: space-between; }
-  .book-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; color: var(--text-1); font-size: var(--fs-base); border: 1px solid transparent; -webkit-user-select: none; user-select: none; }
+  .book-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; color: var(--text-1); font-size: var(--fs-base); border: 1px solid transparent; -webkit-user-select: none; user-select: none; position: relative; border-radius: var(--radius-pill); padding: 6px 12px; min-height: 34px; }
   .book-row:hover { color: var(--text-0); }
-  .book-row.active { background: var(--cyan-soft); color: var(--text-0); }
+  .book-row.active { background: var(--cyan-soft); color: var(--text-0); border-color: transparent; }
   .book-row .del-btn { opacity: 0; font-size: var(--fs-sm); color: var(--text-2); }
   .book-row:hover .del-btn { opacity: 1; }
   .book-row .del-btn:hover { color: var(--danger); }
   .drop-before { box-shadow: inset 0 2px 0 var(--cyan); }
   .drop-after  { box-shadow: inset 0 -2px 0 var(--cyan); }
   .drop-inside { background: rgba(0,240,255,0.18) !important; border-color: var(--cyan) !important; }
-  .book-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
+  .book-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); background: transparent; }
 
   /* Editor & Synchronized Mirror Backdrop */
   /* The toolbar and status bar span the whole pane, but their contents line up with the text
@@ -278,7 +280,7 @@
 
   /* CSS Containment for Smooth Scrolling */
   .scriv-card { content-visibility: auto; contain: layout style paint; padding: 16px 0 24px; border-bottom: 1px dashed var(--border); }
-  .index-card { content-visibility: auto; contain: layout style paint; background: var(--bg-1); border: 1px solid var(--border); border-top: 3px solid var(--pink); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; cursor: grab; }
+  .index-card { content-visibility: auto; contain: layout style paint; background: var(--bg-1); border: 1px solid var(--border); border-top: 3px solid var(--pink); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; cursor: grab; border-top-color: var(--st, var(--pink)); }
   /* Read Through — the whole manuscript as one continuous piece, over everything else. */
   .read-through { position: fixed; inset: 0; z-index: 170; background: var(--bg-0); display: flex; flex-direction: column; }
   body.reading { overflow: hidden; }
@@ -354,7 +356,6 @@
   .craft-card.active { border-color: var(--cyan); background: var(--bg-2); box-shadow: inset 3px 0 0 var(--cyan); }
 
   /* Each card's --st comes from its status's colour (Customize › Statuses). */
-  .index-card { border-top-color: var(--st, var(--pink)); }
   .plotgrid-cell { content-visibility: auto; contain: layout style paint; background: var(--bg-1); border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 8px; min-width: 210px; vertical-align: top; }
   .timeline-row { content-visibility: auto; contain: layout style paint; display: grid; grid-template-columns: 165px 1fr auto; gap: 14px; align-items: center; background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
 
@@ -392,7 +393,7 @@
 
   /* Relationship Web */
   .web-stage { position: relative; flex: 1; overflow: auto; background-color: var(--bg-0); background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 28px 28px; }
-  .web-node { position: absolute; width: 176px; background: var(--bg-1); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow); cursor: grab; -webkit-user-select: none; user-select: none; }
+  .web-node { touch-action: none; position: absolute; width: 176px; background: var(--bg-1); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow); cursor: grab; -webkit-user-select: none; user-select: none; }
   .web-node.selected { border-color: var(--pink); box-shadow: 0 0 0 2px rgba(255,77,157,0.4); }
 
   /* Heatmap */
@@ -411,7 +412,7 @@
   .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
   .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); background: var(--bg-0); display: flex; justify-content: flex-end; gap: 8px; }
   .toast-wrap { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 200; }
-  .toast { background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 9px 14px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); }
+  .toast { background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 9px 14px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); animation: toast-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   /* Compare: two versions of a document. Text is shown in the editor's own font, a step
      smaller, so it reads like the manuscript; additions are cyan, removals struck pink. */
   .modal-lg:has(.cmp-body) { max-width: 1180px; }
@@ -512,7 +513,6 @@
   }
 
   /* Four tabs and the ＋ share the width evenly at any phone size. */
-  .mobile-nav-btn { flex: 1 1 0; min-width: 0; }
 
   /* Narrow Phone Breakpoint (<= 640px): Bottom-sheet Inspector, single-column reflows, full-screen sheets */
   @media (max-width: 640px) {
@@ -676,7 +676,6 @@
   /* ==========================================================================
      PHONE & TABLET: BOTTOM BAR, PLAN SWITCHER, WRITING TOOLS SHEET, WRITING MODE
      ========================================================================== */
-  .mobile-bottom-nav { align-items: center; }
   .mobile-nav-add { flex: 0 0 auto; width: 48px; height: 48px; margin: 0 var(--sp-1); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; color: var(--on-accent); background: var(--sunset-gradient); box-shadow: 0 4px 14px rgba(255, 77, 157, 0.35); }
   .mobile-nav-add .icon { width: 22px; height: 22px; stroke-width: 2.25; }
   .mobile-nav-add:active { transform: scale(0.94); }
@@ -687,8 +686,8 @@
   .plan-tab.active { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-soft); }
 
   /* Title row: the Aa button for writing tools shows only where the toolbar is hidden. */
-  .ed-title-row { display: flex; align-items: center; gap: var(--sp-2); }
-  .ed-title-row .doc-title-input { flex: 1; min-width: 0; }
+  .ed-title-row { display: flex; align-items: center; gap: var(--sp-2); position: relative; }
+  .ed-title-row .doc-title-input { flex: 1; min-width: 0; transform: translateX(var(--swipe, 0)); transition: transform 180ms ease; }
   .ed-tools-btn { display: none; flex: none; width: var(--tap); height: var(--tap); align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--text-1); border: 1px solid var(--border); background: var(--bg-1); }
   .ed-tools-btn .icon { width: 22px; height: 22px; }
   .stat-done { display: none; }
@@ -729,7 +728,7 @@
   body.kbd-writing .ed-tools-btn { display: none !important; }
   body.kbd-writing .editor-head-strip { padding-top: var(--sp-2); padding-bottom: var(--sp-1); border-bottom: 1px solid var(--border); }
   body.kbd-writing .st-extra { display: none; }
-  body.kbd-writing #ed-stat-words { white-space: nowrap; }
+  body.kbd-writing #ed-stat-words { white-space: nowrap; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   body.kbd-writing .doc-title-input { font-size: var(--fs-md); color: var(--text-1); }
   body.kbd-writing .editor-statusbar { min-height: 48px; background: var(--bg-1); }
   body.kbd-writing .stat-done { display: inline-flex; align-items: center; color: var(--cyan); border-color: var(--cyan); font-weight: 600; }
@@ -737,8 +736,6 @@
 
   /* Book on touch screens: Edit mode and swipe to Trash (js/ui/book-swipe.js). */
   .touch-only { display: none; }
-  .book-tree { overflow-x: hidden; }
-  .book-row { position: relative; }
   @media (hover: none) and (pointer: coarse) {
     .touch-only { display: inline-flex; }
     .book-pane:not(.book-editing) .touch-reorder-btns,
@@ -771,9 +768,7 @@
   }
 
   /* Title swipe (js/ui/title-swipe.js) */
-  .ed-title-row { position: relative; }
   @media (hover: none) and (pointer: coarse) { .ed-title-row { touch-action: pan-y; } }
-  .ed-title-row .doc-title-input { transform: translateX(var(--swipe, 0)); transition: transform 180ms ease; }
   .ed-title-row.title-swiping .doc-title-input { transition: none; opacity: 0.75; }
   .title-swipe-hint { position: absolute; top: 50%; transform: translateY(-50%); max-width: 70%; padding: 4px 10px; border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: 600; color: var(--text-1); background: var(--bg-2); border: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
   .title-swipe-hint.show { opacity: 1; }
@@ -811,7 +806,6 @@
   /* ==========================================================================
      CUSTOMIZE (js/ui/customize-panel.js) and the pieces it drives
      ========================================================================== */
-  .status-select { color: var(--tone, var(--text-0)); font-weight: 600; }
   .status-select option { color: var(--text-0); font-weight: 400; }
   /* The Outliner's status button, shaped like the dropdown it turns into. */
   .status-pick { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -997,7 +991,6 @@
   .modal-bg.is-entering { animation: fade-in 140ms ease-out; }
   .modal-card.is-entering { animation: rise-in 170ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   .popover:not(.hidden):not(#wiki-ac) { animation: drop-in 130ms ease-out; }
-  .toast { animation: toast-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   .workspace-pane.view-enter > * { animation: fade-in 150ms ease-out; }
   /* On phones the dialog is a full-height sheet, so it rises from the bottom instead. */
   @media (max-width: 640px) { .modal-card.is-entering { animation: toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1); } }
@@ -1274,10 +1267,10 @@
   .sp-page .el-dialogue { margin-left: calc(var(--in) * 1.0); width: 35ch; }
   .sp-page .el-transition { margin-left: calc(var(--in) * 4.0); width: 20ch; text-align: right; text-transform: uppercase; margin-top: calc(var(--in) / 6); }
   .sp-page > .el:first-child { margin-top: 0; }
-  .el.is-empty::before { content: attr(data-ph); color: var(--ink-2); opacity: .55; pointer-events: none; }
+  .el.is-empty::before { content: attr(data-ph); color: var(--ink-2); opacity: .55; pointer-events: none; position: absolute; left: 0; top: 0; white-space: nowrap; }
   .el-paren.is-empty::before { content: "(" attr(data-ph) ")"; } .el-paren.is-empty::after { content: none; }
   .el.is-empty > br { display: none; }
-  .el.is-empty { position: relative; } .el.is-empty::before { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  .el.is-empty { position: relative; } 
   .el-transition.is-empty::before { left: auto; right: 0; }
   /* Scene headings and character names pick up the neon on dark pages. */
   .sp-wrap:not(.paper) .el-scene { color: var(--cyan); }
@@ -1363,39 +1356,19 @@
      segmented tabs, state layers) drawn in Fable's own palette. Colour roles below are
      names for the theme tokens above, so all three themes follow without new colours.
      ========================================================================== */
-  :root {
-    --primary: var(--cyan); --primary-container: var(--cyan-soft);
-    --secondary: var(--pink); --secondary-container: var(--pink-soft);
-    --tertiary: var(--gold);
-    --surface: var(--bg-0); --surface-container-low: var(--bg-1);
-    --surface-container: var(--bg-2); --surface-container-high: var(--bg-3);
-    --on-surface: var(--text-0); --on-surface-variant: var(--text-1);
-    --outline: color-mix(in srgb, var(--text-2) 60%, transparent);
-    --state-hover: color-mix(in srgb, var(--text-0) 8%, transparent);
-    --state-press: color-mix(in srgb, var(--text-0) 12%, transparent);
-    --radius-pane: 20px; --pane-gap: 12px;
-    --on-fab: var(--bg-0);
-  }
-  html[data-theme="miami-daylight"] { --on-fab: #fff; }
 
   /* Buttons are pills; icon-only ones become circles. Menu rows stay rectangular. */
   .btn { height: 30px; padding: 0 10px; border-radius: var(--radius-pill); }
   .popover .btn { border-radius: var(--radius-sm); }
 
   /* Tab strips are segmented buttons. */
-  .tab-bar { background: transparent; border-color: var(--outline); border-radius: var(--radius-pill); padding: 3px; }
-  .tab-btn { border-radius: var(--radius-pill); padding: 5px 12px; }
   .tab-btn.active { background: var(--primary-container); color: var(--primary); box-shadow: none; }
 
   /* Fields: softer corners and a two-pixel focus edge. */
   .input, .select, .textarea { border-radius: 8px; }
-  .input:focus, .select:focus, .textarea:focus { box-shadow: inset 0 0 0 1px var(--cyan); }
   .input.proj-title:focus { box-shadow: none; }
 
   /* Book rows are pill-shaped list items. */
-  .book-row { border-radius: var(--radius-pill); padding: 6px 12px; min-height: 34px; }
-  .book-row.active { border-color: transparent; }
-  .book-footer { background: transparent; }
 
   /* Navigation rail: wide screens only; at 1024px and below the bottom bar takes over. */
   .nav-rail { display: none; flex-direction: column; align-items: center; gap: 6px; width: 80px; flex-shrink: 0; padding: 4px 0 12px; overflow-y: auto; scrollbar-width: none; }
@@ -1450,7 +1423,6 @@
 
   /* The phone and tablet bottom bar uses the same pill indicator as the rail. */
   .mobile-nav-btn.active { background: none; border-color: transparent; color: var(--primary); }
-  .mobile-nav-ico { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 28px; border-radius: 14px; transition: background var(--transition); }
   .mobile-nav-btn.active .mobile-nav-ico { background: var(--primary-container); }
   /* The writing tools sit in one row at the usual measure, as before the pill shape. */
   .editor-toolbar .btn { padding: 0 9px; }
@@ -1462,7 +1434,6 @@
   /* One set of states for every control. Hover and press lay a tint of the control's own
      text colour over whatever it already looks like, so a pink button tints pink and a cyan
      tab cyan. The rail and bottom bar show theirs on the pill behind the icon instead. */
-  :root { --tint-hover: 8%; --tint-press: 14%; }
   @media (hover: hover) {
     :is(button, [role="button"], summary):hover:not(:disabled, .rail-btn, .rail-fab, .mobile-nav-btn, .mobile-nav-add, .web-node) {
       background-image: linear-gradient(color-mix(in srgb, currentColor var(--tint-hover), transparent) 0 0);
@@ -1528,7 +1499,6 @@
   }
   /* While typing, the counts give way; the Done button never does. */
   body.kbd-writing .editor-statusbar { padding-inline: var(--sp-3); gap: var(--sp-2); }
-  body.kbd-writing #ed-stat-words { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   body.kbd-writing .editor-statusbar > span:last-child { flex: none; }
 
   /* ==========================================================================
@@ -1582,7 +1552,7 @@
   .sp-stage .ed-starter { display: none; font-family: var(--font-sans); left: calc(var(--in) * 1.5); right: var(--in); top: calc(var(--in) * 1.4); }
   .sp-wrap.is-blank .ed-starter { display: flex; }
 
-  .status-select { padding-inline: 8px 2px; text-overflow: ellipsis; }
+  .status-select { color: var(--tone, var(--text-0)); font-weight: 600; padding-inline: 8px 2px; text-overflow: ellipsis; }
   @media (hover: hover) and (pointer: fine) { .tag-input { font-size: var(--fs-base); } }
 
   /* ==========================================================================
