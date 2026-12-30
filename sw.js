@@ -5,16 +5,16 @@
 // on a plane, on bad hotel wifi, or when the host is down.
 //
 // Strategy:
-//   navigations        network first, falling back to the cached shell, so a reload offline
-//                      still opens the app rather than the browser's error page
-//   same-origin assets stale-while-revalidate: serve the cached copy at once and refresh it
-//                      in the background, so a deploy is picked up on the next visit without
-//                      ever blocking a load
-//   anything else      left alone (Google Drive and the Identity Services scripts must not
+//   Fable's own files  from this version's cache, page and all, so what runs is always one
+//                      version and never a mix of two. A new VERSION is downloaded whole in
+//                      the background, straight from the server (hosts often tell browsers to
+//                      keep files a while), and is used from the next visit
+//   anything else here network first, kept for when there's none
+//   other addresses    left alone (Google Drive and the Identity Services scripts must not
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
-// Bump VERSION to force every client onto a fresh cache.
-const VERSION = 'v52';
+// Bump VERSION with every change, or installed copies won't get it.
+const VERSION = 'v53';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline
@@ -60,7 +60,8 @@ const SHELL = [
 './js/features/web-files.js',
 './js/main.js',
 './js/package.json',
-'./js/connect.js', './js/core/calls.js', './js/core/problems.js', './js/core/ideas.js', './js/ui/menu.js', './js/core/storage.js', './js/core/memory-storage.js', './js/core/documents.js', './js/ui/startup-problem.js',
+'./js/connect.js', './js/core/calls.js', './js/core/problems.js', './js/core/ideas.js', './js/ui/menu.js', './js/core/storage.js',
+'./js/core/tabs.js', './js/core/memory-storage.js', './js/core/documents.js', './js/ui/startup-problem.js',
 './js/ui/actions.js',
 './js/ui/boot.js',
 './js/ui/command-palette.js',
@@ -70,6 +71,8 @@ const SHELL = [
 './js/ui/find-replace.js',
 './js/ui/inspector.js',
 './js/ui/modal.js',
+'./js/ui/open-here.js',
+'./js/ui/other-tab.js',
 './js/ui/passes.js',
 './js/ui/self-check.js',
 './js/ui/static-popovers.js',
@@ -122,8 +125,9 @@ const SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // One missing file shouldn't abort the whole install, so they are added individually.
-    await Promise.all(SHELL.map(url => cache.add(url).catch(() => {})));
+    // All or nothing: if a file can't be fetched, the version in use stays and the browser
+    // tries again on another visit.
+    await cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });
@@ -176,28 +180,19 @@ self.addEventListener('fetch', (event) => {
   }
   if (req.method !== 'GET' || !isSameOrigin(req.url)) return;
 
-  if (req.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(req);
-        const cache = await caches.open(CACHE);
-        cache.put('./index.html', fresh.clone()).catch(() => {});
-        return fresh;
-      } catch (_) {
-        return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
-      }
-    })());
-    return;
-  }
-
+  const url = new URL(req.url), scope = new URL('./', self.location.href);
+  const page = req.mode === 'navigate' && (url.pathname === scope.pathname || url.pathname === `${scope.pathname}index.html`);
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(req);
-    const network = fetch(req).then(res => {
+    const cached = await cache.match(page ? './index.html' : req);
+    if (cached) return cached;
+    try {
+      const res = await fetch(req);
       // Partial and error responses would poison the cache.
-      if (res && res.status === 200 && res.type === 'basic') cache.put(req, res.clone()).catch(() => {});
+      if (res.status === 200 && res.type === 'basic') cache.put(page ? './index.html' : req, res.clone()).catch(() => {});
       return res;
-    }).catch(() => null);
-    return cached || (await network) || Response.error();
+    } catch (_) {
+      return (req.mode === 'navigate' && await cache.match('./index.html')) || Response.error();
+    }
   })());
 });

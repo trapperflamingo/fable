@@ -102,9 +102,11 @@ export function updateInPlaceMetrics(doc) {
 // names out of view to the right.
 function markLinkedOverflow(strip) {
   const check = () => strip.classList.toggle('more', strip.scrollWidth - strip.scrollLeft - strip.clientWidth > 2);
-  if (!strip._moreWired) { strip._moreWired = true; strip.addEventListener('scroll', check, { passive: true }); window.addEventListener('resize', check); }
+  if (!strip._moreWired) { strip._moreWired = true; strip.addEventListener('scroll', check, { passive: true }); }
   requestAnimationFrame(check);
 }
+// One listener for good: one for each strip would keep every page ever opened in memory.
+window.addEventListener('resize', () => { const strip = $('ed-linked-strip'); if (strip) markLinkedOverflow(strip); });
 
 export function renderTome() {
   const cp = currentPass();

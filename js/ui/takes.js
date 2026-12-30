@@ -145,6 +145,7 @@ function draw() {
   list.querySelectorAll('[data-tk-del]').forEach(b => b.onclick = () => deleteTake(getDoc(view.docId), b.dataset.tkDel));
   list.querySelectorAll('[data-tk-rename]').forEach(b => b.onclick = () => {
     const card = b.closest('.tk-card'), strong = card.querySelector('strong');
+    if (!strong) return; // it's being renamed already
     const id = b.dataset.tkRename, d = getDoc(view.docId);
     const old = id === 'current' ? currentTakeName(d) : d.takes.find(t => t.id === id)?.name || '';
     strong.outerHTML = `<input class="input tk-name" maxlength="80" value="${esc(old)}" aria-label="Take name">`;

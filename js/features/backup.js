@@ -2,6 +2,7 @@
 // beat sheets, export presets, project templates, text, lens words, goals and layout
 // (js/core/prefs.js). Older backups without settings restore exactly as before, and older
 // versions of Fable ignore the settings section.
+import { inUse } from '../core/tabs.js';
 import { activate, openProjectsModal, refreshHome } from '../core/calls.js';
 import { FableDB } from '../core/db.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
@@ -168,6 +169,7 @@ export async function restoreProjects(chosen, settings = null, notes = null) {
     const proj = JSON.parse(JSON.stringify(it.project));
     try {
       const existing = mode === 'replace' && it.registryId ? Projects.get(it.registryId) : null;
+      if (existing && await inUse(existing.dbName)) { toast(`“${existing.title}” is open in another tab, so it wasn’t replaced`); continue; }
       if (existing) {
         await FableDB.saveFull(proj, existing.dbName);
         Object.assign(existing, Projects.summarize(proj));

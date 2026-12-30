@@ -1,4 +1,6 @@
 // Multiple projects: switch, create, duplicate, export, delete, manager UI.
+import { openHere } from '../ui/open-here.js';
+import { claim, holds, inUse, release, releaseOthers } from '../core/tabs.js';
 import { leaveHome, refreshHome } from '../core/calls.js';
 import { FableDB, StorageHealth } from '../core/db.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
@@ -35,9 +37,10 @@ export function resetTransientState() {
 
 // Opening a project leaves Home; stay keeps Home up (the open project was replaced under it).
 export async function activate(entry, proj, { stay = false } = {}) {
+  await claim(entry.dbName); // already ours, if it had to be asked for
   // Finish writing the project being left to its file before switching.
   if (Projects.data.activeId !== entry.id) await FileLink.flush();
-  const left = Projects.active(), unused = left && left.id !== entry.id && left.starter && !left.file && isUntouched(S.state);
+  const left = Projects.active(), unused = left && left.id !== entry.id && left.starter && !left.file && holds(left.dbName) && isUntouched(S.state);
   resetTransientState();
   FableDB.useDb(entry.dbName);
   S.state = migrateProjectData(proj);
@@ -48,14 +51,16 @@ export async function activate(entry, proj, { stay = false } = {}) {
   FileLink.onActivated();
   // The blank project Fable starts a new writer with goes once there's a real one.
   if (unused) { await S.saveChain; await FableDB.deleteDb(left.dbName); Projects.remove(left.id); refreshHome(); }
+  await S.saveChain; releaseOthers(entry.dbName);
 }
 
 export async function openProject(id) {
   const entry = Projects.get(id);
   if (!entry || id === Projects.data.activeId) { closeModal(); leaveHome(); return; }
   await flushSaves();
+  if (!await openHere(entry)) return;
   const proj = await FableDB.tryLoad(entry.dbName);
-  if (!proj?.meta) { toast(`Couldn't open "${entry.title}"`); return; }
+  if (!proj?.meta) { release(entry.dbName); toast(`Couldn't open "${entry.title}"`); return; }
   closeModal();
   await activate(entry, proj);
   toast(`Opened "${S.state.meta.title || 'Untitled'}"`);
@@ -95,9 +100,11 @@ export async function exportProject(id) {
 
 export async function deleteProject(id) {
   const entry = Projects.get(id); if (!entry) return;
+  if (await inUse(entry.dbName)) { toast(`“${entry.title}” is open in another tab. Close it there before deleting it.`); return; }
   if (id === Projects.data.activeId) {
     await flushSaves();
-    const next = Projects.list().find(p => p.id !== id);
+    let next = null;
+    for (const p of Projects.list()) if (p.id !== id && !await inUse(p.dbName)) { next = p; break; }
     if (next) {
       const proj = await FableDB.tryLoad(next.dbName);
       // Something has to be open, so if the next one won't open, nothing is deleted.

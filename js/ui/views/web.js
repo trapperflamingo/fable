@@ -86,6 +86,7 @@ export function renderWeb(root) {
   else fit();
   const zoomTo = (z) => look(z, S.webView.cx, S.webView.cy);
   stage.addEventListener('scroll', () => {
+    if (!S.webView) return; // still gliding as another view opens
     if (Math.abs(stage.scrollLeft - placed[0]) < 2 && Math.abs(stage.scrollTop - placed[1]) < 2) return;
     S.webView.cx += (stage.scrollLeft - placed[0]) / S.webZoom; S.webView.cy += (stage.scrollTop - placed[1]) / S.webZoom;
     placed = [stage.scrollLeft, stage.scrollTop]; S.webView.fitted = false;

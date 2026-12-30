@@ -1,4 +1,5 @@
 // Project registry: the list of projects on this device.
+import { holds } from './tabs.js';
 import { untitled } from './craft.js';
 import { logged } from './problems.js';
 import { FableDB, LEGACY_DB } from './db.js';
@@ -51,6 +52,19 @@ export const Projects = {
     this.data.projects = this.data.projects.filter(p => p.id !== id);
     if (this.data.activeId === id) this.data.activeId = null;
     this.write();
+  },
+  // Another tab changed the list. Its version stands, except for the project open here.
+  follow() {
+    const theirs = this.read(); if (!theirs) return;
+    const here = this.active(), mine = here && holds(here.dbName) ? here : null;
+    const had = new Map(this.data.projects.map(p => [p.id, p]));
+    this.data.projects = theirs.projects.filter(p => p.id !== mine?.id).map(p => {
+      const e = had.get(p.id); if (!e) return p;
+      Object.keys(e).forEach(k => { if (!(k in p)) delete e[k]; });
+      return Object.assign(e, p);
+    });
+    if (mine) this.data.projects.push(mine);
+    if (theirs.lastBackupAt > (this.data.lastBackupAt || '')) this.data.lastBackupAt = theirs.lastBackupAt;
   },
   newDbName() { return `fable_proj_${uid('p').slice(2)}`; },
   // Build the registry on first run, or rebuild it if it was lost, from the databases on disk.

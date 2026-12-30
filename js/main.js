@@ -3,7 +3,7 @@ import './connect.js';
 import { FableDB, LEGACY_DB, StorageHealth } from './core/db.js';
 import { ManuscriptIndexer } from './core/indexer.js';
 import { migrateProjectData } from './core/project-factory.js';
-import { Projects } from './core/registry.js';
+import { Projects, REGISTRY_KEY } from './core/registry.js';
 import { S, flushSaves, haltSaving, markDoc, markMeta, savedLabel } from './core/state.js';
 import { inMemory } from './core/storage.js';
 import { $, toast } from './core/dom.js';
@@ -17,9 +17,12 @@ import { bootUI } from './ui/boot.js';
 import { bindGlobalEvents } from './ui/events.js';
 import { applyLayout, initPaneResizers } from './ui/layout.js';
 import { initCalmWriting } from './ui/calm-writing.js';
-import { loadLibrary, onLibraryError } from './core/prefs.js';
+import { followPrefs, loadLibrary, onLibraryError } from './core/prefs.js';
 import { renderStaticPopovers } from './ui/static-popovers.js';
+import { lastHere, showInUse, takeRequest } from './ui/other-tab.js';
 import { showMemoryNotice, showUnreadable } from './ui/startup-problem.js';
+import { claim, takeOver } from './core/tabs.js';
+import { redrawHome } from './core/calls.js';
 import { offerTourOnce } from './ui/tour.js';
 
 // The open project, with a second try, because a database can be briefly out of reach just
@@ -47,18 +50,27 @@ window.addEventListener('beforeunload', () => { void flushSaves(); });
 document.addEventListener('DOMContentLoaded', async () => {
   // Home covers the studio from the first moment, unless Fable was opened for a purpose or
   // the writer has asked for their last project.
-  const action = launchAction(), home = action ? action === 'note' : opensHome();
+  const action = launchAction(), take = takeRequest(), home = action ? action === 'note' : take ? take.home : opensHome();
   if (home) coverWithHome();
   renderStaticPopovers();
   applyLayout(); initPaneResizers(); initCalmWriting();
   bindGlobalEvents();
   await Projects.ensure();
+  window.addEventListener('storage', (e) => { if (e.key === REGISTRY_KEY) { Projects.follow(); redrawHome(); } });
+  followPrefs(applyLayout);
   // Templates and presets, from their own database, before anything lists them.
   await loadLibrary();
   onLibraryError(() => toast('Couldn’t save your templates and presets: this device’s storage may be full'));
   if (await loadNotes()) await takeStash();
   else toast('Couldn’t read your loose notes. They’re still on this device: reload to try again.');
-  const entry = Projects.active();
+  let entry = Projects.active();
+  if (entry && take?.db === entry.dbName) await takeOver(entry.dbName);
+  else if (entry && !await claim(entry.dbName)) {
+    // With a different project in each tab, reloading one brings back its own.
+    const own = lastHere();
+    if (own && own.id !== entry.id && await claim(own.dbName)) { entry = own; Projects.data.activeId = own.id; }
+    else { showInUse(entry); document.documentElement.dataset.ready = ''; return; }
+  }
   if (entry) {
     const loaded = await openLast(entry);
     // Stop here: carrying on would show an empty project and save it over the writer's work.
@@ -68,6 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     else await saveNew();
   } else {
     // First run: a blank project to write in, which goes if it's never used (projects.js).
+    await claim(LEGACY_DB);
     FableDB.useDb(LEGACY_DB);
     await saveNew();
     const starter = Projects.add(LEGACY_DB, S.state); starter.starter = true;

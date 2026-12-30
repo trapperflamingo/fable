@@ -3,6 +3,8 @@
 // change is saved to it automatically, and changes made elsewhere (another computer through
 // Dropbox or iCloud, or another app) are picked up. When both sides changed, nothing is
 // thrown away: the version that loses is saved as a "conflicted copy" next to the file.
+import { openHere } from '../ui/open-here.js';
+import { holds, release } from '../core/tabs.js';
 import { logged } from '../core/problems.js';
 import { activate, createProject, leaveHome, projectSaved } from '../core/calls.js';
 import { FableDB } from '../core/db.js';
@@ -89,7 +91,8 @@ export const FileLink = {
   issue: null, // { entryId, kind: 'missing' | 'conflict' | 'error', message, theirs }
   lastToast: null,
 
-  active() { const e = Projects.active(); return e && e.file && e.file.path ? e : null; },
+  // Not while another tab has the project: this one's copy is out of date.
+  active() { const e = Projects.active(); return e && e.file && e.file.path && holds(e.dbName) ? e : null; },
   issueFor(e) { return e && this.issue && this.issue.entryId === e.id ? this.issue : null; },
   setIssue(e, issue) { this.issue = issue ? { entryId: e.id, ...issue } : null; renderFileChip(); },
   findLinked(p) { return Projects.data.projects.find(e => e.file && samePath(e.file.path, p, platform())) || null; },
@@ -269,8 +272,9 @@ async function openFromRead(r) {
     closeModal();
     if (linked.id === Projects.data.activeId) { leaveHome(); await FileLink.sync(); toast(`${name} is already open`); return; }
     await flushSaves();
+    if (!await openHere(linked)) return;
     const proj = await FableDB.tryLoad(linked.dbName);
-    if (!proj?.meta) { toast(`Couldn't open "${linked.title}"`); return; }
+    if (!proj?.meta) { release(linked.dbName); toast(`Couldn't open "${linked.title}"`); return; }
     await activate(linked, proj); // checks the file for newer changes
     toast(`Opened ${name}`);
     return;

@@ -190,7 +190,17 @@ export function contdFlags(blocks) {
   return flags;
 }
 
+// Measured once for each element, and again only if its text or kind changes: a whole script
+// is laid out several times a second while typing.
+const measured = new WeakMap();
 export function blockLines(b, contd = false) {
+  const was = measured.get(b);
+  if (was && was.x === b.x && was.t === b.t && was.contd === contd) return was.n;
+  const n = countLines(b, contd);
+  measured.set(b, { x: b.x, t: b.t, contd, n });
+  return n;
+}
+function countLines(b, contd) {
   const m = METRICS[b.t] || METRICS.action;
   const text = b.t === 'paren' ? `(${b.x || ''})` : b.t === 'character' && contd ? `${b.x || ''} (CONT'D)` : b.x;
   return wrapCount(text, m.width);
@@ -354,6 +364,14 @@ export function formatRuntime(minutes) {
 // markers, so lines are counted, and pages split, on what's on the page. src keeps the
 // markers, for styling it.
 const printed = (b) => { const src = stripLinks(b.x); return { ...b, x: stripEmphasis(src).text, src }; };
+// Each scene's elements and length, kept until its text changes. Read them, don't alter them.
+const scenes = new Map(); // document id → { text, blocks, eighths }
+function sceneOf(doc) {
+  let s = scenes.get(doc.id);
+  if (!s || s.text !== doc.content) { s = { text: doc.content, blocks: parseFountain(doc.content).map(b => ({ ...printed(b), doc: doc.id })), eighths: null }; scenes.set(doc.id, s); }
+  return s;
+}
+function sceneEighths(doc) { const s = sceneOf(doc); return s.eighths ??= eighthsOf(s.blocks); }
 export const PRINTS_ACTS = (fmt) => fmt === 'tv60' || fmt === 'tv30';
 export function scriptSequence(items, fmt) {
   const out = [];
@@ -364,9 +382,9 @@ export function scriptSequence(items, fmt) {
       pending = PRINTS_ACTS(fmt) && String(it.doc.title || '').trim() ? { t: 'act', x: String(it.doc.title).trim().toUpperCase(), brk: true, folder: it.doc.id } : null;
       return;
     }
-    const blocks = parseFountain(it.doc.content);
+    const { blocks } = sceneOf(it.doc);
     if (blocks.length && pending) { out.push(pending); pending = null; }
-    blocks.forEach(b => out.push({ ...printed(b), doc: it.doc.id }));
+    blocks.forEach(b => out.push(b));
   });
   return out;
 }
@@ -384,6 +402,9 @@ export function scriptTotals(items, isAV, fmt) {
   const r = paginate(seq);
   const firstPage = {};
   seq.forEach((b, i) => { if (b.doc && firstPage[b.doc] == null) firstPage[b.doc] = r.pos[i].page + 1; });
-  const per = docs.map(d => ({ id: d.id, startPage: firstPage[d.id] || null, eighths: eighthsOf(parseFountain(d.content).map(printed)) }));
+  const per = docs.map(d => ({ id: d.id, startPage: firstPage[d.id] || null, eighths: sceneEighths(d) }));
+  // Scenes that have gone, or belong to a project no longer open.
+  const ids = new Set(docs.map(d => d.id));
+  scenes.forEach((_, id) => { if (!ids.has(id)) scenes.delete(id); });
   return { av: false, pages: r.pages, minutes: r.pages, per, seq, layout: r };
 }

@@ -1,4 +1,5 @@
 // Automatic backups to a chosen folder (desktop app only).
+import { holds } from '../core/tabs.js';
 import { logged } from '../core/problems.js';
 import { dataChanged } from '../core/calls.js';
 import { $, toast } from '../core/dom.js';
@@ -38,7 +39,8 @@ export const AutoBackup = {
     if (this.hasFolder && !st.folder) return false;
     return !st.lastAt || Date.now() - Date.parse(st.lastAt) >= st.intervalMin * 60000;
   },
-  async tick() { if (this.isDue()) await this.run(); },
+  // A tab that has handed its project over has an old copy of it, so the other one backs up.
+  async tick() { if (this.isDue() && holds(Projects.active()?.dbName)) await this.run(); },
   notifyError(err) {
     if (this.lastShownError === err) return;
     this.lastShownError = err;

@@ -21,13 +21,15 @@ export function openFindModal() {
         <div id="fr-res" class="flex flex-col gap-1 overflow-y-auto"></div>
       </div>`);
   const run = async () => {
+    if (!$('fr-q')) return; // closed before the search began
     const q = $('fr-q').value;
     if (!q) { $('fr-res').innerHTML = '<div class="muted">Type to search across all documents off-thread…</div>'; return; }
     try {
       const hits = await SearchWorker.search(S.state.documents, q, $('fr-cs').checked, $('fr-rx').checked, S.state.meta.id);
+      if (!$('fr-res')) return; // or before it ended
       $('fr-res').innerHTML = hits.length ? hits.slice(0, 80).map(h => `<button class="card text-left p-2 bg-0" data-hd="${h.docId}" data-hi="${h.index}" data-hl="${h.length}"><strong class="cyan fs-sm">${esc(h.docTitle)}</strong><div class="text-1 truncate fs-sm">${esc(h.snippet)}</div></button>`).join('') : '<div class="muted">No matches.</div>';
       $('fr-res').querySelectorAll('[data-hd]').forEach(b => b.onclick = () => { closeModal(); jumpToOffset(b.dataset.hd, parseInt(b.dataset.hi, 10), parseInt(b.dataset.hl, 10)); });
-    } catch (err) { $('fr-res').innerHTML = `<div class="pink">${esc(err.message)}</div>`; }
+    } catch (err) { if ($('fr-res')) $('fr-res').innerHTML = `<div class="pink">${esc(err.message)}</div>`; }
   };
   // Coalesce fast typing into one search rather than one per character.
   let typeTimer = null;

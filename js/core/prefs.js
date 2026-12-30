@@ -19,7 +19,7 @@
 // of the app. Unknown keys are dropped; out-of-range numbers are clamped.
 import { logged } from './problems.js';
 import { FONTS, TYPE_DEFAULTS, TYPE_DEFAULTS_KEY, typographyOf } from './customize.js';
-import { local, transact } from './storage.js';
+import { inMemory, local, transact } from './storage.js';
 
 export const PREFS_KEY = 'fable_prefs_v1';
 export const PREFS_VERSION = 1;
@@ -271,10 +271,17 @@ const libErrorListeners = new Set();
 export const onLibraryError = (fn) => { libErrorListeners.add(fn); return () => libErrorListeners.delete(fn); };
 // Writes queue one after another, so an older write can't land after a newer one.
 let libQueue = Promise.resolve(true);
+// What's stored, as this tab last knew it. Only a real change is written, so changing the
+// layout in one tab can't undo a template added in another.
+let libStored = '';
+const libChannel = !inMemory && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('fable-library') : null;
 export function saveLibrary() {
   if (!libraryLoaded) return Promise.resolve(false);
-  const snapshot = JSON.parse(JSON.stringify(prefs().library));
-  libQueue = libQueue.catch(() => { /* reported when it failed */ }).then(() => libPut(snapshot)).catch(err => { libErrorListeners.forEach(fn => fn(err)); return false; });
+  const text = JSON.stringify(prefs().library);
+  if (text === libStored) return libQueue;
+  libStored = text;
+  const snapshot = JSON.parse(text);
+  libQueue = libQueue.catch(() => { /* reported when it failed */ }).then(() => libPut(snapshot)).then(() => { libChannel?.postMessage('changed'); return true; }).catch(err => { libStored = ''; libErrorListeners.forEach(fn => fn(err)); return false; });
   return libQueue;
 }
 // Reads the library into memory. If the database can't be opened (a private window in some
@@ -286,6 +293,7 @@ export async function loadLibrary() {
     if (stored) p.library = cleanLibrary(stored);
     else if (p._lsLibrary) await libPut(JSON.parse(JSON.stringify(p.library)));
     libraryLoaded = true;
+    libStored = JSON.stringify(p.library);
     delete p._lsLibrary;
     writeLocal(); // drops the old copy from local storage now that it's carried over
   } catch (err) {
@@ -295,6 +303,20 @@ export async function loadLibrary() {
   return libraryLoaded;
 }
 export const libraryInDatabase = () => libraryLoaded;
+
+// Takes in settings changed in another tab, then runs then().
+export function followPrefs(then) {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== PREFS_KEY || !e.newValue || !libraryLoaded) return;
+    try { cache = { ...cleanPrefs(JSON.parse(e.newValue)), library: prefs().library }; } catch (_) { return; /* damaged: keep ours */ }
+    then();
+  });
+  if (libChannel) libChannel.onmessage = async () => {
+    if (!libraryLoaded) return;
+    try { const v = await libGet(); if (v) { prefs().library = cleanLibrary(v); libStored = JSON.stringify(prefs().library); } }
+    catch (err) { logged('couldn’t take in templates from another tab')(err); }
+  };
+}
 
 function writeLocal() {
   const p = prefs();

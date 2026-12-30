@@ -1,5 +1,6 @@
 // Loose notes on screen: the box and latest notes on Home, and sending notes to a project or
 // starting one from a note. The page that lists them all is ui/notes-page.js.
+import { claim, inUse, release } from '../core/tabs.js';
 import { IDEA_MAX_CHARS, INBOX_MAX, titleFromIdea } from '../core/ideas.js';
 import { openNotesPage } from '../core/calls.js';
 import { craftOf, untitled } from '../core/craft.js';
@@ -142,15 +143,17 @@ async function changeProject(pid, change) {
     ManuscriptIndexer.indexAll(S.state.documents); refreshAll();
     return true;
   }
-  const entry = Projects.get(pid); if (!entry) return false;
-  const raw = await FableDB.tryLoad(entry.dbName); if (!raw?.meta) return false;
-  const proj = migrateProjectData(raw);
-  change(proj, false);
-  await FableDB.saveFull(proj, entry.dbName);
-  Object.assign(entry, Projects.summarize(proj));
-  if (entry.file) entry.file.dirty = true; // a linked file catches up when the project is next open
-  Projects.write();
-  return true;
+  const entry = Projects.get(pid); if (!entry || !await claim(entry.dbName)) return false;
+  try {
+    const raw = await FableDB.tryLoad(entry.dbName); if (!raw?.meta) return false;
+    const proj = migrateProjectData(raw);
+    change(proj, false);
+    await FableDB.saveFull(proj, entry.dbName);
+    Object.assign(entry, Projects.summarize(proj));
+    if (entry.file) entry.file.dirty = true; // a linked file catches up when the project is next open
+    Projects.write();
+    return true;
+  } finally { release(entry.dbName); }
 }
 
 // Sends notes to a project in one go: all of them or, if something's in the way, none.
@@ -161,6 +164,7 @@ export async function sendNotes(notes, pid, kind, place = prefs().layout.noteIn)
   const long = kind === 'idea' ? notes.filter(n => n.text.trim().length > IDEA_MAX_CHARS).length : 0;
   if (long) return { ok: false, error: notes.length === 1 ? 'That’s too long for the Idea Inbox. Send it as a scene or a research note.' : `${long} of these ${long === 1 ? 'is' : 'are'} too long for the Idea Inbox. Send them as scenes or research notes.` };
   const made = notes.map(n => ({ id: uid(kind), text: n.text.trim(), createdAt: n.createdAt })), ids = new Set(made.map(m => m.id));
+  if (await inUse(entry.dbName)) return { ok: false, error: `“${entry.title}” is open in another tab. Send it from there, or close that tab first.` };
   let room = INBOX_MAX;
   try {
     const ok = await changeProject(pid, (proj, open) => {
@@ -187,7 +191,7 @@ export async function sendNotes(notes, pid, kind, place = prefs().layout.noteIn)
       proj.documents = proj.documents.filter(d => !ids.has(d.id));
       if (ids.has(proj.meta.activeDocId)) proj.meta.activeDocId = proj.documents.find(d => !d.deleted && d.type !== 'folder')?.id || null;
       return { gone: [...ids], meta: true };
-    }).catch(() => toast('Couldn’t take that back out of the project'))
+    }).catch(() => false).then(ok => { if (!ok) toast('Couldn’t take that back out of the project'); })
   };
 }
 
