@@ -237,7 +237,7 @@ function sectionsHtml() {
   const list = noteSections(S.state.meta);
   const count = (key) => docs().filter(d => d.category === key && d.type !== 'folder').length;
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Book sections</div><div class="cz-hint">Where notes live. Anything in a section can be linked with [[double brackets]]; tick “Track” to follow it in Who Appears Where.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Sections</div><div class="cz-hint">Where notes live in ${craftOf(S.state.meta.projectType).thePane}. Anything in a section can be linked with [[double brackets]]; tick “Track” to follow it in Who Appears Where.</div></div>
         <button class="btn btn-cyan btn-sm" id="cz-add-sec">+ Section</button></div>
       <div class="cz-list">${list.map((sec, i) => `<div class="cz-field">
           <div class="cz-row">

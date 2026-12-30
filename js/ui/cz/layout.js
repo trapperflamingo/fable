@@ -1,10 +1,12 @@
 // Customize › Layout: everything about how the app is arranged on this device. Pane widths,
 // the view projects open on, which buttons show, the phone's tabs, keyboard shortcuts,
 // saved sound mixes and the dictation language.
+import { craftOf } from '../../core/craft.js';
 import { $, toast } from '../../core/dom.js';
 import {
   DICTATION_LANGS, LAYOUT_DEFAULTS, PANE_LIMITS, PHONE_TABS, TOP_BUTTONS, VIEWS, WRITING_TOOLS, cleanLayout, cleanSoundMix, isCombo, prefs, savePrefs
 } from '../../core/prefs.js';
+import { S } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
 import { ACTIONS, RESERVED, capture, comboFor, comboOf, keysHtml, ownerOf, resetCombos, setCombo } from '../keymap.js';
 import { applyLayout } from '../layout.js';
@@ -27,7 +29,7 @@ export function layoutHtml() {
   const actions = ACTIONS.filter(a => !a.needsFiles || FileLink.available);
   return `<section class="cz-sec cz-sliders">
       <div class="cz-title">Pane widths</div>
-      ${slider('tome', 'Book')}${slider('inspector', 'Inspector')}
+      ${slider('book', craftOf(S.state.meta.projectType).pane)}${slider('inspector', 'Inspector')}
       <div class="cz-hint">You can also drag the inner edge of either pane. Double-click the edge to put it back. On tablets and phones the panes slide in at their own width.</div>
     </section>
     <section class="cz-sec">

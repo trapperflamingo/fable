@@ -44,8 +44,8 @@ export function toggleTomePane() {
     syncDrawerScrim();
     return;
   }
-  S.state.meta.settings.showTome = S.state.meta.settings.showTome === false;
-  tome.classList.toggle('hidden', !S.state.meta.settings.showTome);
+  S.state.meta.settings.showBook = S.state.meta.settings.showBook === false;
+  tome.classList.toggle('hidden', !S.state.meta.settings.showBook);
   markMeta();
 }
 
@@ -93,6 +93,10 @@ export function jumpToOffset(docId, start, len) {
 // project changes, since a poetry collection adds Poems where a novel adds Scenes.
 export function relabelForCraft() {
   const c = craftOf(S.state.meta.projectType);
+  $('pane-name').textContent = c.pane;
+  const toggle = $('btn-toggle-tome');
+  toggle.title = `Toggle ${c.pane}`; toggle.setAttribute('aria-label', toggle.title);
+  document.querySelector('.pane-resizer-book')?.setAttribute('aria-label', `Resize ${c.thePane}`);
   const folder = $('btn-add-folder');
   if (folder) { folder.title = `New ${c.folderNoun}`; }
   const railNew = $('rail-new');

@@ -175,7 +175,7 @@ export const PHONE_TABS = {
   editor: ['Write', 'pen'], corkboard: ['Cards', 'cards'], plan: ['Plan', 'list'], analytics: ['Stats', 'chart'],
   outliner: ['Outline', 'notebook'], plotgrid: ['Plot', 'grid'], timeline: ['Timeline', 'clock'], web: ['Web', 'network']
 };
-export const PANE_LIMITS = { tome: [200, 420], inspector: [260, 480] };
+export const PANE_LIMITS = { book: [200, 420], inspector: [260, 480] };
 export const TOP_BUTTONS = { 'btn-cmd': '⌘K Command palette', 'btn-find': 'Find', 'btn-beats': '✦ Story beats', 'btn-sprint': 'Sprint timer', 'btn-sound': 'Soundscapes', 'btn-zen': 'Zen' };
 export const WRITING_TOOLS = { typewriter: 'Typewriter', focus: 'Focus', dialogue: 'Dialogue', lenses: 'Lenses', preview: 'Preview', comment: '+ Comment', read: 'Read Aloud', split: 'Split' };
 export const DICTATION_LANGS = {
@@ -185,7 +185,7 @@ export const DICTATION_LANGS = {
 };
 export const SOUND_KEYS = ['rain', 'ocean', 'synth'];
 export const LAYOUT_DEFAULTS = {
-  paneWidths: { tome: 256, inspector: 300 }, startView: 'last', hiddenTop: [], hiddenTools: [],
+  paneWidths: { book: 256, inspector: 300 }, startView: 'last', hiddenTop: [], hiddenTools: [],
   phoneTabs: ['editor', 'corkboard', 'plan', 'analytics'], shortcuts: {}, soundMixes: [], dictationLang: 'auto',
   closedGroups: [], inspector: {}, calm: false, openTo: 'home', noteIn: 'synopsis', noteSort: 'edited'
 };
@@ -214,7 +214,8 @@ export function cleanLayout(l) {
     SHORTCUT_IDS.forEach(id => { const c = v.shortcuts[id]; if ((c === '' || isCombo(c)) && !(c && used.has(c))) { shortcuts[id] = c; if (c) used.add(c); } });
   }
   return {
-    paneWidths: { tome: int(pw.tome, PANE_LIMITS.tome, 256), inspector: int(pw.inspector, PANE_LIMITS.inspector, 300) },
+    // The left pane's width was saved as "tome" until v50, and still is in older backups and settings files.
+    paneWidths: { book: int(pw.book ?? pw.tome, PANE_LIMITS.book, 256), inspector: int(pw.inspector, PANE_LIMITS.inspector, 300) },
     startView: v.startView === 'last' || VIEWS[v.startView] ? v.startView : 'last',
     hiddenTop: [...new Set(Array.isArray(v.hiddenTop) ? v.hiddenTop.filter(k => TOP_BUTTONS[k]) : [])],
     hiddenTools: [...new Set(Array.isArray(v.hiddenTools) ? v.hiddenTools.filter(k => WRITING_TOOLS[k]) : [])],

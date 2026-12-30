@@ -34,7 +34,7 @@ export function createBlankProject(projectType = DEFAULT_CRAFT, { scriptFormat }
       ],
       settings: {
         theme: 'vice-night', font: 'serif', fontSize: 'md',
-        showTome: true,
+        showBook: true,
         typewriter: false, focusMode: 'off', dialogueMode: 'off',
         markdownPreview: false, splitScreen: false, secondaryDocId: null,
         lenses: { adverbs: false, passive: false, filterWords: false, echoWords: false, wikiLinks: true }
@@ -73,10 +73,11 @@ export function migrateProjectData(proj) {
   // Projects written before craft existed were built as novels, so that is what they are.
   if (!isCraft(proj.meta.projectType)) proj.meta.projectType = DEFAULT_CRAFT;
   const s = proj.meta.settings;
-  if (typeof s.showBinder === 'boolean' && typeof s.showTome !== 'boolean') {
-    s.showTome = s.showBinder;
-  }
-  if ('showBinder' in s) delete s.showBinder;
-  if (typeof s.showTome !== 'boolean') s.showTome = true;
+  // Whether the left pane is open. It was called the Tome until v50, and the Binder before that.
+  ['showTome', 'showBinder'].forEach(old => {
+    if (typeof s.showBook !== 'boolean' && typeof s[old] === 'boolean') s.showBook = s[old];
+    delete s[old];
+  });
+  if (typeof s.showBook !== 'boolean') s.showBook = true;
   return proj;
 }

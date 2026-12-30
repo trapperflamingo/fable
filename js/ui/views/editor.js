@@ -57,7 +57,7 @@ export function renderEditor(root) {
     return;
   }
 
-  if (!doc) { root.innerHTML = '<div class="view-scroll muted">Select or create a scene in the Book.</div>'; return; }
+  if (!doc) { root.innerHTML = `<div class="view-scroll muted">Select or create a ${craftOf(S.state.meta.projectType).docNoun.toLowerCase()} in ${craftOf(S.state.meta.projectType).thePane}.</div>`; return; }
   // Lenses the craft doesn't support are forced off here rather than rewritten in storage,
   // so switching a novel to poetry stops running the prose lenses and switching back
   // restores whatever was on before.

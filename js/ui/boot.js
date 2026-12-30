@@ -50,7 +50,7 @@ export function bootUI() {
     $('inspector-pane').classList.add('hidden');
     syncDrawerScrim();
   } else {
-    $('tome-pane').classList.toggle('hidden', S.state.meta.settings.showTome === false);
+    $('tome-pane').classList.toggle('hidden', S.state.meta.settings.showBook === false);
     applyInspector();
   }
   relabelForCraft();

@@ -347,7 +347,7 @@ export function bindGlobalEvents() {
     if (!isCompactViewport()) {
       document.body.classList.remove('kbd-open');
       if (shell) shell.style.height = '';
-      $('tome-pane').classList.toggle('hidden', S.state.meta.settings.showTome === false);
+      $('tome-pane').classList.toggle('hidden', S.state.meta.settings.showBook === false);
       applyInspector();
       $('drawer-scrim').classList.add('hidden');
     } else {

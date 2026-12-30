@@ -22,7 +22,9 @@ export const CRAFTS = {
     unit: 'words', unitOne: 'word', unitShort: 'w',
     countBy: 'words',
     goal: 60000, daily: 1000,
-    // Vocabulary used across the Book, Corkboard and dialogs.
+    // The left pane's name: in its heading, and in a sentence ("in the Book", "in Poems").
+    pane: 'Book', thePane: 'the Book',
+    // Vocabulary used across that pane, the Corkboard and dialogs.
     docNoun: 'Scene', docPlural: 'Scenes', folderNoun: 'Chapter', folderPlural: 'Chapters',
     newDocTitle: 'Untitled Scene', newFolderTitle: 'New Chapter',
     // Which prose lenses make sense here. Ones left out can't be switched on, and are
@@ -45,6 +47,7 @@ export const CRAFTS = {
     unit: 'lines', unitOne: 'line', unitShort: 'ln',
     countBy: 'lines',
     goal: 400, daily: 12,
+    pane: 'Poems', thePane: 'Poems',
     docNoun: 'Poem', docPlural: 'Poems', folderNoun: 'Section', folderPlural: 'Sections',
     newDocTitle: 'Untitled Poem', newFolderTitle: 'New Section',
     // Adverbs, passive voice and sentence length are tools of prose. Verse breaks all three
@@ -64,6 +67,7 @@ export const CRAFTS = {
     unit: 'lines', unitOne: 'line', unitShort: 'ln',
     countBy: 'lines',
     goal: 200, daily: 8,
+    pane: 'Songs', thePane: 'Songs',
     docNoun: 'Song', docPlural: 'Songs', folderNoun: 'Set', folderPlural: 'Sets',
     newDocTitle: 'Untitled Song', newFolderTitle: 'New Set',
     lenses: ['echoWords', 'watchWords', 'wikiLinks'],
@@ -85,6 +89,7 @@ export const CRAFTS = {
     unit: 'words', unitOne: 'word', unitShort: 'w',
     countBy: 'words',
     goal: 20000, daily: 750,
+    pane: 'Script', thePane: 'the Script',
     docNoun: 'Scene', docPlural: 'Scenes', folderNoun: 'Act', folderPlural: 'Acts',
     newDocTitle: 'Untitled Scene', newFolderTitle: 'New Act',
     lenses: ['wikiLinks'],

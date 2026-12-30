@@ -882,7 +882,7 @@
   .snd-mix:hover { border-color: var(--cyan); color: var(--cyan); }
   /* Pane resize handles: a thin strip on each pane's inner edge, shown on hover or focus. */
   .pane-resizer { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 5; cursor: col-resize; touch-action: none; }
-  .pane-resizer-tome { right: -4px; }
+  .pane-resizer-book { right: -4px; }
   .pane-resizer-inspector { left: -4px; }
   .pane-resizer::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background 120ms; }
   .pane-resizer:hover::after, .pane-resizer:focus-visible::after, body.is-resizing .pane-resizer::after { background: var(--cyan); }
@@ -1433,7 +1433,7 @@
     .workspace-pane { border-radius: var(--radius-pane); }
     .tome-pane > :first-child { border-bottom: 0; padding-top: 10px; }
     .inspector-pane > .tab-bar { margin: 12px 12px 4px; }
-    .pane-resizer-tome { right: -10px; }
+    .pane-resizer-book { right: -10px; }
     .pane-resizer-inspector { left: -10px; }
     /* Find reads as a search field. */
     .btn.find-pill { height: 40px; min-width: 230px; padding: 0 16px 0 14px; gap: 10px; justify-content: flex-start; color: var(--text-2); background: var(--bg-2); border-color: var(--border); }
@@ -1448,7 +1448,7 @@
     .nav-rail .rail-btn.tab-btn { width: 60px; font-size: var(--fs-xs); }
     .rail-ind { width: 44px; }
     .rail-fab { width: 48px; height: 48px; border-radius: 14px; }
-    .pane-resizer-tome { right: -8px; }
+    .pane-resizer-book { right: -8px; }
     .pane-resizer-inspector { left: -8px; }
     .btn.find-pill { min-width: 150px; }
     .find-more { display: none; }
