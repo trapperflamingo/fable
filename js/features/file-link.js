@@ -59,7 +59,7 @@ export function desktopRouter(local, drive) {
 const platform = () => (typeof window !== 'undefined' && window.fableDesktop?.platform) || '';
 const SAVE_DELAY = 1200;
 const CHECK_EVERY = 15000;
-const DEFAULT_TITLE = 'Fable — Vice City Editorial Studio';
+const DEFAULT_TITLE = 'Fable';
 const NOT_HERE = 'Chrome, Edge, and the Fable desktop app';
 
 export const FileLink = {
