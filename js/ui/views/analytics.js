@@ -65,7 +65,7 @@ export function continuityIssues() {
         issues.push({ kind: 'pov', docId: d.id, text: `“${d.title}” is told from ${d.pov}'s point of view, but ${d.pov} is never named in it.` });
       }
     } else if (usesPov && words) {
-      issues.push({ kind: 'pov-missing', docId: d.id, text: `“${d.title}” has no point of view set, while the rest of the ${craftOf(S.state.meta.projectType).work.toLowerCase()} does.` });
+      issues.push({ kind: 'pov-missing', docId: d.id, text: `“${d.title}” has no point of view set, while the other ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} do.` });
     }
 
     // Status says it has been written; the page says otherwise.
@@ -405,7 +405,7 @@ function renderCraft(panel, { c, scenes, totalW, field }) {
       <div class="card">
         <div class="flex justify-between items-center wrap gap-2 mb-1">
           <strong>Most-Used Words</strong>
-          <span class="muted fs-sm">Across the whole ${craftOf(S.state.meta.projectType).work.toLowerCase()} · common words excluded</span>
+          <span class="muted fs-sm">Across all ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} · common words excluded</span>
         </div>
         <div class="muted fs-sm mb-3">Select a word to find every use of it.</div>
         ${freq.top.length ? `<div class="freq-list">${freq.top.map(w => `

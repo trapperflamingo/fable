@@ -24,7 +24,8 @@ export const CRAFTS = {
     goal: 60000, daily: 1000,
     // The left pane's name: in its heading, and in a sentence ("in the Book", "in Poems").
     pane: 'Book', thePane: 'the Book',
-    // The writing itself: its heading in the pane, and what the whole thing is called.
+    // The writing itself: its heading in the pane, and what the whole thing is called. "Lyrics"
+    // is plural, so write sentences that suit both: "the lyrics", never "a" or "this".
     section: 'Manuscript', work: 'Manuscript',
     // Vocabulary used across that pane, the Corkboard and dialogs.
     docNoun: 'Scene', docPlural: 'Scenes', folderNoun: 'Chapter', folderPlural: 'Chapters',
@@ -71,7 +72,7 @@ export const CRAFTS = {
     countBy: 'lines',
     goal: 200, daily: 8,
     pane: 'Songs', thePane: 'Songs',
-    section: 'Songbook', work: 'Songbook',
+    section: 'Lyrics', work: 'Lyrics',
     docNoun: 'Song', docPlural: 'Songs', folderNoun: 'Set', folderPlural: 'Sets',
     newDocTitle: 'Untitled Song', newFolderTitle: 'New Set',
     lenses: ['echoWords', 'watchWords', 'wikiLinks'],
@@ -135,7 +136,7 @@ export function craftOf(type) {
 
 // What a project is called until the writer names it, and whether a title is one of those.
 export const untitled = (type) => `Untitled ${craftOf(type).work}`;
-export const isUntitled = (title) => !title || Object.keys(CRAFTS).some(k => untitled(k) === title);
+export const isUntitled = (title) => !title || title === 'Untitled Songbook' /* v51 */ || Object.keys(CRAFTS).some(k => untitled(k) === title);
 
 export function isCraft(type) {
   return Object.prototype.hasOwnProperty.call(CRAFTS, type);

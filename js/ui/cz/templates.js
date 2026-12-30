@@ -49,7 +49,7 @@ export function templatesHtml() {
       <label class="flex flex-col gap-1"><span class="label-xs">Beats, one per line: Name — what happens</span>
         <textarea id="bs-beats" class="textarea mono cz-beats" rows="9" placeholder="The Body — Open on the crime, or the moment before it.\nThe Sleuth Engages — Why this case, why now?">${esc(editing.text)}</textarea></label>
       <div class="flex wrap gap-2 items-center">
-        <button class="btn btn-surface btn-sm" id="bs-outline">Fill from this ${craftOf(S.state.meta.projectType).work.toLowerCase()}’s outline</button>
+        <button class="btn btn-surface btn-sm" id="bs-outline">Fill from this project’s outline</button>
         ${editing.id ? '' : `<span class="cz-hint">Keep it for</span>${seg('Keep it for', editing.home, [['all', 'All my projects'], ['project', 'Just this project']], 'data-bs-home')}`}
       </div>
       <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="bs-cancel">Cancel</button><button class="btn btn-pink" id="bs-save">${editing.id ? 'Save Changes' : 'Add Beat Sheet'}</button></div>
@@ -126,7 +126,7 @@ export function bindTemplates(body, ctx) {
     body.querySelectorAll('[data-bs-home]').forEach(b => b.onclick = () => { keep(); editing.home = b.dataset.bsHome; ctx.redraw(); });
     $('bs-outline').onclick = () => {
       const beats = beatsFromOutline();
-      if (!beats.length) { toast(`This ${craftOf(S.state.meta.projectType).work.toLowerCase()} has no ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} yet`); return; }
+      if (!beats.length) { toast(`There are no ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} yet`); return; }
       keep(); editing.text = beatsToText(beats);
       if (!editing.name) editing.name = `${meta.title || 'My'} structure`.slice(0, 60);
       ctx.redraw();

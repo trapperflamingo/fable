@@ -39,7 +39,7 @@ export function lensesHtml() {
           <span class="cz-count mono" title="Times in the ${craftOf(S.state.meta.projectType).work.toLowerCase()}">${counts.get(w.word) || 0}</span>
           <button class="del-btn cz-del" data-lw-del="${i}" aria-label="Stop watching ${esc(w.word)}">✕</button>
         </div>`).join('') : '<div class="muted fs-sm">No words yet.</div>'}</div>
-      ${lp.watchWords.length ? `<div class="cz-hint">${lp.watchWords.length} of ${WATCH_MAX}. The number is how often each appears in this ${craftOf(S.state.meta.projectType).work.toLowerCase()}.</div>` : ''}
+      ${lp.watchWords.length ? `<div class="cz-hint">${lp.watchWords.length} of ${WATCH_MAX}. The number is how often each appears in the ${craftOf(S.state.meta.projectType).work.toLowerCase()}.</div>` : ''}
     </section>
     <section class="cz-sec cz-sliders">
       <label class="cz-slider"><span class="cz-slider-head"><span>Echo Words distance</span><span class="mono cyan" id="lw-echo-v">${lp.echoDistance} words</span></span>

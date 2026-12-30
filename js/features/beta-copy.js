@@ -85,7 +85,7 @@ export function openBetaReadersModal() {
     <div class="modal-body flex flex-col gap-3">
       <div class="card bg-0 p-3 flex flex-col gap-2">
         <div class="font-semibold">Make a reader copy</div>
-        <div class="muted fs-sm">One file of the whole ${craftOf(S.state.meta.projectType).work.toLowerCase()} that opens in any browser. Readers select words to leave notes, then send you their notes as a small file.</div>
+        <div class="muted fs-sm">One file with all your ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} that opens in any browser. Readers select words to leave notes, then send you their notes as a small file.</div>
         <label class="fs-sm muted" for="bt-msg">A note for your readers (optional)</label>
         <textarea id="bt-msg" class="textarea" rows="3" placeholder="Thanks for reading! I’d love to know where you got bored or confused."></textarea>
         <div><button id="bt-make" class="btn btn-cyan">Download reader copy</button></div>
