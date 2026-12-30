@@ -141,7 +141,13 @@ export function compareTexts(oldText, newText) {
     while (r < rem.length || a < add.length) {
       const ro = rem[r], an = add[a];
       if (r < rem.length && a < add.length) {
-        if (similarity(o[ro], n[an]) >= 0.3) { rows.push({ kind: 'changed', oldIndex: ro, newIndex: an, old: o[ro], new: n[an], parts: wordParts(o[ro], n[an]) }); newSeen = an + 1; r++; a++; continue; }
+        if (similarity(o[ro], n[an]) >= 0.3) {
+          rows.push({ kind: 'changed', oldIndex: ro, newIndex: an, old: o[ro], new: n[an], parts: wordParts(o[ro], n[an]) });
+          newSeen = an + 1;
+          r++;
+          a++;
+          continue;
+        }
         if (a + 1 < add.length && similarity(o[ro], n[add[a + 1]]) >= 0.3) { rows.push({ kind: 'added', newIndex: an, new: n[an] }); newSeen = an + 1; a++; continue; }
       }
       if (r < rem.length) { rows.push({ kind: 'removed', oldIndex: ro, newPos: newSeen, old: o[ro] }); r++; }

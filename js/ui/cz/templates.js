@@ -35,29 +35,40 @@ export function templatesHtml() {
   const projs = prefs().library.projectTemplates;
   const active = getActiveDoc();
   const sheetRow = (b) => `<div class="cz-row cz-tpl-row">
-      <span class="cz-tpl-main"><strong>${esc(b.name)}</strong><span class="cz-hint">${esc(craftOf(b.craft).label)} · ${plural(b.beats.length, 'beat', 'beats')}${b.desc ? ` · ${esc(b.desc)}` : ''}</span></span>
+      <span class="cz-tpl-main"><strong>${esc(b.name)}</strong><span class="cz-hint">${esc(craftOf(b.craft)
+        .label)} · ${plural(b.beats.length, 'beat', 'beats')}${b.desc ? ` · ${esc(b.desc)}` : ''}</span></span>
       ${homeTag(b.home)}
       <button class="btn btn-surface btn-sm" data-bs-edit="${esc(b.id)}">Edit</button>
       <button class="del-btn cz-del" data-bs-del="${esc(b.id)}" aria-label="Delete ${esc(b.name)}">✕</button>
     </div>`;
   const editor = editing ? `<div class="cz-field cz-editor">
       <div class="grid-2">
-        <label class="flex flex-col gap-1"><span class="label-xs">Name</span><input id="bs-name" class="input" maxlength="60" value="${esc(editing.name)}" placeholder="e.g. Cozy Mystery in 24 Beats" /></label>
-        <label class="flex flex-col gap-1"><span class="label-xs">For</span><select id="bs-craft" class="select">${Object.values(CRAFTS).map(c => `<option value="${c.id}" ${editing.craft === c.id ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
+        <label class="flex flex-col gap-1"><span class="label-xs">Name</span><input id="bs-name" class="input" maxlength="60"
+          value="${esc(editing.name)}" placeholder="e.g. Cozy Mystery in 24 Beats" /></label>
+        <label class="flex flex-col gap-1"><span class="label-xs">For</span><select id="bs-craft" class="select">${Object.values(CRAFTS)
+          .map(c => `<option value="${c.id}" ${editing.craft === c.id ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
       </div>
-      <label class="flex flex-col gap-1"><span class="label-xs">Description</span><input id="bs-desc" class="input" maxlength="160" value="${esc(editing.desc)}" placeholder="One line on what it’s for" /></label>
+      <label class="flex flex-col gap-1"><span class="label-xs">Description</span><input id="bs-desc" class="input" maxlength="160"
+        value="${esc(editing.desc)}" placeholder="One line on what it’s for" /></label>
       <label class="flex flex-col gap-1"><span class="label-xs">Beats, one per line: Name — what happens</span>
-        <textarea id="bs-beats" class="textarea mono cz-beats" rows="9" placeholder="The Body — Open on the crime, or the moment before it.\nThe Sleuth Engages — Why this case, why now?">${esc(editing.text)}</textarea></label>
+        <textarea id="bs-beats" class="textarea mono cz-beats" rows="9"
+          placeholder="The Body — Open on the crime, or the moment before it.\nThe Sleuth Engages — Why this case, why now?">${esc(
+          editing.text)}</textarea></label>
       <div class="flex wrap gap-2 items-center">
         <button class="btn btn-surface btn-sm" id="bs-outline">Fill from this project’s outline</button>
         ${editing.id ? '' : `<span class="cz-hint">Keep it for</span>${seg('Keep it for', editing.home, [['all', 'All my projects'], ['project', 'Just this project']], 'data-bs-home')}`}
       </div>
-      <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="bs-cancel">Cancel</button><button class="btn btn-pink" id="bs-save">${editing.id ? 'Save Changes' : 'Add Beat Sheet'}</button></div>
+      <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="bs-cancel">Cancel</button><button class="btn btn-pink"
+        id="bs-save">${editing.id ? 'Save Changes' : 'Add Beat Sheet'}</button></div>
     </div>` : '';
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Scene and note templates</div><div class="cz-hint">Start a document with a title, synopsis, starting text, tags and beat already in place, such as a chapter opener with its prompts.</div></div></div>
+      <div class="cz-head"><div><div class="cz-title">Scene and note templates</div>
+        <div class="cz-hint">Start a document with a title, synopsis, starting text, tags and beat already in place, such as a chapter
+        opener with its prompts.</div></div></div>
       <div class="flex wrap gap-2">
-        <button class="btn btn-cyan btn-sm" id="tp-save" ${active && active.type !== 'folder' ? '' : 'disabled'}>Save “${esc((active?.title || 'the open document').slice(0, 40))}” as a template</button>
+        <button class="btn btn-cyan btn-sm"
+          id="tp-save" ${active && active.type !== 'folder' ? '' : 'disabled'}>Save
+          “${esc((active?.title || 'the open document').slice(0, 40))}” as a template</button>
         <button class="btn btn-surface btn-sm" id="tp-new" ${scenes.length ? '' : 'disabled'}>New from a template…</button>
       </div>
       <div class="cz-list">${scenes.length ? scenes.map(t => `<div class="cz-row cz-tpl-row">
@@ -68,16 +79,21 @@ export function templatesHtml() {
         </div>`).join('') : '<div class="muted fs-sm">None yet.</div>'}</div>
     </section>
     <section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Your beat sheets</div><div class="cz-hint">Your own structures, offered in Story Beat Templates (✦) beside the built-in ones for the same kind of project.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Your beat sheets</div>
+        <div class="cz-hint">Your own structures, offered in Story Beat Templates (✦) beside the built-in ones for the same kind of
+        project.</div></div>
         ${editing ? '' : '<button class="btn btn-cyan btn-sm" id="bs-add">+ Beat Sheet</button>'}</div>
       ${editor}
       <div class="cz-list">${sheets.length ? sheets.map(sheetRow).join('') : (editing ? '' : '<div class="muted fs-sm">None yet.</div>')}</div>
     </section>
     <section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Project templates</div><div class="cz-hint">Keep this project’s shape (folders, scenes, synopses, sections, statuses, fields and settings) to start new projects from in Projects › New Project.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Project templates</div>
+        <div class="cz-hint">Keep this project’s shape (folders, scenes, synopses, sections, statuses, fields and settings) to start new
+        projects from in Projects › New Project.</div></div>
         ${projForm ? '' : '<button class="btn btn-cyan btn-sm" id="pt-open">Save this project as a template</button>'}</div>
       ${projForm ? `<div class="cz-field cz-editor">
-        <label class="flex flex-col gap-1"><span class="label-xs">Name</span><input id="pt-name" class="input" maxlength="60" value="${esc(isUntitled(meta.title) ? '' : `${meta.title} template`)}" placeholder="e.g. Series book" /></label>
+        <label class="flex flex-col gap-1"><span class="label-xs">Name</span><input id="pt-name" class="input" maxlength="60"
+          value="${esc(isUntitled(meta.title) ? '' : `${meta.title} template`)}" placeholder="e.g. Series book" /></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Description</span><input id="pt-desc" class="input" maxlength="160" placeholder="Optional" /></label>
         <label class="flex items-center gap-2"><input id="pt-notes" type="checkbox" checked /> Keep the text of notes (characters, places, research)</label>
         <label class="flex items-center gap-2"><input id="pt-text" type="checkbox" /> Keep the text of ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} too</label>
@@ -85,7 +101,9 @@ export function templatesHtml() {
         <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="pt-cancel">Cancel</button><button class="btn btn-pink" id="pt-save">Save Template</button></div>
       </div>` : ''}
       <div class="cz-list">${projs.length ? projs.map(t => `<div class="cz-row cz-tpl-row">
-          <span class="cz-tpl-main"><strong>${esc(t.name)}</strong><span class="cz-hint">${esc(craftOf(t.craft).label)} · ${plural(t.docCount, 'document', 'documents')}${t.withText ? ' · with text' : ''}${t.desc ? ` · ${esc(t.desc)}` : ''}</span></span>
+          <span class="cz-tpl-main"><strong>${esc(t.name)}</strong><span class="cz-hint">${esc(craftOf(t.craft)
+            .label)} · ${plural(t.docCount, 'document', 'documents')}${t.withText ? ' · with text' : ''}${t.desc ? ` · ${esc(
+            t.desc)}` : ''}</span></span>
           <button class="del-btn cz-del" data-pt-del="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">✕</button>
         </div>`).join('') : '<div class="muted fs-sm">None yet.</div>'}</div>
     </section>`;

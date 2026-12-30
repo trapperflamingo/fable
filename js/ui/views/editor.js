@@ -57,7 +57,10 @@ export function renderEditor(root) {
     return;
   }
 
-  if (!doc) { root.innerHTML = `<div class="view-scroll muted">Select or create a ${craftOf(S.state.meta.projectType).docNoun.toLowerCase()} in ${craftOf(S.state.meta.projectType).thePane}.</div>`; return; }
+  if (!doc) {
+    root.innerHTML = `<div class="view-scroll muted">Select or create a ${craftOf(S.state.meta.projectType).docNoun.toLowerCase()} in ${craftOf(S.state.meta.projectType).thePane}.</div>`;
+    return;
+  }
   // Lenses the craft doesn't support are forced off here rather than rewritten in storage,
   // so switching a novel to poetry stops running the prose lenses and switching back
   // restores whatever was on before.
@@ -107,7 +110,11 @@ export function renderEditor(root) {
           <div class="editor-head-strip">
             <div class="ed-title-row">
               <input id="ed-title" class="doc-title-input" value="${esc(doc.title)}" placeholder="Untitled..." />
-              ${doc.category !== 'manuscript' ? '' : `<button id="ed-takes" class="ed-takes-btn${takeCount(doc) > 1 ? ' has-takes' : ''}" aria-haspopup="dialog" title="Alternate takes of this ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())}">${icon('layers')}<span class="ed-takes-label">${takeCount(doc) > 1 ? `${esc(currentTakeName(doc))} <span class="muted">· ${takeCount(doc)}</span>` : 'Takes'}</span></button>`}
+              ${doc.category !== 'manuscript' ? ''
+                : `<button id="ed-takes" class="ed-takes-btn${takeCount(doc) > 1 ? ' has-takes' : ''}" aria-haspopup="dialog"
+                title="Alternate takes of this ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())}">${icon('layers')}<span
+                class="ed-takes-label">${takeCount(doc) > 1 ? `${esc(currentTakeName(doc))} <span class="muted">· ${takeCount(doc)}</span>`
+                : 'Takes'}</span></button>`}
               ${craftOf(S.state.meta.projectType).reflow ? '' : `<button id="ed-rhymes" class="ed-rhymes-btn" aria-haspopup="dialog" title="Rhymes for the word at the cursor">Rhymes</button>`}
               ${script ? '' : `<button id="ed-tools" class="ed-tools-btn" aria-label="Writing tools" aria-haspopup="dialog" title="Writing tools">${icon('type')}</button>`}
             </div>
@@ -133,8 +140,15 @@ export function renderEditor(root) {
       <div class="editor-statusbar">
         <span id="ed-stat-words" class="mono"></span>
         <span class="flex items-center gap-2 min-w-0">
-          ${Dictation.available && !script ? `<button id="ed-dict" class="stat-btn${Dictation.active ? ' is-on' : ''}" aria-pressed="${Dictation.active}" title="Dictate into this ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())}">${Dictation.active ? '● Dictating' : `${icon('mic')} Dictate`}</button>` : ''}
-          ${doc.category === 'manuscript' && currentPass() ? `<button id="ed-pass" class="stat-btn st-extra ed-pass${isDone(doc, currentPass().id) ? ' is-on' : ''}" aria-pressed="${isDone(doc, currentPass().id)}" title="Tick this ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off for the ${esc(currentPass().name)} pass">${isDone(doc, currentPass().id) ? '✓' : '○'} ${esc(currentPass().name)}</button>` : ''}
+          ${Dictation.available && !script
+            ? `<button id="ed-dict" class="stat-btn${Dictation.active ? ' is-on' : ''}" aria-pressed="${Dictation.active}"
+            title="Dictate into this ${esc(
+            craftOf(S.state.meta.projectType).docNoun.toLowerCase())}">${Dictation.active ? '● Dictating' : `${icon('mic')} Dictate`}</button>` : ''}
+          ${doc.category === 'manuscript' && currentPass()
+            ? `<button id="ed-pass" class="stat-btn st-extra ed-pass${isDone(doc, currentPass().id) ? ' is-on' : ''}"
+            aria-pressed="${isDone(doc, currentPass().id)}"
+            title="Tick this ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off for the ${esc(currentPass()
+            .name)} pass">${isDone(doc, currentPass().id) ? '✓' : '○'} ${esc(currentPass().name)}</button>` : ''}
           <span class="muted truncate ed-stat-meta">${esc(doc.status)} ${doc.pov ? '· POV: ' + esc(doc.pov) : ''}</span>
           <button id="ed-done" class="stat-btn stat-done" aria-label="Done writing, hide the keyboard">Done</button>
         </span>
@@ -314,6 +328,7 @@ export function renderMd(md) {
     if (b.startsWith('### ')) return `<h3>${b.slice(4)}</h3>`;
     if (b.startsWith('## ')) return `<h2>${b.slice(3)}</h2>`;
     if (b.startsWith('# ')) return `<h1>${b.slice(2)}</h1>`;
-    return `<p>${b.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\[\[([^\]]+)\]\]/g, '<span class="hl-wiki">$1</span>').replace(/\[TK[^\]]*\]/gi, m => `<span class="hl-tk">${m}</span>`).replace(/\n/g, '<br/>')}</p>`;
+    return `<p>${b.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\[\[([^\]]+)\]\]/g,
+      '<span class="hl-wiki">$1</span>').replace(/\[TK[^\]]*\]/gi, m => `<span class="hl-tk">${m}</span>`).replace(/\n/g, '<br/>')}</p>`;
   }).join('');
 }

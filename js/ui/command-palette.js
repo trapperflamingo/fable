@@ -48,7 +48,9 @@ function openCollection(id) {
 }
 
 export function openCommandPalette() {
-  openModal(`<input id="cmd-in" class="input border-0 border-b fs-md p-4" placeholder="Jump to a document, view or action, or search the text…" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" /><div id="cmd-list" class="overflow-y-auto p-2" role="listbox"></div>`);
+  openModal(`<input id="cmd-in" class="input border-0 border-b fs-md p-4"
+    placeholder="Jump to a document, view or action, or search the text…" role="combobox" aria-expanded="true" aria-controls="cmd-list"
+    aria-autocomplete="list" /><div id="cmd-list" class="overflow-y-auto p-2" role="listbox"></div>`);
   // Lower-cased once per opening, so searching the text on each keystroke is a plain scan.
   const corpus = S.state.documents.filter(d => !d.deleted && d.type !== 'folder' && d.content).map(d => ({ d, lc: d.content.toLowerCase() }));
   let shown = [], sel = 0;
@@ -64,7 +66,10 @@ export function openCommandPalette() {
   const render = () => {
     const raw = ($('cmd-in').value || '').trim(), q = raw.toLowerCase();
     const acts = [
-      ...S.state.documents.filter(d => !d.deleted && d.type !== 'folder').map(d => ({ l: d.title, m: sectionOf(S.state.meta, d.category)?.label || 'Notes', fn: () => { selectDoc(d.id); setView('editor'); } })),
+      ...S.state.documents.filter(d => !d.deleted && d.type !== 'folder').map(d => ({ l: d.title, m: sectionOf(S.state.meta, d.category)?.label || 'Notes', fn: () => {
+        selectDoc(d.id);
+        setView('editor');
+      } })),
       { l: 'View: Editor', m: 'View', fn: () => setView('editor') },
       { l: 'View: Corkboard', m: 'View', fn: () => setView('corkboard') },
       { l: 'View: Outliner', m: 'View', fn: () => setView('outliner') },
@@ -105,7 +110,10 @@ export function openCommandPalette() {
       { l: 'Story Beat Templates', m: 'Plot', fn: openBeatModal },
       { l: 'Takes of This Scene…', m: 'Scene', fn: () => openTakes() },
       { l: 'Revision Passes…', m: 'Revision', fn: openPasses },
-      ...(currentPass() && getActiveDoc()?.category === 'manuscript' ? [{ l: `${isDone(getActiveDoc(), currentPass().id) ? 'Untick' : 'Tick'} This ${craftOf(S.state.meta.projectType).docNoun} for the ${currentPass().name} Pass`, m: 'Revision', fn: () => toggleDone(getActiveDoc(), currentPass().id) }] : []),
+      ...(currentPass() && getActiveDoc()?.category === 'manuscript'
+        ? [{ l: `${isDone(getActiveDoc(), currentPass().id) ? 'Untick'
+        : 'Tick'} This ${craftOf(S.state.meta.projectType).docNoun} for the ${currentPass().name} Pass`, m: 'Revision',
+        fn: () => toggleDone(getActiveDoc(), currentPass().id) }] : []),
       { l: 'New Take of This Scene', m: 'Scene', fn: () => { const d = getActiveDoc(); if (d && d.type !== 'folder') newTake(d); } },
       ...(craftOf(S.state.meta.projectType).reflow ? [] : [{ l: 'Rhymes for the Word at the Cursor', m: 'Verse', fn: () => openRhymes() }]),
       { l: 'Add Plotline…', m: 'Plot', fn: () => openPlotlineModal() },
@@ -147,7 +155,9 @@ export function openCommandPalette() {
           const from = Math.max(0, i - 36), to = Math.min(d.content.length, i + q.length + 48);
           const before = d.content.slice(from, i), match = d.content.slice(i, i + q.length), after = d.content.slice(i + q.length, to);
           const at = i;
-          hits.push({ html: `<span class="cmd-snippet">${from > 0 ? '…' : ''}${esc(before)}<mark>${esc(match)}</mark>${esc(after)}${to < d.content.length ? '…' : ''}</span>`, m: d.title, fn: () => jumpToOffset(d.id, at, q.length) });
+          hits.push({ html: `<span
+            class="cmd-snippet">${from > 0 ? '…' : ''}${esc(before)}<mark>${esc(match)}</mark>${esc(
+            after)}${to < d.content.length ? '…' : ''}</span>`, m: d.title, fn: () => jumpToOffset(d.id, at, q.length) });
           i = lc.indexOf(q, i + q.length); n++;
         }
         if (hits.length >= 8) break;
@@ -155,7 +165,9 @@ export function openCommandPalette() {
     }
     const top = acts.slice(0, hits.length ? 6 : 12);
     shown = [...top, ...hits];
-    const row = (a, i) => `<div class="book-row cmd-row" role="option" data-ci="${i}">${a.html || `<span class="truncate">${esc(a.l)}</span>`}<span class="label-xs shrink-0 truncate cmd-meta">${esc(a.m)}</span></div>`;
+    const row = (a, i) => `<div class="book-row cmd-row" role="option"
+      data-ci="${i}">${a.html || `<span class="truncate">${esc(a.l)}</span>`}<span
+      class="label-xs shrink-0 truncate cmd-meta">${esc(a.m)}</span></div>`;
     $('cmd-list').innerHTML = top.map(row).join('')
       + (hits.length ? `<div class="label-xs muted px-3 pt-3 pb-1">In the text</div>${hits.map((h, k) => row(h, top.length + k)).join('')}` : '')
       + (!shown.length ? `<div class="muted fs-sm p-3">${q.length < 3 ? 'No matching document or action.' : `Nothing matches “${esc(raw)}”.`}</div>` : '');

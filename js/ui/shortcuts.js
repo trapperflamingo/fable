@@ -40,6 +40,7 @@ export function openShortcutsModal() {
           <div class="label-xs mb-2">${esc(g.title)}</div>
           <dl class="shortcut-list">${g.rows.map(([k, d]) => `<div class="shortcut-row"><dt>${keys(k)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
         </section>`).join('')}
-        <div class="muted fs-sm">Inside the editor, ${keys('Mod+Z')} is the browser's own undo for typing; the app's undo covers moves, deletions and replaces. Change shortcuts in Customize › Layout.</div>
+        <div class="muted fs-sm">Inside the editor, ${keys('Mod+Z')} is the browser's own undo for typing; the app's undo covers moves,
+          deletions and replaces. Change shortcuts in Customize › Layout.</div>
       </div>`);
 }

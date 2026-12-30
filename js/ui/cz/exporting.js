@@ -1,7 +1,8 @@
 // Customize › Export: named export presets. The two built-in ones can be copied, not
 // changed, so there's always a known-good way to export. Presets can also be saved from
 // the Compile dialog, and each one appears in the command palette as "Export: <name>".
-import { CHAPTER_STYLES, EXPORT_FONTS, EXPORT_FORMATS, PRESET_DEFAULTS, SEPARATORS, addLibraryItem, cleanPreset, prefs, projectLibrary, removeLibraryItem, savePrefs, updateLibraryItem } from '../../core/prefs.js';
+import { CHAPTER_STYLES, EXPORT_FONTS, EXPORT_FORMATS, PRESET_DEFAULTS, SEPARATORS, addLibraryItem, cleanPreset, prefs, projectLibrary,
+  removeLibraryItem, savePrefs, updateLibraryItem } from '../../core/prefs.js';
 import { $, toast } from '../../core/dom.js';
 import { S, markMeta } from '../../core/state.js';
 import { esc } from '../../core/utils.js';
@@ -32,20 +33,29 @@ export function exportingHtml() {
         <label class="flex flex-col gap-1"><span class="label-xs">Chapter headings</span>${sel('data-xp="chapterStyle"', d.chapterStyle, Object.entries(CHAPTER_STYLES))}</label>
         <label class="flex flex-col gap-1"><span class="label-xs">Word for “Chapter”</span><input class="input" data-xp="chapterWord" maxlength="20" value="${esc(d.chapterWord)}" /></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Scene break</span>${sel('data-xp="separator"', d.separator, Object.entries(SEPARATORS))}</label>
-        <label class="flex flex-col gap-1${d.separator === 'custom' ? '' : ' hidden'}" id="xp-sepc-wrap"><span class="label-xs">Your break</span><input class="input" data-xp="customSep" maxlength="12" value="${esc(d.customSep)}" placeholder="e.g. ❦" /></label>
+        <label class="flex flex-col gap-1${d.separator === 'custom' ? '' : ' hidden'}"
+          id="xp-sepc-wrap"><span class="label-xs">Your break</span><input class="input" data-xp="customSep" maxlength="12"
+          value="${esc(d.customSep)}" placeholder="e.g. ❦" /></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Font</span>${sel('data-xp="font"', d.font, Object.entries(EXPORT_FONTS).map(([k, f]) => [k, f.name]))}</label>
       </div>
       <div class="flex wrap gap-3 fs-sm">
         ${chk('smf', d.smf, 'Standard Manuscript Format')}${chk('title', d.title, 'Title page')}${chk('ded', d.ded, 'Dedication')}${chk('copy', d.copy, 'Copyright')}${chk('bio', d.bio, 'Author bio')}
         ${chk('chapters', d.chapters, 'Chapter headings')}${chk('scenes', d.scenes, 'Scene titles')}${chk('wordCount', d.wordCount, 'Length on the title page')}
       </div>
-      <label class="flex flex-col gap-1"><span class="label-xs">Contact block (top left of the title page)</span><textarea class="textarea" data-xp="contact" rows="3" maxlength="400">${esc(d.contact)}</textarea></label>
-      ${editing.id ? '' : `<label class="flex items-center gap-2 fs-sm"><span class="label-xs">Keep it for</span><select class="select w-auto" id="xp-home"><option value="all" ${editing.home === 'all' ? 'selected' : ''}>All my projects</option><option value="project" ${editing.home === 'project' ? 'selected' : ''}>Just this project</option></select></label>`}
+      <label class="flex flex-col gap-1"><span class="label-xs">Contact block (top left of the title page)</span><textarea class="textarea"
+        data-xp="contact" rows="3" maxlength="400">${esc(d.contact)}</textarea></label>
+      ${editing.id ? '' : `<label class="flex items-center gap-2 fs-sm"><span class="label-xs">Keep it
+        for</span><select class="select w-auto"
+        id="xp-home"><option value="all" ${editing.home === 'all' ? 'selected' : ''}>All my
+        projects</option><option value="project" ${editing.home === 'project' ? 'selected' : ''}>Just this project</option></select></label>`}
       <div class="cz-hint">Manuscript format applies only where the project supports it: poetry and song lyrics always keep their line breaks.</div>
-      <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="xp-cancel">Cancel</button><button class="btn btn-pink" id="xp-save">${editing.id ? 'Save Changes' : 'Add Preset'}</button></div>
+      <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="xp-cancel">Cancel</button><button class="btn btn-pink"
+        id="xp-save">${editing.id ? 'Save Changes' : 'Add Preset'}</button></div>
     </div>` : '';
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Export presets</div><div class="cz-hint">Saved export settings, so a submission or a reading copy is one click: from Compile &amp; Publish, or type “Export:” in the command palette (⌘K).</div></div>
+      <div class="cz-head"><div><div class="cz-title">Export presets</div>
+        <div class="cz-hint">Saved export settings, so a submission or a reading copy is one click: from Compile &amp; Publish, or type
+        “Export:” in the command palette (⌘K).</div></div>
         ${editing ? '' : '<button class="btn btn-cyan btn-sm" id="xp-add">+ Preset</button>'}</div>
       ${form}
       <div class="cz-list">${list.map(p => `<div class="cz-row cz-tpl-row">

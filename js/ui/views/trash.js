@@ -43,6 +43,14 @@ export function renderTrash(root) {
   };
   root.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => {
     const d = getDoc(b.dataset.restore);
-    if (d) { d.deleted = false; d.parentId = S.state.documents.some(p => p.id === d.originalParentId && !p.deleted) ? d.originalParentId : null; markDoc(d.id); ManuscriptIndexer.indexAll(S.state.documents); renderBook(); renderWorkspace(); toast(`Restored "${d.title}"`); }
+    if (d) {
+      d.deleted = false;
+      d.parentId = S.state.documents.some(p => p.id === d.originalParentId && !p.deleted) ? d.originalParentId : null;
+      markDoc(d.id);
+      ManuscriptIndexer.indexAll(S.state.documents);
+      renderBook();
+      renderWorkspace();
+      toast(`Restored "${d.title}"`);
+    }
   });
 }

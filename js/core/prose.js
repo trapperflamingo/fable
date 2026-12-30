@@ -5,13 +5,18 @@ import { esc } from './utils.js';
 /* ==========================================================================
    5. PROSE LENSES & SYNCHRONIZED MIRROR BACKDROP
    ========================================================================== */
-export const ADVERB_ALLOW = new Set(['only','early','likely','lovely','lonely','friendly','family','daily','weekly','monthly','yearly','reply','supply','apply','july','italy','ally','belly','bully','chilly','curly','fly','holy','jelly','jolly','lily','silly','ugly','rally','tally','folly']);
+export const ADVERB_ALLOW = new Set(['only','early','likely','lovely','lonely','friendly','family','daily','weekly','monthly','yearly',
+  'reply','supply','apply','july','italy','ally','belly','bully','chilly','curly','fly','holy','jelly','jolly','lily','silly','ugly',
+  'rally','tally','folly']);
 
-export const STOP_WORDS = new Set(['the','and','that','with','from','this','they','them','were','been','have','into','over','then','than','when','what','where','which','while','there','their','about','would','could','should','your','just','like','onto','back','down','more','some','very','still','only']);
+export const STOP_WORDS = new Set(['the','and','that','with','from','this','they','them','were','been','have','into','over','then','than',
+  'when','what','where','which','while','there','their','about','would','could','should','your','just','like','onto','back','down','more',
+  'some','very','still','only']);
 
 export const ADVERB_RE = /\b([a-z]{3,}ly)\b/gi;
 
-export const PASSIVE_RE = /\b(?:am|is|are|was|were|be|been|being)\s+(?:[a-z]+ly\s+)?([a-z]+ed|found|seen|known|taken|given|made|done|laid|heard|held|kept|left|lost|sent|set|shown|told|written|driven|broken|stolen)\b/gi;
+export const PASSIVE_RE =
+   /\b(?:am|is|are|was|were|be|been|being)\s+(?:[a-z]+ly\s+)?([a-z]+ed|found|seen|known|taken|given|made|done|laid|heard|held|kept|left|lost|sent|set|shown|told|written|driven|broken|stolen)\b/gi;
 
 export const FILTER_RE = /\b(saw|see|seen|heard|hear|felt|feel|noticed|notice|realized|realize|knew|know|thought|think|wondered|watched|watch|looked|seemed|seem|decided|began to|started to)\b/gi;
 

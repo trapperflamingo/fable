@@ -42,7 +42,8 @@ function describe(p, setup) {
   out.push(['layout', `Layout, ${plural(Object.keys(p.layout.shortcuts).length, 'changed shortcut', 'changed shortcuts')}, ${plural(p.layout.soundMixes.length, 'sound mix', 'sound mixes')}`]);
   if (setup) {
     const n = (k) => (Array.isArray(setup[k]) ? setup[k].length : 0);
-    out.push(['setup', `Project setup: ${plural(n('statuses'), 'status', 'statuses')}, ${plural(n('labels'), 'label', 'labels')}, ${plural(n('customFields'), 'field', 'fields')}, ${plural(n('sections'), 'section', 'sections')}`]);
+    out.push(['setup', `Project setup: ${plural(n('statuses'), 'status', 'statuses')}, ${plural(n('labels'), 'label', 'labels')}, ${plural(
+      n('customFields'), 'field', 'fields')}, ${plural(n('sections'), 'section', 'sections')}`]);
   }
   return out;
 }
@@ -52,15 +53,23 @@ export function settingsFileHtml() {
     const rows = describe(pending.prefs, pending.setup);
     return `<section class="cz-sec">
         <div class="cz-title">Import “${esc(pending.name)}”</div>
-        <div class="cz-hint">Choose what to bring in. Templates, presets and project setup are added beside what you have. Text, lens words, goals and layout replace your current ones. One Undo puts everything back.</div>
-        <div class="cz-import-list">${rows.map(([k, label]) => `<label class="flex items-center gap-2"><input type="checkbox" data-imp="${k}" ${k === 'setup' ? '' : 'checked'} /> ${esc(label)}${k === 'setup' ? ' <span class="cz-hint">(added to this project)</span>' : ''}</label>`).join('')}</div>
+        <div class="cz-hint">Choose what to bring in. Templates, presets and project setup are added beside what you have. Text, lens
+          words, goals and layout replace your current ones. One Undo puts everything back.</div>
+        <div class="cz-import-list">${rows.map(([k, label]) =>
+          `<label class="flex items-center gap-2"><input type="checkbox"
+          data-imp="${k}" ${k === 'setup' ? '' : 'checked'} /> ${esc(label)}${k === 'setup'
+          ? ' <span class="cz-hint">(added to this project)</span>' : ''}</label>`).join('')}</div>
         <div class="flex gap-2 justify-end"><button class="btn btn-surface" id="sf-cancel">Cancel</button><button class="btn btn-pink" id="sf-apply">Import</button></div>
       </section>`;
   }
   const p = prefs(), lib = p.library;
   return `<section class="cz-sec">
       <div class="cz-title">Export my settings</div>
-      <div class="cz-hint">A small file with your settings for all projects: ${plural(lib.sceneTemplates.length + lib.beatSheets.length, 'template', 'templates')}, ${plural(lib.exportPresets.length, 'export preset', 'export presets')}, ${plural(lib.projectTemplates.length, 'project template', 'project templates')}, your text, lens words, goals and layout. It holds none of your writing unless a project template was saved with it.</div>
+      <div class="cz-hint">A small file with your settings for all projects: ${plural(lib.sceneTemplates.length + lib.beatSheets.length,
+        'template', 'templates')}, ${plural(lib.exportPresets.length, 'export preset',
+        'export presets')}, ${plural(lib.projectTemplates.length, 'project template',
+        'project templates')}, your text, lens words, goals and layout. It holds none of your writing unless a project template was saved
+        with it.</div>
       <label class="flex items-center gap-2"><input type="checkbox" id="sf-setup" /> Include this project’s statuses, labels, fields and sections</label>
       <label class="flex items-center gap-2"><input type="checkbox" id="sf-projects" checked /> Include project templates</label>
       <div><button class="btn btn-cyan" id="sf-export">Export Settings File</button></div>
@@ -113,7 +122,8 @@ function mergeSetup(meta, setup) {
   };
   let n = 0;
   if (Array.isArray(setup.statuses) && setup.statuses.length) {
-    if (!meta.statuses) meta.statuses = [{ name: 'Outline', tone: 'gold' }, { name: 'Draft', tone: 'pink' }, { name: 'Needs Revision', tone: 'violet' }, { name: 'Revised', tone: 'cyan' }, { name: 'Final', tone: 'green' }];
+    if (!meta.statuses) meta.statuses = [{ name: 'Outline', tone: 'gold' }, { name: 'Draft', tone: 'pink' },
+      { name: 'Needs Revision', tone: 'violet' }, { name: 'Revised', tone: 'cyan' }, { name: 'Final', tone: 'green' }];
     n += add('statuses', setup.statuses);
   }
   n += add('labels', setup.labels);

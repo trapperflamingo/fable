@@ -432,11 +432,15 @@ export function openConflictModal(e = FileLink.active()) {
 
 /* ---------- UI ---------- */
 function chipState(e) {
-  if (!e) return { cls: 'muted', label: FileLink.words.saveTo, title: FileLink.inDrive ? 'This project is saved in this browser only. Save it to Google Drive to keep it safe and open it anywhere.' : 'This project is saved in Fable only. Save it to a .fable file you can sync or back up.' };
+  if (!e) return { cls: 'muted', label: FileLink.words.saveTo,
+    title: FileLink.inDrive ? 'This project is saved in this browser only. Save it to Google Drive to keep it safe and open it anywhere.'
+    : 'This project is saved in Fable only. Save it to a .fable file you can sync or back up.' };
   const issue = FileLink.issueFor(e), name = fileName(e.file.path);
   if (issue?.kind === 'conflict') return { cls: 'pink', label: name, title: `${name} changed ${FileLink.words.where}. Click to choose a version.` };
   if (issue?.kind === 'missing') return { cls: 'pink', label: name, title: `Can't find ${displayPath(e.file.path)}` };
-  if (issue?.kind === 'permission') return { cls: 'gold', label: name, title: FileLink.inDrive ? `Click to sign in to Google Drive and keep saving to ${name}` : `Click to let Fable keep saving to ${name}` };
+  if (issue?.kind === 'permission')
+    return { cls: 'gold', label: name,
+    title: FileLink.inDrive ? `Click to sign in to Google Drive and keep saving to ${name}` : `Click to let Fable keep saving to ${name}` };
   if (issue?.kind === 'error') return { cls: 'pink', label: name, title: `Couldn't save: ${issue.message}` };
   if (e.file.dirty || FileLink.writing) return { cls: 'gold', label: name, title: `Saving to ${displayPath(e.file.path)}…` };
   return { cls: 'green', label: name, title: `Saved to ${displayPath(e.file.path)}` };
@@ -463,9 +467,13 @@ export function openFileModal() {
   if (e && FileLink.issueFor(e)?.kind === 'permission') { void FileLink.reconnect(e); return; }
   const issue = FileLink.issueFor(e);
   const status = !e ? '<span class="muted">●</span> Saved in Fable only'
-    : issue?.kind === 'missing' && FileLink.inDrive ? '<span class="pink">●</span> Can\'t find the file in Google Drive. It may have been deleted or moved to the trash. Your work is still saved in Fable. Restore it from the Drive trash, or use Save As to make a new one.'
+    : issue?.kind === 'missing' && FileLink.inDrive
+      ? '<span class="pink">●</span> Can\'t find the file in Google Drive. It may have been deleted or moved to the trash. Your work is '
+      + 'still saved in Fable. Restore it from the Drive trash, or use Save As to make a new one.'
     : issue?.kind === 'missing' ? '<span class="pink">●</span> Can\'t find the file. It may have been moved, renamed, or be on a drive that isn\'t connected. Your work is still saved in Fable.'
-    : issue?.kind === 'permission' ? (FileLink.inDrive ? '<span class="gold">●</span> Sign in to Google Drive again to keep saving to this file.' : '<span class="gold">●</span> Your browser needs permission again to save to this file.')
+    : issue?.kind === 'permission'
+      ? (FileLink.inDrive ? '<span class="gold">●</span> Sign in to Google Drive again to keep saving to this file.'
+      : '<span class="gold">●</span> Your browser needs permission again to save to this file.')
     : issue?.kind === 'error' ? `<span class="pink">●</span> Couldn't save: ${esc(issue.message)}`
     : e.file.dirty ? '<span class="gold">●</span> Saving…'
     : `<span class="green">●</span> Saved to the file${e.file.savedAt ? ` ${esc(relTime(e.file.savedAt))}` : ''}`;
@@ -476,10 +484,15 @@ export function openFileModal() {
           <div class="mono ab-path" title="${esc(displayPath(e.file.path))}">${esc(displayPath(e.file.path))}</div>
           ${FileLink.inBrowser ? '<div class="muted fs-sm mt-1">Browsers don\'t show web pages which folder a file is in. It\'s wherever you saved or opened it.</div>' : ''}
         </div>` : `<div class="muted fs-base">${FileLink.inDrive
-          ? 'This browser can\'t save to files on your computer, but Fable can keep this project in a .fable file in your Google Drive. Every change is saved there automatically, and changes made on your other computers are picked up. Google asks you to sign in about once an hour while you write.'
+          ? 'This browser can\'t save to files on your computer, but Fable can keep this project in a .fable file in your Google Drive. '
+            + 'Every change is saved there automatically, and changes made on your other computers are picked up. Google asks you to sign '
+            + 'in about once an hour while you write.'
           : FileLink.both
-          ? 'Save this project as a .fable file in a folder you choose (such as Dropbox or iCloud Drive) or in your Google Drive. Fable then saves every change to the file automatically and picks up changes made on your other computers, including Fable on the web.'
-          : 'Save this project as a .fable file to keep it in a folder you choose, such as Dropbox or iCloud Drive. Fable then saves every change to the file automatically and picks up changes made on your other computers.'}${FileLink.inBrowser ? ' Your browser may ask for permission to edit the file, including after you reopen Fable.' : ''}</div>`}
+          ? 'Save this project as a .fable file in a folder you choose (such as Dropbox or iCloud Drive) or in your Google Drive. Fable '
+            + 'then saves every change to the file automatically and picks up changes made on your other computers, including Fable on the web.'
+          : 'Save this project as a .fable file to keep it in a folder you choose, such as Dropbox or iCloud Drive. Fable then saves every '
+            + 'change to the file automatically and picks up changes made on your other computers.'}${FileLink.inBrowser
+            ? ' Your browser may ask for permission to edit the file, including after you reopen Fable.' : ''}</div>`}
       <div id="fl-status" class="fs-base">${status}</div>
       <div class="flex gap-1 wrap">
         ${e && FileLink.api.canShow !== false ? `<button id="fl-show" class="btn btn-surface">${FileLink.words.show}</button>` : ''}
@@ -492,7 +505,8 @@ export function openFileModal() {
         ${FileLink.hasDrive ? '<button id="fl-drive" class="btn btn-surface">Google Drive Settings…</button>' : ''}
         ${e ? '<button id="fl-unlink" class="btn btn-surface">Stop Saving to File</button>' : ''}
       </div>
-      ${e ? '<div class="muted fs-sm">The project is also kept in Fable, so it opens even when the file is unavailable. If the file and Fable both change, you choose which version to keep and the other is saved as a copy.</div>' : ''}
+      ${e ? '<div class="muted fs-sm">The project is also kept in Fable, so it opens even when the file is unavailable. If the file and '
+        + 'Fable both change, you choose which version to keep and the other is saved as a copy.</div>' : ''}
     </div>`);
   if ($('fl-show')) $('fl-show').onclick = () => showFileInFolder(e);
   $('fl-save-as').onclick = () => saveProjectAs(FileLink.both ? 'disk' : undefined);

@@ -22,7 +22,8 @@ export const ACTIONS = [
   { id: 'customize', label: 'Customize', group: 'Anywhere', def: '' }
 ];
 // Keys the app or the browser keeps for itself, which can't be reassigned.
-export const RESERVED = new Set(['Mod+Z', 'Mod+Shift+Z', 'Mod+C', 'Mod+V', 'Mod+X', 'Mod+A', 'Mod+W', 'Mod+T', 'Mod+N', 'Mod+Q', 'Mod+R', 'Mod+L', 'Mod+P', 'Mod+F', 'Mod+Shift+T', 'Mod+Shift+N', 'Mod+Shift+W']);
+export const RESERVED = new Set(['Mod+Z', 'Mod+Shift+Z', 'Mod+C', 'Mod+V', 'Mod+X', 'Mod+A', 'Mod+W', 'Mod+T', 'Mod+N', 'Mod+Q', 'Mod+R',
+  'Mod+L', 'Mod+P', 'Mod+F', 'Mod+Shift+T', 'Mod+Shift+N', 'Mod+Shift+W']);
 
 const CODE_KEYS = { Slash: '/', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backquote: '`' };
 function keyOf(e) {

@@ -14,7 +14,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION with every change, or installed copies won't get it.
-const VERSION = 'v56';
+const VERSION = 'v57';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline
@@ -99,7 +99,10 @@ const SHELL = [
   './js/ui/book-swipe.js',
   './js/ui/title-swipe.js',
   './js/ui/rt-comment.js',
-  './js/ui/customize-panel.js', './js/core/prefs.js', './js/core/inline-format.js', './js/core/diff.js', './js/ui/compare.js', './js/core/goals.js', './js/ui/templates-ui.js', './js/ui/layout.js', './js/ui/keymap.js', './js/ui/sound-mixes.js', './js/ui/cz/common.js', './js/ui/cz/templates.js', './js/ui/cz/lenses.js', './js/ui/cz/goals.js', './js/ui/cz/exporting.js', './js/ui/cz/layout.js', './js/ui/cz/settings-file.js',
+  './js/ui/customize-panel.js', './js/core/prefs.js', './js/core/inline-format.js', './js/core/diff.js', './js/ui/compare.js',
+    './js/core/goals.js', './js/ui/templates-ui.js', './js/ui/layout.js', './js/ui/keymap.js', './js/ui/sound-mixes.js',
+    './js/ui/cz/common.js', './js/ui/cz/templates.js', './js/ui/cz/lenses.js', './js/ui/cz/goals.js', './js/ui/cz/exporting.js',
+    './js/ui/cz/layout.js', './js/ui/cz/settings-file.js',
   './js/core/customize.js',
 './js/ui/book.js',
 './js/ui/tts.js',
@@ -168,7 +171,9 @@ async function receiveShare(req) {
   // Anything left from shares that were never opened goes first.
   for (const k of await cache.keys()) await cache.delete(k);
   await Promise.all(files.map((f, i) => cache.put(`./__share/${id}/${i}`, new Response(f, { headers: { 'content-type': f.type, 'x-name': encodeURIComponent(String(f.name || '').slice(0, 80)) } }))));
-  await cache.put(`./__share/${id}/meta`, new Response(JSON.stringify({ title: str('title'), text: str('text'), url: str('url'), files: files.length }), { headers: { 'content-type': 'application/json' } }));
+  await cache.put(`./__share/${id}/meta`,
+    new Response(JSON.stringify({ title: str('title'), text: str('text'), url: str('url'), files: files.length }),
+    { headers: { 'content-type': 'application/json' } }));
   return back(`?action=shared&id=${id}`);
 }
 

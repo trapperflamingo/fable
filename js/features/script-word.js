@@ -46,17 +46,32 @@ function elementStyle(t) {
   const right = t === 'scene' ? -0.4 * IN : TEXT_W - (m.indent + m.width) * CH - SLACK;
   const caps = t === 'scene' || t === 'character' || t === 'transition' || t === 'act';
   const bold = t === 'scene' || t === 'act';
-  return `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="${next}"/><w:qFormat/><w:pPr>${keep ? '<w:keepNext/>' : ''}${keep ? '<w:keepLines/>' : ''}${t === 'scene' ? `<w:tabs><w:tab w:val="right" w:pos="${TEXT_W + 0.4 * IN}"/></w:tabs>` : ''}<w:spacing w:before="${m.before * LINE}"/><w:ind w:left="${m.indent * CH}" w:right="${Math.round(right)}"/>${t === 'transition' ? '<w:jc w:val="right"/>' : t === 'act' ? '<w:jc w:val="center"/>' : ''}${t === 'act' ? '<w:outlineLvl w:val="0"/>' : t === 'scene' ? '<w:outlineLvl w:val="1"/>' : ''}</w:pPr><w:rPr>${bold ? '<w:b/>' : ''}${caps ? '<w:caps/>' : ''}${t === 'act' ? '<w:u w:val="single"/>' : ''}</w:rPr></w:style>`;
+  return `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/>`
+    + `<w:next w:val="${next}"/><w:qFormat/><w:pPr>${keep ? '<w:keepNext/>' : ''}${keep ? '<w:keepLines/>' : ''}${t === 'scene'
+    ? `<w:tabs><w:tab w:val="right" w:pos="${TEXT_W + 0.4 * IN}"/></w:tabs>`
+    : ''}<w:spacing w:before="${m.before * LINE}"/><w:ind w:left="${m.indent * CH}" w:right="${Math.round(right)}"/>${t === 'transition'
+    ? '<w:jc w:val="right"/>' : t === 'act' ? '<w:jc w:val="center"/>' : ''}${t === 'act' ? '<w:outlineLvl w:val="0"/>'
+    : t === 'scene' ? '<w:outlineLvl w:val="1"/>' : ''}</w:pPr>`
+    + `<w:rPr>${bold ? '<w:b/>' : ''}${caps ? '<w:caps/>' : ''}${t === 'act' ? '<w:u w:val="single"/>' : ''}</w:rPr></w:style>`;
 }
 
-const stylesXml = (size, line, extra) => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:eastAsia="Courier New" w:cs="Courier New"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>${line}</w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl/></w:pPr></w:style>${extra}</w:styles>`;
+const stylesXml = (size, line, extra) =>
+  `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr>`
+  + `<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:eastAsia="Courier New" w:cs="Courier New"/><w:sz w:val="${size}"/>`
+  + `<w:szCs w:val="${size}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>${line}</w:pPr></w:pPrDefault></w:docDefaults>`
+  + `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl/></w:pPr>`
+  + `</w:style>${extra}</w:styles>`;
 
 function pack(body, styles, header = '') {
   const type = (part, kind) => `<Override PartName="/word/${part}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${kind}+xml"/>`;
   const rel = (n, kind, target) => `<Relationship Id="rId${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${kind}" Target="${target}"/>`;
   const RELS = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
   return buildZip([
-    { name: '[Content_Types].xml', data: `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${type('document', 'document.main')}${type('styles', 'styles')}${header ? type('header1', 'header') : ''}</Types>` },
+    { name: '[Content_Types].xml',
+      data: `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
+      + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
+      + `<Default Extension="xml" ContentType="application/xml"/>${type('document', 'document.main')}${type(
+      'styles', 'styles')}${header ? type('header1', 'header') : ''}</Types>` },
     { name: '_rels/.rels', data: `${HEAD}<Relationships ${RELS}>${rel(1, 'officeDocument', 'word/document.xml')}</Relationships>` },
     { name: 'word/_rels/document.xml.rels', data: `${HEAD}<Relationships ${RELS}>${rel(1, 'styles', 'styles.xml')}${header ? rel(2, 'header', 'header1.xml') : ''}</Relationships>` },
     { name: 'word/styles.xml', data: styles },
@@ -65,7 +80,9 @@ function pack(body, styles, header = '') {
   ]);
 }
 
-const pageSetup = (left, inside = '', after = '') => `<w:sectPr>${inside}<w:pgSz w:w="${PAGE.widthIn * IN}" w:h="${PAGE.heightIn * IN}"/><w:pgMar w:top="${PAGE.top * IN}" w:right="${PAGE.right * IN}" w:bottom="${PAGE.bottom * IN}" w:left="${left * IN}" w:header="720" w:footer="720" w:gutter="0"/>${after}</w:sectPr>`;
+const pageSetup = (left, inside = '', after = '') =>
+  `<w:sectPr>${inside}<w:pgSz w:w="${PAGE.widthIn * IN}" w:h="${PAGE.heightIn * IN}"/>`
+  + `<w:pgMar w:top="${PAGE.top * IN}" w:right="${PAGE.right * IN}" w:bottom="${PAGE.bottom * IN}" w:left="${left * IN}" w:header="720" w:footer="720" w:gutter="0"/>${after}</w:sectPr>`;
 
 // ---------------------------------------------------------------------------------------
 // Screenplays
@@ -110,10 +127,13 @@ export function buildScriptDocx({ title, author, basedOn, contact, draft, titleP
     }
     return para(STYLE_NAMES[t][0], runs, props);
   }).join('') || para('Action', '');
-  const header = `${HEAD}<w:hdr ${W}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t>.</w:t></w:r></w:p></w:hdr>`;
+  const header = `${HEAD}<w:hdr ${W}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r>`
+    + `<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r>`
+    + `<w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t>.</w:t></w:r></w:p></w:hdr>`;
   // titlePg leaves the number off the script's first page.
   const setup = pageSetup(PAGE.left, '<w:headerReference w:type="default" r:id="rId2"/>', '<w:pgNumType w:start="1"/><w:titlePg/>');
-  const extra = Object.keys(STYLE_NAMES).map(elementStyle).join('') + '<w:style w:type="paragraph" w:customStyle="1" w:styleId="TitlePage"><w:name w:val="Title Page"/><w:basedOn w:val="Normal"/></w:style>';
+  const extra = Object.keys(STYLE_NAMES).map(elementStyle).join('')
+    + '<w:style w:type="paragraph" w:customStyle="1" w:styleId="TitlePage"><w:name w:val="Title Page"/><w:basedOn w:val="Normal"/></w:style>';
   const styles = stylesXml(24, `<w:spacing w:before="0" w:after="0" w:line="${LINE}" w:lineRule="exact"/>`, extra);
   return pack((titlePage ? titlePageXml({ title, author, basedOn, contact, draft }) : '') + body + setup, styles, header);
 }
@@ -126,7 +146,11 @@ const AV_COLS = [4300, 4120, 940];
 export function buildAvDocx({ title, author }) {
   const cell = (i, runs, style = 'AVText') => `<w:tc><w:tcPr><w:tcW w:w="${AV_COLS[i]}" w:type="dxa"/></w:tcPr>${para(style, runs, i === 2 ? '<w:jc w:val="right"/>' : '')}</w:tc>`;
   const row = (cells, props, style) => `<w:tr><w:trPr>${props}</w:trPr>${cells.map((c, i) => cell(i, run(c), style)).join('')}</w:tr>`;
-  const table = (rows) => `<w:tbl><w:tblPr><w:tblW w:w="${AV_COLS.reduce((a, b) => a + b)}" w:type="dxa"/><w:tblBorders><w:bottom w:val="dashed" w:sz="4" w:space="0" w:color="999999"/><w:insideH w:val="dashed" w:sz="4" w:space="0" w:color="999999"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${AV_COLS.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+  const table = (rows) => `<w:tbl><w:tblPr><w:tblW w:w="${AV_COLS.reduce((a, b) => a + b)}" w:type="dxa"/><w:tblBorders>`
+    + `<w:bottom w:val="dashed" w:sz="4" w:space="0" w:color="999999"/><w:insideH w:val="dashed" w:sz="4" w:space="0" w:color="999999"/>`
+    + `</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="110" w:type="dxa"/>`
+    + `<w:bottom w:w="100" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr>`
+    + `<w:tblGrid>${AV_COLS.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
   let total = 0;
   const sections = getManuscriptOutline().map(it => {
     if (it.type === 'folder') return para('AVSection', run(it.doc.title));
@@ -139,7 +163,9 @@ export function buildAvDocx({ title, author }) {
       return row([stripLinks(r.v), stripLinks(r.a), formatRuntime(s / 60)], '<w:cantSplit/>');
     }).join('')) + '<w:p/>';
   }).join('');
-  const style = (id, name, pPr, rPr) => `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr>${pPr}</w:pPr><w:rPr>${rPr}</w:rPr></w:style>`;
+  const style = (id, name, pPr, rPr) =>
+    `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:qFormat/>`
+    + `<w:pPr>${pPr}</w:pPr><w:rPr>${rPr}</w:rPr></w:style>`;
   const styles = stylesXml(22, '<w:spacing w:before="0" w:after="0" w:line="264" w:lineRule="auto"/>',
     style('AVTitle', 'AV Title', '<w:keepNext/><w:spacing w:after="80"/>', '<w:b/><w:caps/><w:sz w:val="28"/>')
     + style('AVSection', 'AV Section', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>', '<w:b/><w:caps/><w:sz w:val="24"/>')

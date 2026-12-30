@@ -79,7 +79,9 @@ export function continuityIssues() {
       const declared = /flash ?back|flash ?forward|interlude|earlier|years? (?:before|earlier)/i
         .test(`${d.title} ${d.beatLabel || ''} ${d.synopsis || ''}`);
       if (prevDated && d.storyDate < prevDated.storyDate && !declared) {
-        issues.push({ kind: 'date', docId: d.id, text: `“${d.title}” is dated ${d.storyDate}, earlier than “${prevDated.title}” (${prevDated.storyDate}) which comes before it. A flashback, or a typo.` });
+        issues.push({ kind: 'date', docId: d.id,
+          text: `“${d.title}” is dated ${d.storyDate}, earlier than “${prevDated.title}” (${prevDated.storyDate}) which comes before `
+          + `it. A flashback, or a typo.` });
       }
       prevDated = d;
     }
@@ -88,7 +90,9 @@ export function continuityIssues() {
   // An entity nobody refers to is either cut or never wired in.
   entities.forEach(e => {
     const used = scenes.some(d => (ManuscriptIndexer.get(d.id)?.entityMentions || {})[e.id]);
-    if (!used) issues.push({ kind: 'orphan', docId: e.id, text: `${itemNameOf(S.state.meta, e.category)} “${e.title}” is never mentioned in any ${craftOf(S.state.meta.projectType).docNoun.toLowerCase()}.` });
+    if (!used) issues.push({ kind: 'orphan', docId: e.id,
+      text: `${itemNameOf(S.state.meta, e.category)} “${e.title}” is never mentioned in any ${craftOf(
+      S.state.meta.projectType).docNoun.toLowerCase()}.` });
   });
 
   return issues;
@@ -136,7 +140,9 @@ export function presenceGroups(scenes, grouped) {
   });
   let out;
   if (groups.length >= 2 && groups.length <= PRESENCE_GROUP_ABOVE && groups.some(g => g.parent)) {
-    out = groups.map((g, n) => ({ key: g.parent ? `f:${g.parent}:${g.from}` : `loose:${g.from}`, label: String(n + 1), title: g.parent ? folders.get(g.parent).title : `${craftOf(S.state.meta.projectType).docPlural} ${g.from + 1}–${g.to + 1}`, from: g.from, to: g.to }));
+    out = groups.map((g, n) => ({ key: g.parent ? `f:${g.parent}:${g.from}` : `loose:${g.from}`, label: String(n + 1),
+      title: g.parent ? folders.get(g.parent).title : `${craftOf(S.state.meta.projectType).docPlural} ${g.from + 1}–${g.to + 1}`,
+      from: g.from, to: g.to }));
   } else {
     const size = Math.max(1, Math.ceil(scenes.length / 40));
     out = [];
@@ -206,7 +212,8 @@ export function sessionsSummary(list, unit, now = Date.now()) {
 function sessionsCard(c) {
   const sm = sessionsSummary(S.state.meta.sessions, c.unit);
   const head = `<div class="flex justify-between items-center wrap gap-2 mb-3"><strong>Writing Sessions</strong><span class="muted fs-sm">${sm.all ? `${sm.all} recorded` : ''}</span></div>`;
-  if (!sm.all) return `<div class="card">${head}<div class="muted fs-base">Your sessions will appear here. A session starts when you write in the ${craftOf(S.state.meta.projectType).work.toLowerCase()} and ends after 10 minutes without writing.</div></div>`;
+  if (!sm.all) return `<div class="card">${head}<div class="muted fs-base">Your sessions will appear here. A session starts when you write
+    in the ${craftOf(S.state.meta.projectType).work.toLowerCase()} and ends after 10 minutes without writing.</div></div>`;
   const title = (id) => S.state.documents.find(d => d.id === id && !d.deleted);
   const live = (x) => Date.now() - Date.parse(x.end) < 10 * 60000;
   const when = (x) => {
@@ -230,7 +237,9 @@ function sessionsCard(c) {
           <span class="ses-when">${esc(when(x))}${live(x) ? ' <span class="pill pink">now</span>' : ''}</span>
           <span class="mono muted ses-len">${fmtMins(sessionMins(x))}</span>
           <span class="mono ses-net ${x.net > 0 ? 'green' : x.net < 0 ? 'pink' : 'muted'}">${x.net > 0 ? '+' : ''}${x.net.toLocaleString()} ${esc(x.unit)}</span>
-          <span class="ses-docs truncate">${docs.slice(0, 2).map(d => `<button class="cyan" data-ses-doc="${d.id}">${esc(d.title)}</button>`).join('<span class="muted">, </span>')}${docs.length > 2 ? `<span class="muted"> +${docs.length - 2} more</span>` : ''}</span>
+          <span class="ses-docs truncate">${docs.slice(0, 2)
+            .map(d => `<button class="cyan" data-ses-doc="${d.id}">${esc(d.title)}</button>`)
+            .join('<span class="muted">, </span>')}${docs.length > 2 ? `<span class="muted"> +${docs.length - 2} more</span>` : ''}</span>
         </div>`;
       }).join('')}</div>
     </div>`;
@@ -264,7 +273,9 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
     const ch = changeOn.get(k);
     const note = ch ? ` · changed to ${craftOf(ch.to).label}` : '';
     const rest = !everyDay && !isWritingDay(days, k) ? ' hm-rest' : '';
-    hm += `<div class="hm-cell ${cls}${ch ? ' hm-switch' : ''}${rest}" role="button" tabindex="-1" data-hm-day="${k}" data-hm-words="${w}" data-hm-unit="${dc.unit}" data-hm-one="${dc.unitOne}" data-hm-note="${esc(note)}" title="${k}: ${w.toLocaleString()} ${dc.unit}${esc(note)}"></div>`;
+    hm += `<div class="hm-cell ${cls}${ch ? ' hm-switch' : ''}${rest}" role="button" tabindex="-1" data-hm-day="${k}" data-hm-words="${w}"
+      data-hm-unit="${dc.unit}" data-hm-one="${dc.unitOne}" data-hm-note="${esc(note)}"
+      title="${k}: ${w.toLocaleString()} ${dc.unit}${esc(note)}"></div>`;
   }
 
   // Only writing days count toward the deadline.
@@ -277,7 +288,8 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
 
   let projHtml;
   if (proj.done) projHtml = `<span class="green">●</span> Goal reached — ${totalW.toLocaleString()} ${c.unit}.`;
-  else if (proj.unknown) projHtml = `<span class="muted">●</span> No ${c.unit} logged ${since && sinceDays < 7 ? `since this became a ${esc(c.short)}` : 'in the last 7 days'}, so there's no pace to project from.`;
+  else if (proj.unknown) projHtml = `<span class="muted">●</span> No ${c.unit} logged ${since && sinceDays < 7
+    ? `since this became a ${esc(c.short)}` : 'in the last 7 days'}, so there's no pace to project from.`;
   else {
     const when = proj.finish.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     const drift = proj.driftDays;
@@ -285,7 +297,9 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
     const verdict = drift == null ? ''
       : drift <= 0 ? ` — ${Math.abs(drift)} day${Math.abs(drift) === 1 ? '' : 's'} ahead of your target`
         : ` — ${drift} day${drift === 1 ? '' : 's'} past your target`;
-    projHtml = `<span class="${dot}">●</span> At your recent pace of <strong>${proj.rate.toLocaleString()} ${c.unit}/${everyDay ? 'day' : 'writing day'}</strong> you'll finish about <strong>${esc(when)}</strong>${verdict}.`;
+    projHtml = `<span class="${dot}">●</span> At your recent pace of
+      <strong>${proj.rate.toLocaleString()} ${c.unit}/${everyDay ? 'day' : 'writing day'}</strong> you'll finish about
+      <strong>${esc(when)}</strong>${verdict}.`;
   }
 
   panel.innerHTML = `
@@ -302,12 +316,18 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
           <div id="hm-grid" class="heatmap-grid">${hm}</div>
         </div>
         <div class="card flex flex-col gap-2">
-          <div class="flex justify-between items-center"><strong>Deadline Pacing</strong>${reqDay == null ? '' : `<span class="pill ${reqDay <= S.state.meta.dailyGoal ? 'cyan' : 'pink'}">${reqDay.toLocaleString()} ${c.unitShort}/${everyDay ? 'day' : 'writing day'} needed</span>`}</div>
+          <div class="flex justify-between items-center"><strong>Deadline Pacing</strong>${reqDay == null ? ''
+            : `<span class="pill ${reqDay <= S.state.meta.dailyGoal ? 'cyan'
+            : 'pink'}">${reqDay.toLocaleString()} ${c.unitShort}/${everyDay ? 'day' : 'writing day'} needed</span>`}</div>
           <div class="grid-2">
             <div><div class="label-xs mb-1">${esc(c.unit[0].toUpperCase() + c.unit.slice(1))} Goal</div><input id="an-goal" type="number" class="input mono" value="${S.state.meta.wordGoal}" /></div>
             <div><div class="label-xs mb-1">Target Date</div><input id="an-date" type="date" class="input mono" value="${esc(S.state.meta.deadlineDate || '')}" /></div>
           </div>
-          <div class="muted fs-sm">${remW.toLocaleString()} ${c.unit} remaining${daysLeft ? ` across ${daysLeft} ${everyDay ? (daysLeft === 1 ? 'day' : 'days') : (daysLeft === 1 ? 'writing day' : 'writing days')}` : daysLeft === 0 ? ', and the target date has passed' : ''}.${everyDay ? '' : ` <button class="link-btn" id="an-days">Writing days: ${esc(days.map((on, i) => (on ? DAY_SHORT[i] : '')).filter(Boolean).join(', '))}</button>`}</div>
+          <div class="muted fs-sm">${remW.toLocaleString()} ${c.unit} remaining${daysLeft
+            ? ` across ${daysLeft} ${everyDay ? (daysLeft === 1 ? 'day' : 'days') : (daysLeft === 1 ? 'writing day' : 'writing days')}`
+            : daysLeft === 0 ? ', and the target date has passed' : ''}.${everyDay ? ''
+            : ` <button class="link-btn"
+            id="an-days">Writing days: ${esc(days.map((on, i) => (on ? DAY_SHORT[i] : '')).filter(Boolean).join(', '))}</button>`}</div>
           <div class="fs-sm border-t pt-2">${projHtml}</div>
         </div>
       </div>
@@ -393,7 +413,10 @@ function renderCraft(panel, { c, scenes, totalW, field }) {
           <div class="flex rounded-pill overflow-hidden bg-2 mb-3 ratio-bar">
             ${povEnt.map(([p, w], i) => `<div style="width:${totalW ? (w / totalW) * 100 : 0}%;background:${cols[i % 4]};"></div>`).join('')}
           </div>
-          ${povEnt.map(([p, w], i) => `<div class="flex justify-between fs-base mb-1"><span><span class="inline-block rounded-pill mr-2 dot" style="background:${cols[i % 4]};"></span>${esc(p)}</span><span class="mono muted">${w.toLocaleString()} (${totalW ? Math.round((w / totalW) * 100) : 0}%)</span></div>`).join('')}
+          ${povEnt.map(([p, w], i) =>
+            `<div class="flex justify-between fs-base mb-1"><span><span class="inline-block rounded-pill mr-2 dot"
+            style="background:${cols[i % 4]};"></span>${esc(p)}</span><span
+            class="mono muted">${w.toLocaleString()} (${totalW ? Math.round((w / totalW) * 100) : 0}%)</span></div>`).join('')}
         </div>
         <div class="card">
           <div class="font-bold mb-3">Dialogue vs. Narration</div>
@@ -449,7 +472,8 @@ function renderContinuity(panel, { c }) {
   const inGap = (r, i) => r.gap && i >= r.gapFrom && i <= r.gapTo;
   const sceneCell = (r, ri, i) => {
     const n = r.counts[i], lvl = !n ? 0 : n >= 8 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1;
-    return `<span class="pm-cell${lvl ? ` pm-${lvl}` : ''}${!n && inGap(r, i) ? ' pm-gap' : ''}" data-pm="${ri}:${i}:${i}" title="${esc(scenes[i].title)}: ${n ? `${n} mention${n === 1 ? '' : 's'}` : 'not present'}"></span>`;
+    return `<span class="pm-cell${lvl ? ` pm-${lvl}` : ''}${!n && inGap(r, i) ? ' pm-gap' : ''}" data-pm="${ri}:${i}:${i}"
+      title="${esc(scenes[i].title)}: ${n ? `${n} mention${n === 1 ? '' : 's'}` : 'not present'}"></span>`;
   };
   const groupCell = (r, ri, g) => {
     let here = 0;
@@ -470,12 +494,16 @@ function renderContinuity(panel, { c }) {
   const head = anyGrouped ? `<span class="pm-grid pm-head">${groups.map(g => {
     if (g.single) return '<span class="pm-cell pm-blank"></span>';
     const open = pmOpen.has(g.key), len = g.to - g.from + 1;
-    return `<button class="pm-hbtn${open ? ' is-open' : ''}" data-pm-group="${esc(g.key)}" aria-expanded="${open}" title="${esc(g.title)} · ${len} ${esc(len === 1 ? c.docNoun.toLowerCase() : c.docPlural.toLowerCase())}${open ? ' · click to close' : ' · click to open'}" ${open ? `style="width:${len * 12 + (len - 1) * 2 + 4}px;"` : ''}>${esc(g.label)}${open ? ' ▾' : ''}</button>`;
+    return `<button class="pm-hbtn${open ? ' is-open' : ''}" data-pm-group="${esc(g.key)}" aria-expanded="${open}"
+      title="${esc(g.title)} · ${len} ${esc(len === 1 ? c.docNoun.toLowerCase()
+      : c.docPlural.toLowerCase())}${open ? ' · click to close' : ' · click to open'}" ${open
+      ? `style="width:${len * 12 + (len - 1) * 2 + 4}px;"` : ''}>${esc(g.label)}${open ? ' ▾' : ''}</button>`;
   }).join('')}</span>` : 'Appearances in order';
   const unitDocs = esc(c.docPlural.toLowerCase()), unitDoc = esc(c.docNoun.toLowerCase());
   const folderWord = esc(c.folderNoun.toLowerCase());
   const explain = anyGrouped
-    ? `Each column is a ${groups.some(g => g.key.startsWith('f:')) ? folderWord : `block of ${unitDocs}`}, in reading order; the brighter it is, the more of its ${unitDocs} they're in. Click a number to open it.`
+    ? `Each column is a ${groups.some(g => g.key.startsWith('f:')) ? folderWord
+      : `block of ${unitDocs}`}, in reading order; the brighter it is, the more of its ${unitDocs} they're in. Click a number to open it.`
     : `Each column is one ${unitDoc} in reading order.`;
 
   panel.innerHTML = `
@@ -497,7 +525,9 @@ function renderContinuity(panel, { c }) {
       <div class="card">
         <div class="flex justify-between items-center wrap gap-2 mb-1">
           <strong>Who Appears Where</strong>
-          <span class="muted fs-sm">${scenes.length} ${esc(scenes.length === 1 ? c.docNoun.toLowerCase() : c.docPlural.toLowerCase())}${chapters ? ` · ${chapters} ${esc(chapters === 1 ? c.folderNoun.toLowerCase() : c.folderPlural.toLowerCase())}` : ''}</span>
+          <span class="muted fs-sm">${scenes.length} ${esc(scenes.length === 1 ? c.docNoun.toLowerCase()
+            : c.docPlural.toLowerCase())}${chapters
+            ? ` · ${chapters} ${esc(chapters === 1 ? c.folderNoun.toLowerCase() : c.folderPlural.toLowerCase())}` : ''}</span>
         </div>
         <div class="muted fs-sm mb-3">${explain} Longest absence counts the ${unitDocs} between a first and last appearance where they're missing, and is marked in pink along the row.</div>
         ${rows.length ? `<div class="scroll"><table class="presence-map">
@@ -510,7 +540,9 @@ function renderContinuity(panel, { c }) {
             <td class="mono ${r.gap >= 5 ? 'pink' : 'muted'}" ${r.gap ? `title="${unitDocs} ${r.gapFrom + 1}–${r.gapTo + 1}"` : ''}>${r.gap || '—'}</td>
           </tr>`).join('')}</tbody>
         </table></div>
-        <div id="pm-read" class="pm-read muted fs-sm" aria-live="polite">Select a square to see which ${unitDocs} it covers.</div>` : `<div class="muted fs-base">No characters or locations are referred to yet. Mention one with [[double brackets]] and it will show up here.</div>`}
+        <div id="pm-read" class="pm-read muted fs-sm" aria-live="polite">Select a square to see which ${unitDocs} it covers.</div>`
+          : `<div class="muted fs-base">No characters or locations are referred to yet. Mention one with [[double brackets]] and it will
+          show up here.</div>`}
       </div>`;
 
   const more = $('cont-more');
@@ -528,7 +560,9 @@ function renderContinuity(panel, { c }) {
     const where = from === to ? `${c.docNoun} ${from + 1}` : (groups.find(g => g.from === from && g.to === to)?.title || `${unitDocs} ${from + 1}–${to + 1}`);
     const here = span.filter(x => x.n);
     read.innerHTML = `<strong class="text-1">${esc(r.entity.title)}</strong> · ${esc(where)}: ${here.length
-      ? here.map(x => `<button class="cyan" data-jump="${x.d.id}">${esc(x.d.title)}</button>${span.length > 1 ? '' : ` <span class="muted">(${x.n} mention${x.n === 1 ? '' : 's'})</span>`}`).join('<span class="muted"> · </span>') + (span.length > 1 ? ` <span class="muted">— in ${here.length} of ${span.length}</span>` : '')
+      ? here.map(x => `<button class="cyan" data-jump="${x.d.id}">${esc(x.d.title)}</button>${span.length > 1 ? ''
+        : ` <span class="muted">(${x.n} mention${x.n === 1 ? '' : 's'})</span>`}`).join('<span class="muted"> · </span>')
+        + (span.length > 1 ? ` <span class="muted">— in ${here.length} of ${span.length}</span>` : '')
       : `not present${span.length === 1 ? ` in <button class="cyan" data-jump="${span[0].d.id}">${esc(span[0].d.title)}</button>` : ` in any of its ${span.length} ${unitDocs}`}.`}`;
     read.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { selectDoc(b.dataset.jump); setView('editor'); });
   });

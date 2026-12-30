@@ -25,7 +25,12 @@ function makeDb(name) {
     transaction(list, mode) {
       const t = { oncomplete: null, onerror: null, onabort: null, error: null, pending: 0, done: false, abort() { t.done = true; } };
       const finish = () => { if (!t.done && t.pending === 0) { t.done = true; later(() => t.oncomplete && t.oncomplete()); } };
-      const op = fn => { const r = req(); t.pending++; later(() => { try { r.result = fn(); r.onsuccess && r.onsuccess({ target: r }); } catch (e) { r.error = e; r.onerror && r.onerror(e); } t.pending--; later(finish); }); return r; };
+      const op = fn => {
+        const r = req();
+        t.pending++;
+        later(() => { try { r.result = fn(); r.onsuccess && r.onsuccess({ target: r }); } catch (e) { r.error = e; r.onerror && r.onerror(e); } t.pending--; later(finish); });
+        return r;
+      };
       t.objectStore = n => { const s = stores.get(n); if (!s) throw new Error('No store ' + n);
         return { get: k => op(() => (s.rows.has(k) ? clone(s.rows.get(k)) : undefined)),
           getAll: () => op(() => [...s.rows.values()].map(clone)),

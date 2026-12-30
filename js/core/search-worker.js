@@ -10,6 +10,37 @@ import { escRe } from './utils.js';
 // per character. The corpus is sent once and re-sent only when a document actually changes,
 // tracked by the docsRev counter that markDoc() bumps; after that a keystroke costs one
 // short message.
+
+// Both of these are also sent to the worker as text, so they can't use anything from outside themselves.
+function findIn(docs, pattern, flags) {
+  const re = new RegExp(pattern, flags), out = [];
+  for (const d of docs) {
+    if (!d.content) continue;
+    re.lastIndex = 0;
+    let m, n = 0;
+    while ((m = re.exec(d.content)) !== null && n++ < 500) {
+      if (!m[0].length) { re.lastIndex++; continue; }
+      const from = Math.max(0, m.index - 26), to = Math.min(d.content.length, m.index + m[0].length + 38);
+      const around = d.content.slice(from, to).replace(/\n+/g, ' ');
+      out.push({
+        docId: d.id, docTitle: d.title, index: m.index, length: m[0].length,
+        snippet: (from > 0 ? '…' : '') + around + (to < d.content.length ? '…' : '')
+      });
+    }
+  }
+  return out;
+}
+
+function workerMain() {
+  let corpus = [];
+  self.onmessage = ({ data: msg }) => {
+    if (msg.type === 'corpus') { corpus = msg.docs; return; }
+    try {
+      self.postMessage({ id: msg.id, ok: true, out: findIn(corpus, msg.pattern, msg.flags) });
+    } catch (err) { self.postMessage({ id: msg.id, ok: false, err: String(err) }); }
+  };
+}
+
 export const SearchWorker = {
   worker: null, disabled: false, reqId: 0, pending: new Map(),
   sentRev: -1, sentProject: null,
@@ -19,21 +50,8 @@ export const SearchWorker = {
     return docs.filter(d => !d.deleted && d.type !== 'folder').map(d => ({ id: d.id, title: d.title, content: d.content }));
   },
 
-  syncSearch(payload) {
-    const { query, cs, rx, docs } = payload;
-    const pat = rx ? query : escRe(query);
-    const re = new RegExp(pat, cs ? 'g' : 'gi');
-    const out = [];
-    docs.forEach(d => {
-      if (!d.content) return;
-      re.lastIndex = 0; let m, g = 0;
-      while ((m = re.exec(d.content)) !== null && g++ < 500) {
-        if (m[0].length === 0) { re.lastIndex++; continue; }
-        const s = Math.max(0, m.index - 26), en = Math.min(d.content.length, m.index + m[0].length + 38);
-        out.push({ docId: d.id, docTitle: d.title, index: m.index, length: m[0].length, snippet: (s > 0 ? '…' : '') + d.content.slice(s, en).replace(/\n+/g, ' ') + (en < d.content.length ? '…' : '') });
-      }
-    });
-    return out;
+  syncSearch({ query, cs, rx, docs }) {
+    return findIn(docs, rx ? query : escRe(query), cs ? 'g' : 'gi');
   },
 
   failoverAll() {
@@ -50,7 +68,7 @@ export const SearchWorker = {
 
   init() {
     if (this.disabled || this.worker || typeof Worker === 'undefined') return this.worker;
-    const src = `var CORPUS=[];self.onmessage=function(e){var msg=e.data;if(msg.type==='corpus'){CORPUS=msg.docs;return;}var id=msg.id,query=msg.query,cs=msg.cs,rx=msg.rx;try{var pat=rx?query:query.replace(/[.*+?^\${}()|[\\]\\\\]/g,'\\\\$&');var re=new RegExp(pat,cs?'g':'gi');var out=[];for(var i=0;i<CORPUS.length;i++){var d=CORPUS[i];if(!d.content)continue;re.lastIndex=0;var m,g=0;while((m=re.exec(d.content))!==null&&g++<500){if(!m[0].length){re.lastIndex++;continue;}var s=Math.max(0,m.index-26),en=Math.min(d.content.length,m.index+m[0].length+38);out.push({docId:d.id,docTitle:d.title,index:m.index,length:m[0].length,snippet:(s>0?'…':'')+d.content.slice(s,en).replace(/\\n+/g,' ')+(en<d.content.length?'…':'')});}}self.postMessage({id:id,ok:true,out:out});}catch(err){self.postMessage({id:id,ok:false,err:String(err)});}};`;
+    const src = `${findIn}\n(${workerMain})();`;
     try {
       const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
       const w = new Worker(url);
@@ -103,7 +121,7 @@ export const SearchWorker = {
       }, 1500);
       // The fallback payload is built only if the worker actually fails.
       this.pending.set(id, { res, rej, timer, get payload() { return { query, cs, rx, docs: SearchWorker.collect(docs) }; } });
-      try { w.postMessage({ id, query, cs, rx }); } catch (_) { this.failoverAll(); }
+      try { w.postMessage({ id, pattern: rx ? query : escRe(query), flags: cs ? 'g' : 'gi' }); } catch (_) { this.failoverAll(); }
     });
   }
 };

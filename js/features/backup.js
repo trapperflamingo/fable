@@ -29,7 +29,8 @@ export async function buildBackupFile() {
   if (notesUnread()) missed.push('your loose notes');
   if (!libraryInDatabase()) missed.push('your templates and presets');
   return {
-    format: BACKUP_FORMAT, formatVersion: BACKUP_VERSION, app: 'Fable', deviceId: Projects.deviceId(), createdAt: new Date().toISOString(), projectCount: items.length, projects: items, ...(missed.length ? { missed } : {}),
+    format: BACKUP_FORMAT, formatVersion: BACKUP_VERSION, app: 'Fable', deviceId: Projects.deviceId(), createdAt: new Date().toISOString(),
+      projectCount: items.length, projects: items, ...(missed.length ? { missed } : {}),
     settings: { format: SETTINGS_FORMAT, version: 1, prefs: prefsForExport() },
     looseNotes: notesForBackup()
   };
@@ -81,7 +82,10 @@ export function openRestoreModal(parsed, fileName) {
         <input type="checkbox" data-rcheck="${it.idx}" checked aria-label="Restore ${esc(it.summary.title)}" />
         <div class="project-row-main">
           <strong class="project-row-title">${esc(it.summary.title)}</strong>
-          <div class="muted project-row-meta">${it.summary.author ? esc(it.summary.author) + ' · ' : ''}${it.summary.words.toLocaleString()} word${it.summary.words === 1 ? '' : 's'} · ${snaps} snapshot${snaps === 1 ? '' : 's'} · Edited ${esc(relTime(it.summary.updatedAt))}</div>
+          <div class="muted project-row-meta">${it.summary.author ? esc(
+            it.summary.author) + ' · '
+            : ''}${it.summary.words.toLocaleString()} word${it.summary.words === 1 ? '' : 's'} · ${snaps} snapshot${snaps === 1 ? ''
+            : 's'} · Edited ${esc(relTime(it.summary.updatedAt))}</div>
         </div>
         ${existing
         ? `<select class="input restore-mode" data-rmode="${it.idx}" aria-label="How to restore ${esc(it.summary.title)}">
@@ -97,7 +101,8 @@ export function openRestoreModal(parsed, fileName) {
       </div>` : '';
   openModal(`<div class="modal-head"><strong>Restore from Backup</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
       <div class="modal-body">
-        <div class="muted fs-base">${esc(fileName || 'Backup')}${parsed.createdAt ? ` · made ${esc(new Date(parsed.createdAt).toLocaleString())}` : ''} · ${good.length} project${good.length === 1 ? '' : 's'}</div>
+        <div class="muted fs-base">${esc(fileName || 'Backup')}${parsed.createdAt
+          ? ` · made ${esc(new Date(parsed.createdAt).toLocaleString())}` : ''} · ${good.length} project${good.length === 1 ? '' : 's'}</div>
         ${good.length ? `<div class="flex flex-col gap-2 project-list">${rows}</div>` : extras ? '' : '<div class="muted">Nothing in this file can be restored.</div>'}
         ${notes.length ? `<label class="card project-row restore-row">
             <input type="checkbox" id="rs-notes" checked aria-label="Restore loose notes" />
@@ -123,7 +128,8 @@ export function openRestoreModal(parsed, fileName) {
       </div>
       <div class="modal-foot flex justify-between gap-1 wrap">
         <button id="rs-backup-first" class="btn btn-surface">Back up current projects first</button>
-        <div class="flex gap-1"><button data-close-modal class="btn btn-surface">Cancel</button><button id="rs-go" class="btn btn-cyan" ${good.length || extras ? '' : 'disabled'}>Restore</button></div>
+        <div class="flex gap-1"><button data-close-modal class="btn btn-surface">Cancel</button><button id="rs-go"
+          class="btn btn-cyan" ${good.length || extras ? '' : 'disabled'}>Restore</button></div>
       </div>`, true);
   const bg = $('modal-bg');
   const settingsMode = () => (parsed.settings && $('rs-settings').checked ? $('rs-settings-mode').value : null);
@@ -135,7 +141,8 @@ export function openRestoreModal(parsed, fileName) {
     $('restore-warn').classList.toggle('hidden', !replacing);
     $('restore-settings-note').classList.toggle('hidden', sm !== 'all');
     $('rs-go').disabled = !chosen.length && !sm && !notesOn();
-    const what = [chosen.length ? `${chosen.length} project${chosen.length === 1 ? '' : 's'}${replacing ? ` (${replacing} replaced)` : ''}` : '', notesOn() ? 'loose notes' : '', sm ? 'settings' : ''].filter(Boolean).join(' and ');
+    const what = [chosen.length ? `${chosen.length} project${chosen.length === 1 ? '' : 's'}${replacing ? ` (${replacing} replaced)` : ''}`
+      : '', notesOn() ? 'loose notes' : '', sm ? 'settings' : ''].filter(Boolean).join(' and ');
     $('rs-go').textContent = what ? `Restore ${what}` : 'Restore';
     $('rs-go').className = `btn ${replacing ? 'btn-pink' : 'btn-cyan'}`;
   };
@@ -195,7 +202,9 @@ export async function restoreProjects(chosen, settings = null, notes = null) {
   closeModal();
   if (reloadActive) await activate(reloadActive.entry, reloadActive.proj);
   else if (restored === 1 && lastEntry) await activate(lastEntry, lastProj);
-  const msg = [chosen.length ? `${restored} project${restored === 1 ? '' : 's'}` : '', notes ? (added ? noteCount(added) : 'no loose notes you didn’t already have') : '', undoSettings ? 'your settings' : ''].filter(Boolean).join(' and ');
+  const msg = [chosen.length ? `${restored} project${restored === 1 ? '' : 's'}` : '',
+    notes ? (added ? noteCount(added) : 'no loose notes you didn’t already have') : '', undoSettings ? 'your settings' : ''].filter(Boolean)
+    .join(' and ');
   if (undoSettings) toast(`Restored ${msg}`, 'Undo settings', () => { undoSettings(); toast('Settings put back as they were'); });
   else toast(`Restored ${msg || 'nothing'}`);
   if (restored > 1) openProjectsModal();

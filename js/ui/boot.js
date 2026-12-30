@@ -16,7 +16,10 @@ import { getActiveDoc } from '../core/state.js';
 onScriptStats(() => {
   const doc = getActiveDoc();
   if (doc) updateInPlaceMetrics(doc);
-  document.querySelectorAll('.book-wc[data-doc-id]').forEach(el => { const d = S.state.documents.find(x => x.id === el.dataset.docId); if (d && d.category === 'manuscript') el.textContent = sceneLength(d); });
+  document.querySelectorAll('.book-wc[data-doc-id]').forEach(el => {
+    const d = S.state.documents.find(x => x.id === el.dataset.docId);
+    if (d && d.category === 'manuscript') el.textContent = sceneLength(d);
+  });
 });
 
 onPassesChanged(() => {

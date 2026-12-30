@@ -13,7 +13,11 @@ import { S } from '../core/state.js';
 const SEEN_KEY = 'fable_tour_offered_v1';
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+const visible = (el) => {
+  if (!el) return false;
+  const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+  return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+};
 const first = (...sels) => sels.map(s => document.querySelector(s)).find(visible) || null;
 
 function steps() {
@@ -21,17 +25,27 @@ function steps() {
   const phone = isCompactViewport() && window.matchMedia('(max-width: 640px), (max-height: 520px) and (pointer: coarse)').matches;
   if (phone) return [
     { at: () => first('#mirror-host', '.md-preview'), title: 'This is the page', text: `Tap to write. While the keyboard is up, everything else steps aside; tap Done to bring it back.` },
-    { at: () => first('#btn-toggle-book'), title: `Your ${c.pane}`, text: `Every ${noun}, ${c.folderNoun.toLowerCase()} and note lives in ${c.thePane}. Open it here, or swipe in from the left edge.` },
+    { at: () => first('#btn-toggle-book'), title: `Your ${c.pane}`,
+      text: `Every ${noun}, ${c.folderNoun.toLowerCase()} and note lives in ${c.thePane}. Open it here, or swipe in from the left edge.` },
     { at: () => first('.mobile-bottom-nav'), title: 'Other views', text: `Cards, the plan and your stats are one tap away. The + jots a quick note, for this project or for none.` },
     { at: () => first('#ed-tools', '#btn-studio'), title: 'Writing tools', text: 'Aa holds the text size, Typewriter and Focus modes, lenses and Read Aloud.' },
-    { at: () => first('#btn-studio'), title: 'The Studio menu', text: `Compile your ${nouns}, read them through, send them to beta readers, and track revision passes. Backups are in the ▾ beside the title.` }
+    { at: () => first('#btn-studio'), title: 'The Studio menu',
+      text: `Compile your ${nouns}, read them through, send them to beta readers, and track revision passes. Backups are in the ▾ beside the title.` }
   ];
   return [
-    { at: () => first('#book-pane', '#btn-toggle-book'), title: `Your ${c.pane}`, text: `Every ${noun}, ${c.folderNoun.toLowerCase()}, character and note. Drag to reorder (or press Alt with the arrow keys). Today’s goal is at the bottom.` },
-    { at: () => first('#mirror-host', '.md-preview', '#workspace'), title: 'This is the page', text: `Write here. Type [[ to link a character or place. Typewriter, Focus and the lenses sit just above.` },
-    { at: () => first('#inspector-pane', '#btn-toggle-insp'), title: 'The Inspector', text: `Status, details, comments and snapshots for the ${noun} you’re on. Snapshots let you compare any two versions.` },
-    { at: () => first('#btn-studio'), title: 'The Studio menu', text: `Compile your ${nouns} into one document, read the whole thing through, make a copy for beta readers, follow revision passes, and change how Fable looks and works.` },
-    { at: () => first('#save-pill', '#btn-studio'), title: 'Your work stays here', text: `Everything is kept on this device and works offline. Back up from the ▾ beside your project’s name to keep a copy elsewhere. Press ${isMac ? '⌘' : 'Ctrl'}+K any time to find any command.` }
+    { at: () => first('#book-pane', '#btn-toggle-book'), title: `Your ${c.pane}`,
+      text: `Every ${noun}, ${c.folderNoun.toLowerCase()}, character and note. Drag to reorder (or press Alt with the arrow keys). `
+      + `Today’s goal is at the bottom.` },
+    { at: () => first('#mirror-host', '.md-preview', '#workspace'), title: 'This is the page',
+      text: `Write here. Type [[ to link a character or place. Typewriter, Focus and the lenses sit just above.` },
+    { at: () => first('#inspector-pane', '#btn-toggle-insp'), title: 'The Inspector',
+      text: `Status, details, comments and snapshots for the ${noun} you’re on. Snapshots let you compare any two versions.` },
+    { at: () => first('#btn-studio'), title: 'The Studio menu',
+      text: `Compile your ${nouns} into one document, read the whole thing through, make a copy for beta readers, follow revision passes, `
+      + `and change how Fable looks and works.` },
+    { at: () => first('#save-pill', '#btn-studio'), title: 'Your work stays here',
+      text: `Everything is kept on this device and works offline. Back up from the ▾ beside your project’s name to keep a copy elsewhere. `
+      + `Press ${isMac ? '⌘' : 'Ctrl'}+K any time to find any command.` }
   ];
 }
 
@@ -48,7 +62,9 @@ export function startTour() {
       <div class="tour-step label-xs" id="tour-n"></div>
       <h2 id="tour-h" class="tour-h"></h2>
       <p id="tour-t" class="tour-t"></p>
-      <div class="tour-foot"><button class="btn tour-skip" id="tour-skip">Skip tour</button><span class="flex gap-2"><button class="btn btn-surface" id="tour-back">Back</button><button class="btn btn-cyan" id="tour-next">Next</button></span></div>
+      <div class="tour-foot"><button class="btn tour-skip"
+        id="tour-skip">Skip tour</button><span class="flex gap-2"><button class="btn btn-surface"
+        id="tour-back">Back</button><button class="btn btn-cyan" id="tour-next">Next</button></span></div>
     </div>`;
   document.body.appendChild(root);
   const back = document.activeElement;

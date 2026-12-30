@@ -116,14 +116,18 @@ function requestToken({ prompt = '' } = {}) {
         resolve({ ok: true });
       } else resolve({ ok: false, error: r?.error === 'access_denied' || r?.access_token ? 'Google Drive access wasn\'t allowed' : (r?.error_description || r?.error || 'Sign-in failed') });
     };
-    tc.error_callback = (err) => resolve({ ok: false, canceled: err?.type === 'popup_closed', error: err?.type === 'popup_failed_to_open' ? 'Your browser blocked the Google sign-in window' : (err?.message || 'Sign-in was canceled') });
+    tc.error_callback = (err) =>
+      resolve({ ok: false, canceled: err?.type === 'popup_closed',
+      error: err?.type === 'popup_failed_to_open' ? 'Your browser blocked the Google sign-in window' : (err?.message || 'Sign-in was canceled') });
     tc.requestAccessToken({ prompt });
   });
 }
 
 export async function signOut() {
   if (desk()) { lsSet(FOLDER_KEY, null); try { await desk().signOut(); } catch (err) { logged('couldn’t sign out of Google Drive')(err); } await refreshDesk(); return; }
-  if (token?.access && window.google?.accounts?.oauth2?.revoke) { try { window.google.accounts.oauth2.revoke(token.access, () => {}); } catch (err) { logged('couldn’t revoke Google’s access')(err); } }
+  if (token?.access && window.google?.accounts?.oauth2?.revoke) {
+    try { window.google.accounts.oauth2.revoke(token.access, () => {}); } catch (err) { logged('couldn’t revoke Google’s access')(err); }
+  }
   token = null; ssSet(TOKEN_KEY, null); lsSet(FOLDER_KEY, null);
 }
 
@@ -176,7 +180,8 @@ async function createFile(name, parentId, content = '') {
   return (await api(`${UPLOAD}/files?uploadType=multipart&fields=${FIELDS}&supportsAllDrives=true`, { method: 'POST', headers: { 'Content-Type': m.type }, body: m.body })).json();
 }
 async function updateContent(id, content) {
-  return (await api(`${UPLOAD}/files/${encodeURIComponent(id)}?uploadType=media&fields=${FIELDS}&supportsAllDrives=true`, { method: 'PATCH', headers: { 'Content-Type': MIME }, body: content })).json();
+  return (await api(`${UPLOAD}/files/${encodeURIComponent(id)}?uploadType=media&fields=${FIELDS}&supportsAllDrives=true`,
+    { method: 'PATCH', headers: { 'Content-Type': MIME }, body: content })).json();
 }
 
 // Fable keeps new files in a "Fable" folder in My Drive (one Fable created, so drive.file covers it).
@@ -221,18 +226,23 @@ function deskSetupHtml() {
   const st = deskState;
   return `<div class="muted fs-base">Fable needs a Google Cloud client ID before it can save to your Drive. It takes about five minutes, once:</div>
     <ol class="drive-steps">
-      <li>Sign in to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> with the Google account whose Drive you'll use, and open <a href="https://support.google.com/cloud/answer/15544987" target="_blank" rel="noopener">Personal mode setup</a>. Create a new project, or pick the one you made for Fable on the web.</li>
+      <li>Sign in to <a href="https://console.cloud.google.com/" target="_blank"
+        rel="noopener">Google Cloud Console</a> with the Google account whose Drive you'll use, and open
+        <a href="https://support.google.com/cloud/answer/15544987" target="_blank"
+        rel="noopener">Personal mode setup</a>. Create a new project, or pick the one you made for Fable on the web.</li>
       <li>Choose the application type <strong>Desktop app</strong>. No addresses are needed.</li>
       <li>Copy the client ID and client secret, or click Download JSON, before closing the dialog. Google shows the secret only once.</li>
       <li>Make sure the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> is enabled for that project.</li>
       <li>Paste the client ID and client secret here.</li>
     </ol>
-    <div class="muted fs-sm">Personal mode works only for the account that created it, and it keeps you signed in. Other setups that are still in testing sign you out every 7 days. If you'll share Fable with other people, use an External project instead.</div>
+    <div class="muted fs-sm">Personal mode works only for the account that created it, and it keeps you signed in. Other setups that are
+      still in testing sign you out every 7 days. If you'll share Fable with other people, use an External project instead.</div>
     <label class="label-xs" for="gd-client">OAuth client ID</label>
     <input id="gd-client" class="input mono" placeholder="1234-abc.apps.googleusercontent.com" value="${esc(st.clientId || '')}" autocomplete="off" spellcheck="false">
     <label class="label-xs" for="gd-secret">Client secret</label>
     <input id="gd-secret" class="input mono" type="password" placeholder="${st.hasSecret ? 'Saved. Paste a new one to replace it.' : 'GOCSPX-…'}" autocomplete="off" spellcheck="false">
-    <div class="muted fs-sm">Google gives every Desktop app client a secret. It stays on this computer. Files you save from the desktop app open on the web too, and the other way around, as long as both use the same Google Cloud project.</div>`;
+    <div class="muted fs-sm">Google gives every Desktop app client a secret. It stays on this computer. Files you save from the desktop app
+      open on the web too, and the other way around, as long as both use the same Google Cloud project.</div>`;
 }
 
 function setupHtml() {
@@ -240,12 +250,18 @@ function setupHtml() {
   const c = driveConfig();
   return `<div class="muted fs-base">Fable needs a Google Cloud client ID before it can save to your Drive. It takes about five minutes, once:</div>
     <ol class="drive-steps">
-      <li>Sign in to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> with the Google account whose Drive you'll use, and open <a href="https://support.google.com/cloud/answer/15544987" target="_blank" rel="noopener">Personal mode setup</a>. Create a new project, or pick the one you made for the Fable desktop app.</li>
+      <li>Sign in to <a href="https://console.cloud.google.com/" target="_blank"
+        rel="noopener">Google Cloud Console</a> with the Google account whose Drive you'll use, and open
+        <a href="https://support.google.com/cloud/answer/15544987" target="_blank"
+        rel="noopener">Personal mode setup</a>. Create a new project, or pick the one you made for the Fable desktop app.</li>
       <li>Choose the application type <strong>Web application</strong>, and add <code>${esc(location.origin)}</code> under Authorized JavaScript origins.</li>
-      <li>Make sure the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> is enabled for that project (and the Google Picker API if you want to open files Fable didn't create).</li>
+      <li>Make sure the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank"
+        rel="noopener">Google Drive API</a> is enabled for that project (and the Google Picker API if you want to open files Fable didn't
+        create).</li>
       <li>Paste the client ID here.</li>
     </ol>
-    <div class="muted fs-sm">Personal mode works only for the account that created it and skips Google's test-user setup. If you'll share Fable with other people, use an External project instead.</div>
+    <div class="muted fs-sm">Personal mode works only for the account that created it and skips Google's test-user setup. If you'll share
+      Fable with other people, use an External project instead.</div>
     <label class="label-xs" for="gd-client">OAuth client ID</label>
     <input id="gd-client" class="input mono" placeholder="1234-abc.apps.googleusercontent.com" value="${esc(c.clientId)}" autocomplete="off" spellcheck="false">
     <details${c.apiKey ? ' open' : ''}><summary class="muted fs-base cursor-pointer">Optional: open any .fable file in your Drive</summary>
@@ -278,7 +294,8 @@ function withDrive(title, then, onCancel) {
     if (!driveConfigured()) {
       openModal(`<div class="modal-head"><strong>Set Up Google Drive</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
         <div class="modal-body">${setupHtml()}
-          <div class="flex gap-1 justify-end"><button class="btn btn-surface" data-close-modal>Cancel</button><button id="gd-save" class="btn btn-cyan">Continue</button></div></div>`, { onClose: onCancel });
+          <div class="flex gap-1 justify-end"><button class="btn btn-surface" data-close-modal>Cancel</button><button id="gd-save"
+            class="btn btn-cyan">Continue</button></div></div>`, { onClose: onCancel });
       $('gd-save').onclick = async () => { if (await saveSetup()) step(); };
       return;
     }
@@ -357,7 +374,9 @@ export const DriveFiles = {
                 <button id="gd-upload" class="btn btn-surface" title="Copy a .fable file from this computer into your Fable folder in Drive">Upload from Computer…</button></div>
               <button class="btn btn-surface" data-close-modal>Cancel</button>
             </div>
-            ${pickerConfigured() ? '' : '<div class="muted fs-sm">Fable can list only the .fable files it saved to Drive. To open others, upload them here or add a Google Picker key in Drive setup.</div>'}
+            ${pickerConfigured() ? ''
+              : '<div class="muted fs-sm">Fable can list only the .fable files it saved to Drive. To open others, upload them here or add a '
+              + 'Google Picker key in Drive setup.</div>'}
             <input id="gd-upload-input" type="file" accept=".fable,application/json" class="hidden"></div>`, { onClose: () => finish({ ok: false, canceled: true }) });
         const open = async (id) => {
           let r;
@@ -376,7 +395,10 @@ export const DriveFiles = {
         try {
           const files = await listFableFiles();
           const box = $('gd-list'); if (!box) return;
-          box.innerHTML = files.length ? files.map(f => `<button class="drive-row" data-gd="${esc(f.id)}"><span class="drive-row-name">${esc(f.name)}</span><span class="muted">${esc(relTime(f.modifiedTime))}</span></button>`).join('')
+          box.innerHTML = files.length
+            ? files.map(f => `<button class="drive-row"
+            data-gd="${esc(f.id)}"><span class="drive-row-name">${esc(f.name)}</span><span
+            class="muted">${esc(relTime(f.modifiedTime))}</span></button>`).join('')
             : '<div class="muted fs-base">No .fable files from Fable in your Drive yet.</div>';
           box.querySelectorAll('[data-gd]').forEach(b => { b.onclick = () => open(b.dataset.gd); });
         } catch (err) { const box = $('gd-list'); if (box) box.innerHTML = `<div class="pink fs-base">${esc(fail(err).error || 'Sign in again to see your files')}</div>`; }
@@ -458,7 +480,10 @@ export const DriveFiles = {
     if (!driveConfigured()) return { ok: false, error: 'Google Drive isn\'t set up' };
     if (tokenValid()) return { ok: true };
     if (desk()) return requestToken();
-    if (!window.google?.accounts?.oauth2) { loadGsi().catch(logged('couldn’t load Google sign-in')); return { ok: false, error: 'Google sign-in is still loading. Check you’re online and try again in a moment.' }; }
+    if (!window.google?.accounts?.oauth2) {
+      loadGsi().catch(logged('couldn’t load Google sign-in'));
+      return { ok: false, error: 'Google sign-in is still loading. Check you’re online and try again in a moment.' };
+    }
     return requestToken({ prompt: '' });
   },
   async needsAccess() { if (desk()) await refreshDesk(); return !tokenValid(); },
@@ -476,7 +501,9 @@ export const DriveFiles = {
   async openSettings() {
     if (desk()) await refreshDesk();
     const c = driveConfigured();
-    const connected = desk() ? (deskState.remembers ? '<span class="green">●</span> Connected. Fable stays signed in on this computer until you disconnect.' : '<span class="green">●</span> Connected until you quit Fable. This computer has no keychain Fable can use, so you sign in again next time.')
+    const connected = desk()
+      ? (deskState.remembers ? '<span class="green">●</span> Connected. Fable stays signed in on this computer until you disconnect.'
+      : '<span class="green">●</span> Connected until you quit Fable. This computer has no keychain Fable can use, so you sign in again next time.')
       : '<span class="green">●</span> Connected for this tab';
     openModal(`<div class="modal-head"><strong>Google Drive</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
       <div class="modal-body">${setupHtml()}

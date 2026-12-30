@@ -151,7 +151,11 @@ export function openNewProjectModal({ craft = DEFAULT_CRAFT, from = null } = {})
       <div class="font-bold mb-1">${esc(c.label)}</div>
       <div class="muted fs-sm">${esc(c.blurb)}</div>
       <div class="label-xs mt-2">${c.script ? 'Pages and screen time · adds scenes' : `Counts ${esc(c.unit)} · adds ${esc(c.docPlural.toLowerCase())}`}</div>
-    </button>${c.script ? `<fieldset id="np-formats" class="np-formats ${picked === c.id ? '' : 'hidden'}"><legend class="label-xs">Format</legend>${Object.values(FORMATS).map(f => `<label class="np-format"><input type="radio" name="np-format" value="${f.id}" ${f.id === format ? 'checked' : ''}/><span><span class="font-semibold">${esc(f.label)}</span><span class="muted fs-sm"> · ${esc(f.blurb)}</span></span></label>`).join('')}</fieldset>` : ''}`;
+    </button>${c.script ? `<fieldset id="np-formats"
+      class="np-formats ${picked === c.id ? '' : 'hidden'}"><legend class="label-xs">Format</legend>${Object.values(FORMATS)
+      .map(f => `<label class="np-format"><input type="radio" name="np-format"
+      value="${f.id}" ${f.id === format ? 'checked' : ''}/><span><span class="font-semibold">${esc(f.label)}</span><span
+      class="muted fs-sm"> · ${esc(f.blurb)}</span></span></label>`).join('')}</fieldset>` : ''}`;
   // The writer's own project templates come after the blank kinds of project.
   const tpls = prefs().library.projectTemplates;
   const tplCard = (t) => `<button class="card craft-card text-left w-full" data-craft="tpl:${esc(t.id)}">
@@ -228,7 +232,8 @@ export function openProjectsModal() {
       <div class="modal-body">
         <div class="flex gap-1 wrap">
           <button id="pj-new" class="btn btn-pink">+ New Blank Project</button>
-          ${FileLink.available ? `<button id="pj-open-file" class="btn btn-surface" title="Open a .fable file and keep saving to it">${FileLink.both ? 'Open File…' : FileLink.words.open}</button>` : ''}
+          ${FileLink.available ? `<button id="pj-open-file" class="btn btn-surface"
+            title="Open a .fable file and keep saving to it">${FileLink.both ? 'Open File…' : FileLink.words.open}</button>` : ''}
           ${FileLink.both ? '<button id="pj-open-drive" class="btn btn-surface" title="Open a .fable file from Google Drive and keep saving to it">Open from Drive…</button>' : ''}
         <button id="pj-import" class="btn btn-surface" title="Copy a .fable file into Fable as a new project">${FileLink.available ? 'Import a Copy…' : 'Import .fable…'}</button>
         </div>
@@ -246,7 +251,10 @@ export function openProjectsModal() {
         </div>
         <div id="pj-storage" class="muted fs-sm"></div>
         <div class="flex flex-col gap-2 project-list">${rows}</div>
-        <div class="muted fs-sm">Projects are saved on this device.${FileLink.available ? ' A project can also be saved to a .fable file (Save As, Ctrl/Cmd+Shift+S), which Fable keeps up to date.' : ''} A full backup saves every project, with snapshots and settings, in one .fablebackup file you can restore here or on another device.</div>
+        <div class="muted fs-sm">Projects are saved on this device.${FileLink.available
+          ? ' A project can also be saved to a .fable file (Save As, Ctrl/Cmd+Shift+S), which Fable keeps up to date.'
+          : ''} A full backup saves every project, with snapshots and settings, in one .fablebackup file you can restore here or on another
+          device.</div>
       </div>`);
   const bg = $('modal-bg');
   bg.querySelectorAll('[data-open]').forEach(el => {

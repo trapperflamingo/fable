@@ -42,7 +42,9 @@ function partsHtml(parts, side) {
 
 function rowHtml(row, ci, inline, canPutBack) {
   const tools = canPutBack && row.kind !== 'same'
-    ? `<button class="btn btn-surface btn-sm cmp-put" data-put="${ci}" title="${row.kind === 'added' ? 'Take this paragraph out of the current text' : 'Put the older version of this paragraph back'}">${row.kind === 'added' ? 'Take out' : 'Put back'}</button>`
+    ? `<button class="btn btn-surface btn-sm cmp-put" data-put="${ci}" title="${row.kind === 'added'
+      ? 'Take this paragraph out of the current text'
+      : 'Put the older version of this paragraph back'}">${row.kind === 'added' ? 'Take out' : 'Put back'}</button>`
     : '';
   const tag = { changed: 'Changed', removed: 'Removed', added: 'Added' }[row.kind] || '';
   const attrs = row.kind === 'same' ? 'class="cmp-row same"' : `class="cmp-row ${row.kind}" data-change="${ci}" tabindex="-1"`;
@@ -96,21 +98,31 @@ function draw() {
         <span class="cmp-arrow" aria-hidden="true">→</span>
         <label class="cmp-pick"><span class="label-xs">Newer</span><select id="cmp-newer" class="select">${ids.map(id => opt(id, view.newer, view.older)).join('')}</select></label>
         <div class="cmp-stats" aria-live="polite">${st.changed
-          ? `<span class="cyan">+${st.added.toLocaleString()} word${st.added === 1 ? '' : 's'}</span> <span class="pink">−${st.removed.toLocaleString()} word${st.removed === 1 ? '' : 's'}</span> <span class="muted">· ${st.changed.toLocaleString()} paragraph${st.changed === 1 ? '' : 's'} changed</span>`
+          ? `<span class="cyan">+${st.added.toLocaleString()} word${st.added === 1 ? '' : 's'}</span>
+            <span class="pink">−${st.removed.toLocaleString()} word${st.removed === 1 ? '' : 's'}</span>
+            <span class="muted">· ${st.changed.toLocaleString()} paragraph${st.changed === 1 ? '' : 's'} changed</span>`
           : '<span class="muted">No differences</span>'}</div>
       </div>
       <div class="cmp-bar cmp-bar2">
-        ${narrow() ? '' : `<div class="seg" role="radiogroup" aria-label="Layout"><button class="seg-btn${inline ? '' : ' active'}" role="radio" aria-checked="${!inline}" data-cmp-layout="side">Side by side</button><button class="seg-btn${inline ? ' active' : ''}" role="radio" aria-checked="${inline}" data-cmp-layout="inline">Inline</button></div>`}
+        ${narrow() ? '' : `<div class="seg" role="radiogroup" aria-label="Layout"><button class="seg-btn${inline ? '' : ' active'}"
+          role="radio" aria-checked="${!inline}"
+          data-cmp-layout="side">Side by side</button><button class="seg-btn${inline ? ' active' : ''}" role="radio"
+          aria-checked="${inline}" data-cmp-layout="inline">Inline</button></div>`}
         <label class="flex items-center gap-2 fs-sm"><input type="checkbox" id="cmp-only" ${view.onlyChanges ? 'checked' : ''} /> Only changes</label>
         <div class="cmp-nav">
-          <span class="mono fs-sm muted" id="cmp-pos">${changes.length ? (view.at >= 0 ? `${view.at + 1} of ${changes.length}` : `${changes.length} change${changes.length === 1 ? '' : 's'}`) : ''}</span>
+          <span class="mono fs-sm muted" id="cmp-pos">${changes.length
+            ? (view.at >= 0 ? `${view.at + 1} of ${changes.length}` : `${changes.length} change${changes.length === 1 ? '' : 's'}`) : ''}</span>
           <button class="btn btn-surface btn-sm" id="cmp-prev" ${changes.length ? '' : 'disabled'} aria-label="Previous change" title="Previous change (K)">‹ Prev</button>
           <button class="btn btn-surface btn-sm" id="cmp-next" ${changes.length ? '' : 'disabled'} aria-label="Next change" title="Next change (J)">Next ›</button>
         </div>
       </div>
       ${inline ? '' : '<div class="cmp-cols" aria-hidden="true"><span>Older</span><span>Newer</span></div>'}
-      <div class="modal-body cmp-body${inline ? ' inline' : ''}" id="cmp-body">${res.rows.length && (res.rows.length > 1 || res.rows[0].text || res.rows[0].kind !== 'same') ? body : '<div class="muted">Both versions are empty.</div>'}</div>
-      <div class="modal-foot cmp-foot"><span class="cz-hint">${canPutBack ? '“Put back” restores one paragraph from the older version; Undo (⌘Z) takes it out again.' : 'Choose “Now” as the newer side to put paragraphs back.'}</span></div>`,
+      <div class="modal-body cmp-body${inline ? ' inline' : ''}"
+        id="cmp-body">${res.rows.length && (res.rows.length > 1 || res.rows[0].text || res.rows[0].kind !== 'same') ? body
+        : '<div class="muted">Both versions are empty.</div>'}</div>
+      <div class="modal-foot cmp-foot"><span class="cz-hint">${canPutBack
+        ? '“Put back” restores one paragraph from the older version; Undo (⌘Z) takes it out again.'
+        : 'Choose “Now” as the newer side to put paragraphs back.'}</span></div>`,
   { large: true, onClose: () => { document.removeEventListener('keydown', keys, true); } });
   const b = $('cmp-body'); b.scrollTop = scroll;
   document.removeEventListener('keydown', keys, true);

@@ -64,7 +64,9 @@ export function wireScriptToolbar() {
   $('sp-format').onchange = async (e) => {
     const was = S.state.meta.scriptFormat, to = e.target.value;
     setScriptFormat(to);
-    if ((was === 'av') !== (to === 'av')) toast(to === 'av' ? 'Now a two-column AV script. Each scene’s lines become rows you can sort into video and audio.' : 'Now a screenplay. AV rows read as action lines.');
+    if ((was === 'av') !== (to === 'av'))
+      toast(to === 'av' ? 'Now a two-column AV script. Each scene’s lines become rows you can sort into video and audio.'
+      : 'Now a screenplay. AV rows read as action lines.');
   };
 }
 
@@ -120,7 +122,12 @@ class ScriptEditor {
     let changed = false;
     [...this.page.childNodes].forEach(n => {
       if (n.nodeType === 1 && n.classList.contains('el') && n.tagName === 'DIV') {
-        if ([...n.childNodes].some(c => c.nodeType === 1 && c.tagName !== 'BR' && !c.classList.contains('pg-split'))) { const t = n.textContent; n.textContent = t; if (!t) n.innerHTML = '<br>'; changed = true; }
+        if ([...n.childNodes].some(c => c.nodeType === 1 && c.tagName !== 'BR' && !c.classList.contains('pg-split'))) {
+          const t = n.textContent;
+          n.textContent = t;
+          if (!t) n.innerHTML = '<br>';
+          changed = true;
+        }
         return;
       }
       const t = n.textContent || '';
@@ -348,8 +355,14 @@ class ScriptEditor {
     } else if (t === 'scene') {
       const m = up.match(/^((?:INT\.?\/EXT|INT\/EXT|I\/E|INT|EXT|EST)\.?\s+)(.*)$/);
       if (m && !/\s-\s/.test(m[2])) items = this.places().filter(p => p.startsWith(m[2].trim()) && p !== m[2].trim()).slice(0, 6).map(p => ({ label: p, text: `${m[1]}${p} - `, more: true }));
-      else if (m) { const k = up.lastIndexOf(' - '); const part = up.slice(k + 3); items = TIMES.filter(tm => tm.startsWith(part) && tm !== part).slice(0, 6).map(tm => ({ label: tm, text: up.slice(0, k + 3) + tm })); }
-      else if (up && !/\s/.test(up) && up.length <= 4) items = ['INT. ', 'EXT. ', 'INT./EXT. '].filter(p => p.startsWith(up) || (up === 'I' && p.startsWith('I'))).map(p => ({ label: p.trim(), text: p, more: true }));
+      else if (m) {
+        const k = up.lastIndexOf(' - ');
+        const part = up.slice(k + 3);
+        items = TIMES.filter(tm => tm.startsWith(part) && tm !== part).slice(0, 6).map(tm => ({ label: tm, text: up.slice(0, k + 3) + tm }));
+      }
+      else if (up && !/\s/.test(up) && up.length <= 4)
+        items = ['INT. ', 'EXT. ', 'INT./EXT. '].filter(p => p.startsWith(up) || (up === 'I' && p.startsWith('I')))
+        .map(p => ({ label: p.trim(), text: p, more: true }));
     } else if (t === 'transition' && up.trim()) {
       items = TRANSITIONS.filter(tr => tr.startsWith(up) && tr !== up).map(tr => ({ label: tr, text: tr }));
     }

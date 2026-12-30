@@ -34,9 +34,12 @@ export function openSaveTemplateModal(docId) {
   openModal(`<div class="modal-head"><strong>Save as Template</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
     <div class="modal-body">
       <label class="flex flex-col gap-1"><span class="label-xs">Template name</span><input id="tpl-name" class="input" maxlength="60" value="${esc(doc.title)}" /></label>
-      <label class="flex items-center gap-2"><input id="tpl-text" type="checkbox" ${doc.content.trim() ? 'checked' : ''} /> Keep its text as the starting text${doc.content.length > 20000 ? ' (the first 20,000 characters)' : ''}</label>
+      <label class="flex items-center gap-2"><input id="tpl-text"
+        type="checkbox" ${doc.content.trim() ? 'checked' : ''} /> Keep its text as the starting text${doc.content.length > 20000
+        ? ' (the first 20,000 characters)' : ''}</label>
       <div class="flex flex-col gap-1"><span class="label-xs">Keep it for</span>${homeChoice('home')}</div>
-      <div class="cz-hint">New ${esc((sec?.item || 'document').toLowerCase())}s made from it get its title, synopsis${doc.beatLabel ? ', story beat' : ''} and tags${doc.tags.length ? ` (${doc.tags.map(esc).join(', ')})` : ''}.</div>
+      <div class="cz-hint">New ${esc((sec?.item || 'document').toLowerCase())}s made from it get its title,
+        synopsis${doc.beatLabel ? ', story beat' : ''} and tags${doc.tags.length ? ` (${doc.tags.map(esc).join(', ')})` : ''}.</div>
     </div>
     <div class="modal-foot"><button data-close-modal class="btn btn-surface">Cancel</button><button id="tpl-save" class="btn btn-pink">Save Template</button></div>`);
   bindHome($('modal-bg'), (h) => { home = h; });
@@ -89,7 +92,8 @@ export function parseBeats(text) {
 export const beatsToText = (beats) => beats.map(b => (b.prompt ? `${b.name} — ${b.prompt}` : b.name)).join('\n');
 // The manuscript's own shape as a beat sheet: one beat per scene, its synopsis the prompt.
 export function beatsFromOutline() {
-  return getManuscriptOutline().filter(it => it.type !== 'folder').map(it => ({ name: it.doc.title.replace(/^\d+\.\s*/, '').slice(0, 80), prompt: (it.doc.synopsis || '').slice(0, 600) })).slice(0, 60);
+  return getManuscriptOutline().filter(it => it.type !== 'folder')
+    .map(it => ({ name: it.doc.title.replace(/^\d+\.\s*/, '').slice(0, 80), prompt: (it.doc.synopsis || '').slice(0, 600) })).slice(0, 60);
 }
 
 /* ---------- Project templates ---------- */

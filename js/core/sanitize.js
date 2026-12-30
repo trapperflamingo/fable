@@ -117,7 +117,9 @@ export function sanitizeProject(raw) {
   const uniq = (list, key) => { const seen = new Set(); return list.filter(x => { const k = key(x).toLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
   m.statuses = Array.isArray(m.statuses) ? uniq(m.statuses.filter(x => x && typeof x === 'object').map(x => ({ name: name(x.name), tone: tone(x.tone) })), x => x.name).slice(0, 20) : [];
   if (!m.statuses.length) delete m.statuses;
-  m.labels = Array.isArray(m.labels) ? uniq(m.labels.filter(x => x && typeof x === 'object' && typeof x.id === 'string').map(x => ({ id: x.id, name: name(x.name), tone: tone(x.tone) })), x => x.name).slice(0, 20) : [];
+  m.labels = Array.isArray(m.labels)
+    ? uniq(m.labels.filter(x => x && typeof x === 'object' && typeof x.id === 'string')
+    .map(x => ({ id: x.id, name: name(x.name), tone: tone(x.tone) })), x => x.name).slice(0, 20) : [];
   const BUILTIN_KEYS = ['manuscript', 'characters', 'locations', 'research'];
   m.sections = Array.isArray(m.sections) ? uniq(m.sections.filter(x => x && typeof x === 'object' && typeof x.key === 'string' && SAFE_WORD.test(x.key)).map(x => ({
     key: x.key, label: name(x.label) || x.key, item: name(x.item) || name(x.label) || 'Note',

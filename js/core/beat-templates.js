@@ -60,13 +60,15 @@ export const BEAT_TEMPLATES = [
     { name: 'Sonnet III', prompt: '14 lines. Let the sequence turn here.' }
   ]},
   { id: 'villanelle', craft: 'poetry', name: 'Villanelle', desc: 'Nineteen lines on two refrains and two rhymes.', beats: [
-    { name: 'Villanelle', prompt: '19 lines · five tercets and a quatrain. A1 and A2 are refrains: A1 closes stanzas 2 and 4, A2 closes 3 and 5, and both close the quatrain. Only two rhyme sounds throughout.' }
+    { name: 'Villanelle', prompt: '19 lines · five tercets and a quatrain. A1 and A2 are refrains: A1 closes stanzas 2 and 4, A2 closes 3 '
+      + 'and 5, and both close the quatrain. Only two rhyme sounds throughout.' }
   ]},
   { id: 'haiku-sequence', craft: 'poetry', name: 'Haiku Sequence', desc: 'Seven short poems, seasonal turn in each.', beats: Array.from({ length: 7 }, (_, i) => ({
     name: `Haiku ${i + 1}`, prompt: '3 lines · roughly 5-7-5 syllables · one concrete image and a cutting word.'
   })) },
   { id: 'ghazal', craft: 'poetry', name: 'Ghazal', desc: 'Couplets on a repeated radif, signature in the last.', beats: [
-    { name: 'Ghazal', prompt: 'Five or more couplets. Both lines of the first couplet end on the radif (the repeated word or phrase); every later couplet ends its second line on it. Name yourself in the final couplet.' }
+    { name: 'Ghazal', prompt: 'Five or more couplets. Both lines of the first couplet end on the radif (the repeated word or phrase); every '
+      + 'later couplet ends its second line on it. Name yourself in the final couplet.' }
   ]},
 
   // Song structures. Sections arrive as separate documents so a chorus can be rewritten

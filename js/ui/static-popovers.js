@@ -13,7 +13,9 @@ export function renderStaticPopovers() {
       </div>
       <div class="label-xs mb-2">Text</div>
       <!-- Font, size, line width and spacing all live in Customize › Text, with a preview. -->
-      <button id="m-text" class="btn btn-surface w-full m-text mb-3" title="Font, size, line width and spacing"><span class="m-text-aa" aria-hidden="true">Aa</span><span class="sr-only">Text settings: </span><span class="m-text-now" id="m-text-now"></span><span class="muted" aria-hidden="true">›</span></button>
+      <button id="m-text" class="btn btn-surface w-full m-text mb-3" title="Font, size, line width and spacing"><span class="m-text-aa"
+        aria-hidden="true">Aa</span><span class="sr-only">Text settings: </span><span class="m-text-now"
+        id="m-text-now"></span><span class="muted" aria-hidden="true">›</span></button>
       <div class="flex flex-col gap-1 border-t pt-2 mb-2">
         <div class="label-xs mb-1">Studio Tools</div>
         <button id="m-cmd" class="btn">⌘K Command Palette</button>

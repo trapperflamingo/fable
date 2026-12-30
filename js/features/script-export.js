@@ -93,7 +93,8 @@ export function scriptPrintHtml({ title, author, basedOn, contact, draft, titleP
     const prev = items[k - 1];
     const top = k === 0 || it.cont || prev?.cue ? 0 : (m.before || 0) * lineIn;
     const sn = b.t === 'scene' && sceneNumbers ? ++sceneNo : 0;
-    return `<p class="sc sc-${b.t}${contd[it.i] && !it.cont ? ' contd' : ''}" style="margin-top:${top}in">${sn ? `<span class="sn sn-l">${sn}</span>` : ''}${it.html}${sn ? `<span class="sn sn-r">${sn}</span>` : ''}</p>`;
+    return `<p class="sc sc-${b.t}${contd[it.i] && !it.cont ? ' contd' : ''}"
+      style="margin-top:${top}in">${sn ? `<span class="sn sn-l">${sn}</span>` : ''}${it.html}${sn ? `<span class="sn sn-r">${sn}</span>` : ''}</p>`;
   }).join('')}</section>`).join('');
   const tp = titlePage ? `<section class="pg tp">
       <div class="tp-main"><div class="tp-title">${esc(title)}</div>
@@ -106,7 +107,8 @@ export function scriptPrintHtml({ title, author, basedOn, contact, draft, titleP
     * { box-sizing: border-box; }
     html, body { margin: 0; background: #888; }
     body { font-family: 'Courier Prime', 'Courier New', Courier, monospace; font-size: 12pt; line-height: 12pt; color: #000; }
-    .pg { position: relative; width: 8.5in; height: 11in; padding: ${PAGE.top}in ${PAGE.right}in ${PAGE.bottom}in ${PAGE.left}in; background: #fff; margin: 0 auto 0.3in; overflow: hidden; page-break-after: always; break-after: page; }
+    .pg { position: relative; width: 8.5in; height: 11in; padding: ${PAGE.top}in ${PAGE.right}in ${PAGE.bottom}in ${PAGE.left}in;
+       background: #fff; margin: 0 auto 0.3in; overflow: hidden; page-break-after: always; break-after: page; }
     .num { position: absolute; top: 0.5in; right: ${PAGE.right}in; }
     ${SCRIPT_CSS.replace(/\.sc-gap\{[^}]*\}/, '')}
     .sn { position: absolute; } .sn-l { left: 0.75in; } .sn-r { right: 0.6in; }
@@ -127,7 +129,11 @@ function avPrintHtml({ title, author }) {
     if (it.type === 'folder') return `<h2>${esc(it.doc.title)}</h2>`;
     const rows = parseAV(it.doc.content);
     if (!rows.length) return '';
-    return `<table><thead><tr><th>VIDEO</th><th>AUDIO</th><th class="t">TIME</th></tr></thead><tbody>${rows.map(r => { const s = avRowSeconds(r); total += s; return `<tr><td>${esc(stripLinks(r.v)).replace(/\n/g, '<br>')}</td><td>${esc(stripLinks(r.a)).replace(/\n/g, '<br>')}</td><td class="t">${formatRuntime(s / 60)}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<table><thead><tr><th>VIDEO</th><th>AUDIO</th><th class="t">TIME</th></tr></thead><tbody>${rows.map(r => {
+      const s = avRowSeconds(r);
+      total += s;
+      return `<tr><td>${esc(stripLinks(r.v)).replace(/\n/g, '<br>')}</td><td>${esc(stripLinks(r.a)).replace(/\n/g, '<br>')}</td><td class="t">${formatRuntime(s / 60)}</td></tr>`;
+    }).join('')}</tbody></table>`;
   }).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
     @page { size: letter; margin: 1in; }
@@ -166,7 +172,10 @@ export function buildFDX({ title, author, basedOn, contact, draft, titlePage = t
   const seq = scriptSequence(getManuscriptOutline(), PRINTS_ACTS(S.state.meta.scriptFormat) ? S.state.meta.scriptFormat : 'feature');
   const para = (type, text, align) => `    <Paragraph${align ? ` Alignment="${align}"` : ''} Type="${type}"><Text>${xml(text)}</Text></Paragraph>`;
   // Italics and bold: a <Text> of its own for each stretch, as Final Draft writes them.
-  const styled = (type, text) => `    <Paragraph Type="${type}">${inlineRuns(text).map(r => `<Text${r.i || r.b ? ` Style="${[r.b && 'Bold', r.i && 'Italic'].filter(Boolean).join('+')}"` : ''}>${xml(r.text)}</Text>`).join('')}</Paragraph>`;
+  const styled = (type, text) =>
+    `    <Paragraph Type="${type}">${inlineRuns(text)
+    .map(r => `<Text${r.i || r.b ? ` Style="${[r.b && 'Bold', r.i && 'Italic'].filter(Boolean).join('+')}"` : ''}>${xml(r.text)}</Text>`)
+    .join('')}</Paragraph>`;
   const body = seq.map(b => styled(FDX_TYPES[b.t] || 'Action', b.t === 'paren' ? `(${b.src ?? b.x})` : (b.src ?? b.x))).join('\n');
   const tp = titlePage ? `  <TitlePage>\n   <Content>\n${[
     para('Title', title.toUpperCase(), 'Center'), para('Title', ''), para('Title', 'written by', 'Center'), para('Title', author, 'Center'),
@@ -178,7 +187,9 @@ export function buildFDX({ title, author, basedOn, contact, draft, titlePage = t
 function avCSV() {
   const q = (s) => `"${String(s || '').replace(/"/g, '""')}"`;
   const lines = [['Section', 'Row', 'Video', 'Audio', 'Seconds'].map(q).join(',')];
-  getManuscriptOutline().filter(it => it.type !== 'folder').forEach(it => parseAV(it.doc.content).forEach((r, i) => lines.push([it.doc.title, i + 1, stripLinks(r.v), stripLinks(r.a), Math.round(avRowSeconds(r))].map(q).join(','))));
+  getManuscriptOutline().filter(it => it.type !== 'folder')
+    .forEach(it => parseAV(it.doc.content)
+    .forEach((r, i) => lines.push([it.doc.title, i + 1, stripLinks(r.v), stripLinks(r.a), Math.round(avRowSeconds(r))].map(q).join(','))));
   return `\ufeff${lines.join('\r\n')}\r\n`;
 }
 
@@ -195,10 +206,12 @@ export function openScriptExportModal() {
         <label class="flex flex-col gap-1"><span class="label-xs">Written by</span><input id="sx-author" class="input" value="${esc(m.author || '')}"></label>
       </div>
       ${av ? '' : `<div class="grid-2">
-        <label class="flex flex-col gap-1"><span class="label-xs">Based on (optional)</span><input id="sx-based" class="input" value="${esc(sp.basedOn || '')}" placeholder="Based on the novel by…"></label>
+        <label class="flex flex-col gap-1"><span class="label-xs">Based on (optional)</span><input id="sx-based" class="input"
+          value="${esc(sp.basedOn || '')}" placeholder="Based on the novel by…"></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Draft</span><input id="sx-draft" class="input" value="${esc(sp.draft || `First draft, ${today()}`)}"></label>
       </div>
-      <label class="flex flex-col gap-1"><span class="label-xs">Contact (bottom of the title page)</span><textarea id="sx-contact" class="textarea" rows="3" placeholder="Agent or email, phone">${esc(sp.contact || '')}</textarea></label>
+      <label class="flex flex-col gap-1"><span class="label-xs">Contact (bottom of the title page)</span><textarea id="sx-contact"
+        class="textarea" rows="3" placeholder="Agent or email, phone">${esc(sp.contact || '')}</textarea></label>
       <div class="flex gap-4 wrap fs-base">
         <label class="flex items-center gap-2"><input id="sx-tp" type="checkbox" ${sp.titlePage === false ? '' : 'checked'}> Title page</label>
         <label class="flex items-center gap-2"><input id="sx-sn" type="checkbox" ${sp.sceneNumbers ? 'checked' : ''}> Number the scenes</label>
@@ -209,8 +222,12 @@ export function openScriptExportModal() {
         ${av ? `<button class="btn btn-cyan" data-sx="csv">Spreadsheet (.csv)</button><button class="btn btn-surface" data-sx="txt">Plain Text</button>`
           : `<button class="btn btn-cyan" data-sx="fdx">Final Draft (.fdx)</button><button class="btn btn-surface" data-sx="fountain">Fountain</button>`}
       </div>
-      ${av ? '' : `<div class="flex items-center gap-2 fs-sm"><span class="muted">Have a script from another app?</span><button class="cyan" id="sx-import">Import Fountain or Final Draft…</button></div>`}
-      <div class="muted fs-sm">${av ? 'The PDF and Word file lay out video and audio side by side with each row’s time. The spreadsheet has a row per shot.' : 'The PDF pages break exactly where the editor shows them. In the print dialog, choose “Save as PDF”. Word chooses its own breaks, so its page count can differ a little.'}</div>
+      ${av ? '' : `<div class="flex items-center gap-2 fs-sm"><span class="muted">Have a script from another
+        app?</span><button class="cyan" id="sx-import">Import Fountain or Final Draft…</button></div>`}
+      <div class="muted fs-sm">${av
+        ? 'The PDF and Word file lay out video and audio side by side with each row’s time. The spreadsheet has a row per shot.'
+        : 'The PDF pages break exactly where the editor shows them. In the print dialog, choose “Save as PDF”. Word chooses its own breaks, '
+        + 'so its page count can differ a little.'}</div>
     </div>`, { sheet: true });
   const opts = () => ({
     title: $('sx-title').value.trim() || 'Untitled', author: $('sx-author').value.trim(),
@@ -227,7 +244,10 @@ export function openScriptExportModal() {
       case 'fdx': downloadBlob(new Blob([buildFDX(o)], { type: 'application/xml' }), `${name}.fdx`); toast(`Exported ${name}.fdx`); break;
       case 'fountain': downloadBlob(new Blob([buildFountain(o)], { type: 'text/plain' }), `${name}.fountain`); toast(`Exported ${name}.fountain`); break;
       case 'csv': downloadBlob(new Blob([avCSV()], { type: 'text/csv' }), `${name}.csv`); toast(`Exported ${name}.csv`); break;
-      case 'txt': downloadBlob(new Blob([getManuscriptOutline().map(it => it.type === 'folder' ? `# ${it.doc.title}` : it.doc.content).join('\n\n')], { type: 'text/plain' }), `${name}.txt`); toast(`Exported ${name}.txt`); break;
+      case 'txt':
+        downloadBlob(new Blob([getManuscriptOutline().map(it => it.type === 'folder' ? `# ${it.doc.title}` : it.doc.content).join('\n\n')], { type: 'text/plain' }), `${name}.txt`);
+        toast(`Exported ${name}.txt`);
+        break;
     }
   });
 }
@@ -242,7 +262,10 @@ export function readFountainFile(text) {
   const meta = {};
   const tp = src.match(/^(?:[A-Za-z][A-Za-z ]*:[^\n]*\n(?:(?: {3,}|\t)[^\n]*\n)*)+\n/);
   if (tp && /^\s*(title|credit|author|authors|source|draft date|contact|notes|copyright)\s*:/im.test(tp[0])) {
-    tp[0].split(/\n(?=[A-Za-z][A-Za-z ]*:)/).forEach(chunk => { const m = chunk.match(/^([A-Za-z][A-Za-z ]*):\s*([\s\S]*)$/); if (m) meta[m[1].toLowerCase().trim()] = m[2].trim().replace(/\n\s+/g, '\n'); });
+    tp[0].split(/\n(?=[A-Za-z][A-Za-z ]*:)/).forEach(chunk => {
+      const m = chunk.match(/^([A-Za-z][A-Za-z ]*):\s*([\s\S]*)$/);
+      if (m) meta[m[1].toLowerCase().trim()] = m[2].trim().replace(/\n\s+/g, '\n');
+    });
     src = src.slice(tp[0].length);
   }
   src = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*={3,}\s*$/gm, '').replace(/^\s*=(?!=).*$/gm, '');
@@ -260,12 +283,16 @@ export function readFountainFile(text) {
 export function readFDXFile(text) {
   const docx = new DOMParser().parseFromString(String(text || ''), 'application/xml');
   if (docx.querySelector('parsererror') || !docx.querySelector('FinalDraft')) return null;
-  const map = { 'scene heading': 'scene', action: 'action', general: 'action', character: 'character', parenthetical: 'paren', dialogue: 'dialogue', transition: 'transition', shot: 'action', 'new act': 'act', 'end of act': 'skip' };
+  const map = { 'scene heading': 'scene', action: 'action', general: 'action', character: 'character', parenthetical: 'paren',
+    dialogue: 'dialogue', transition: 'transition', shot: 'action', 'new act': 'act', 'end of act': 'skip' };
   const acts = [{ title: '', blocks: [] }];
   const content = docx.querySelector('FinalDraft > Content');
   [...(content ? content.querySelectorAll(':scope > Paragraph') : [])].forEach(p => {
     const t = map[String(p.getAttribute('Type') || 'Action').toLowerCase()] || 'action';
-    const runs = [...p.querySelectorAll('Text')].map(n => { const st = (n.getAttribute('Style') || '').split('+'); return { text: n.textContent.replace(/\s+/g, ' '), i: st.includes('Italic'), b: st.includes('Bold') }; });
+    const runs = [...p.querySelectorAll('Text')].map(n => {
+      const st = (n.getAttribute('Style') || '').split('+');
+      return { text: n.textContent.replace(/\s+/g, ' '), i: st.includes('Italic'), b: st.includes('Bold') };
+    });
     let x = runs.map(r => r.text).join('').replace(/\s+/g, ' ').trim();
     if (t === 'skip') return;
     if (t === 'act') { acts.push({ title: x, blocks: [] }); return; }

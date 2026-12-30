@@ -18,7 +18,9 @@ export function imagesCardHtml(doc) {
         <span class="flex items-center gap-2"><span class="mono muted fs-xs">${imgs.length ? `${imgs.length} · ${fmtImageBytes(total)}` : ''}</span>
         <button id="img-add" class="btn btn-cyan btn-sm" ${imgs.length >= IMAGES_PER_NOTE ? 'disabled title="This note has the most images it can hold"' : ''}>+ Add</button></span></div>
       <input id="img-file" type="file" accept="image/*" multiple class="hidden" />
-      ${imgs.length ? `<div class="img-grid">${imgs.map((im, i) => `<button class="img-thumb" data-img-open="${i}" title="${esc(im.caption || im.name || 'Image')}"><img src="${im.src}" alt="${esc(im.caption || im.name || '')}" loading="lazy" decoding="async" /></button>`).join('')}</div>`
+      ${imgs.length ? `<div class="img-grid">${imgs.map((im, i) =>
+        `<button class="img-thumb" data-img-open="${i}" title="${esc(im.caption || im.name || 'Image')}"><img src="${im.src}"
+        alt="${esc(im.caption || im.name || '')}" loading="lazy" decoding="async" /></button>`).join('')}</div>`
       : '<div class="img-drop muted fs-sm">Drop images here, paste one into the note, or use + Add.</div>'}
       <div id="img-status" class="muted fs-xs hidden" aria-live="polite"></div>
     </div>`;
@@ -97,7 +99,13 @@ export function openImageViewer(docId, index) {
         <input id="iv-cap" class="input" maxlength="500" value="${esc(im.caption || '')}" placeholder="Caption — where it's from, why it matters…" />
         <div class="muted fs-xs mono">${im.w}×${im.h} · ${fmtImageBytes(dataUrlBytes(im.src))}${im.name ? ` · ${esc(im.name)}` : ''}</div>
       </div>
-      <div class="modal-foot"><button id="iv-del" class="btn danger mr-auto">Delete Image</button><a id="iv-dl" class="btn btn-surface" href="${im.src}" download="${esc((im.name || doc.title || 'image').replace(/[^\w .-]+/g, '').trim() || 'image')}.${im.src.startsWith('data:image/png') ? 'png' : 'jpg'}">Download</a><button data-close-modal class="btn btn-cyan">Done</button></div>`, { large: true, onClose: () => { document.removeEventListener('keydown', keys); redraw(); } });
+      <div class="modal-foot"><button id="iv-del" class="btn danger mr-auto">Delete Image</button><a id="iv-dl" class="btn btn-surface"
+        href="${im.src}" download="${esc((im.name || doc.title || 'image').replace(/[^\w .-]+/g, '').trim()
+        || 'image')}.${im.src.startsWith('data:image/png') ? 'png' : 'jpg'}">Download</a><button data-close-modal
+        class="btn btn-cyan">Done</button></div>`, { large: true, onClose: () => {
+        document.removeEventListener('keydown', keys);
+        redraw();
+      } });
     $('iv-cap').oninput = (e) => { im.caption = e.target.value; markDoc(docId); };
     if ($('iv-prev')) $('iv-prev').onclick = () => { i = (i - 1 + doc.images.length) % doc.images.length; draw(); };
     if ($('iv-next')) $('iv-next').onclick = () => { i = (i + 1) % doc.images.length; draw(); };

@@ -41,7 +41,9 @@ export function showInUse(entry, { paused = false } = {}) {
       <button id="iu-take" class="btn btn-pink">Use It Here</button>
       <p class="muted">${paused ? 'The other tab will save and pause.' : 'The other tab will save its work first, then pause.'}</p>
       <h2>Or open something else</h2>
-      <div class="sp-others">${others.map(p => `<button class="btn btn-surface" data-iu="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</button>`).join('')}<button id="iu-new" class="btn btn-surface">New Project</button></div>
+      <div class="sp-others">${others.map(p =>
+        `<button class="btn btn-surface" data-iu="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</button>`)
+        .join('')}<button id="iu-new" class="btn btn-surface">New Project</button></div>
       <p id="iu-error" class="danger"></p>
     </div>`;
   [...document.body.children].forEach(c => { if (c.tagName !== 'SCRIPT') c.inert = true; });

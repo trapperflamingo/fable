@@ -27,7 +27,12 @@ export function openMenu(label, main, x, y, back, above = false) {
 
   function fill(items, focusOn) {
     menu.innerHTML = items.map((it, i) => it === 'line' ? '<div class="doc-menu-line" role="separator"></div>'
-      : `<button tabindex="-1" data-mi="${i}" role="${'on' in it ? 'menuitemradio' : 'menuitem'}"${'on' in it ? ` aria-checked="${it.on}"` : ''}${it.sub && !it.back ? ' aria-haspopup="menu"' : ''}${it.off ? ' disabled' : ''}${it.bad ? ' class="danger"' : ''}${it.depth ? ` style="padding-left:${10 + it.depth * 14}px"` : ''}>${it.tone ? `<span class="label-dot" style="--tone:${it.tone};"></span>` : ''}<span class="truncate">${esc(it.l)}</span>${it.sub && !it.back ? `<span class="doc-menu-note">${esc(it.note || '')} ›</span>` : it.on ? '<span class="doc-menu-note" aria-hidden="true">✓</span>' : ''}</button>`).join('');
+      : `<button tabindex="-1" data-mi="${i}"
+        role="${'on' in it ? 'menuitemradio' : 'menuitem'}"${'on' in it ? ` aria-checked="${it.on}"` : ''}${it.sub && !it.back
+        ? ' aria-haspopup="menu"' : ''}${it.off ? ' disabled' : ''}${it.bad ? ' class="danger"' : ''}${it.depth
+        ? ` style="padding-left:${10 + it.depth * 14}px"` : ''}>${it.tone ? `<span class="label-dot" style="--tone:${it.tone};"></span>`
+        : ''}<span class="truncate">${esc(it.l)}</span>${it.sub && !it.back ? `<span class="doc-menu-note">${esc(it.note || '')} ›</span>`
+        : it.on ? '<span class="doc-menu-note" aria-hidden="true">✓</span>' : ''}</button>`).join('');
     menu.querySelectorAll('[data-mi]').forEach(b => b.onclick = (e) => {
       e.stopPropagation();
       const it = items[+b.dataset.mi];

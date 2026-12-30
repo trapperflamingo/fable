@@ -78,7 +78,8 @@ export function renderWeb(root) {
   const fit = () => {
     const nodes = [...root.querySelectorAll('.web-node')];
     if (!nodes.length) { look(1, stage.clientWidth / 2, stage.clientHeight / 2, true); return; }
-    const box = nodes.reduce((b, n) => [Math.min(b[0], n.offsetLeft), Math.min(b[1], n.offsetTop), Math.max(b[2], n.offsetLeft + n.offsetWidth), Math.max(b[3], n.offsetTop + n.offsetHeight)], [1e9, 1e9, -1e9, -1e9]);
+    const box = nodes.reduce((b, n) => [Math.min(b[0], n.offsetLeft), Math.min(b[1], n.offsetTop),
+      Math.max(b[2], n.offsetLeft + n.offsetWidth), Math.max(b[3], n.offsetTop + n.offsetHeight)], [1e9, 1e9, -1e9, -1e9]);
     const pad = 24, z = Math.min(1, (stage.clientWidth - pad * 2) / (box[2] - box[0]), (stage.clientHeight - pad * 2) / (box[3] - box[1]));
     look(Math.floor(z * 100) / 100, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, true);
   };

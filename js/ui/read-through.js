@@ -69,7 +69,8 @@ export function openReadThrough() {
           <div class="min-w-0">
             <div class="rt-head-title">${esc(S.state.meta.title || craftOf(S.state.meta.projectType).work)}</div>
             <div class="muted fs-sm rt-hold-hint">Press and hold a sentence to comment on it</div>
-            <div class="muted fs-sm">${scenes.length} ${esc(scenes.length === 1 ? c.docNoun.toLowerCase() : c.docPlural.toLowerCase())} · ${words.toLocaleString()} words · about ${Math.max(1, Math.round(words / 230))} min</div>
+            <div class="muted fs-sm">${scenes.length} ${esc(scenes.length === 1 ? c.docNoun.toLowerCase()
+              : c.docPlural.toLowerCase())} · ${words.toLocaleString()} words · about ${Math.max(1, Math.round(words / 230))} min</div>
           </div>
           <div class="flex gap-1 items-center shrink-0">
             <span class="muted mono fs-sm rt-esc">Esc</span>

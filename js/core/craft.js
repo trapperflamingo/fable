@@ -120,7 +120,9 @@ export const FIELDS = {
   form: { label: 'Form', hint: 'Sonnet, Free verse…', list: ['Free verse', 'Sonnet', 'Villanelle', 'Ghazal', 'Haiku', 'Sestina', 'Pantoum', 'Prose poem', 'Elegy', 'Ode'] },
   meter: { label: 'Meter', hint: 'Iambic pentameter', list: ['Iambic pentameter', 'Iambic tetrameter', 'Trochaic', 'Anapestic', 'Dactylic', 'Syllabic', 'Accentual', 'Free'] },
   rhymeScheme: { label: 'Rhyme Scheme', hint: 'ABAB CDCD EFEF GG', mono: true },
-  songKey: { label: 'Key', hint: 'A minor', list: ['C major', 'G major', 'D major', 'A major', 'E major', 'F major', 'B♭ major', 'E♭ major', 'A minor', 'E minor', 'B minor', 'D minor', 'G minor', 'C minor', 'F♯ minor'] },
+  songKey: { label: 'Key', hint: 'A minor',
+    list: ['C major', 'G major', 'D major', 'A major', 'E major', 'F major', 'B♭ major', 'E♭ major', 'A minor', 'E minor', 'B minor',
+    'D minor', 'G minor', 'C minor', 'F♯ minor'] },
   tempo: { label: 'Tempo (BPM)', hint: '96', number: true, nowrap: true },
   timeSig: { label: 'Time Signature', hint: '4/4', mono: true, nowrap: true, list: ['4/4', '3/4', '6/8', '2/4', '12/8', '5/4', '7/8'] }
 };

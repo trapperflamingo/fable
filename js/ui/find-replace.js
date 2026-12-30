@@ -15,7 +15,8 @@ export function openFindModal() {
       <div class="modal-body">
         <div class="grid-2"><input id="fr-q" class="input" placeholder="Find…" /><input id="fr-r" class="input" placeholder="Replace with…" /></div>
         <div class="flex justify-between items-center wrap gap-2 fs-base">
-          <div class="flex gap-3"><label class="flex items-center gap-1"><input id="fr-cs" type="checkbox" /> Case</label><label class="flex items-center gap-1"><input id="fr-rx" type="checkbox" /> Regex</label></div>
+          <div class="flex gap-3"><label class="flex items-center gap-1"><input id="fr-cs"
+            type="checkbox" /> Case</label><label class="flex items-center gap-1"><input id="fr-rx" type="checkbox" /> Regex</label></div>
           <button id="fr-go" class="btn btn-pink">Replace All (Auto-Snapshot)</button>
         </div>
         <div id="fr-res" class="flex flex-col gap-1 overflow-y-auto"></div>
@@ -27,7 +28,11 @@ export function openFindModal() {
     try {
       const hits = await SearchWorker.search(S.state.documents, q, $('fr-cs').checked, $('fr-rx').checked, S.state.meta.id);
       if (!$('fr-res')) return; // or before it ended
-      $('fr-res').innerHTML = hits.length ? hits.slice(0, 80).map(h => `<button class="card text-left p-2 bg-0" data-hd="${h.docId}" data-hi="${h.index}" data-hl="${h.length}"><strong class="cyan fs-sm">${esc(h.docTitle)}</strong><div class="text-1 truncate fs-sm">${esc(h.snippet)}</div></button>`).join('') : '<div class="muted">No matches.</div>';
+      $('fr-res').innerHTML = hits.length
+        ? hits.slice(0, 80).map(h =>
+        `<button class="card text-left p-2 bg-0" data-hd="${h.docId}" data-hi="${h.index}"
+        data-hl="${h.length}"><strong class="cyan fs-sm">${esc(h.docTitle)}</strong>
+        <div class="text-1 truncate fs-sm">${esc(h.snippet)}</div></button>`).join('') : '<div class="muted">No matches.</div>';
       $('fr-res').querySelectorAll('[data-hd]').forEach(b => b.onclick = () => { closeModal(); jumpToOffset(b.dataset.hd, parseInt(b.dataset.hi, 10), parseInt(b.dataset.hl, 10)); });
     } catch (err) { if ($('fr-res')) $('fr-res').innerHTML = `<div class="pink">${esc(err.message)}</div>`; }
   };

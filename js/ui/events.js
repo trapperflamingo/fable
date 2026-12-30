@@ -80,7 +80,12 @@ export function bindGlobalEvents() {
   });
   document.querySelectorAll('.insp-tab').forEach(b => b.onclick = () => { S.activeInspTab = b.dataset.insp; renderInspector(); });
 
-  const togglePop = (id) => (e) => { e.stopPropagation(); const el = $(id), h = el.classList.contains('hidden'); closePopovers(); if (h) { el.classList.remove('hidden'); e.currentTarget.setAttribute('aria-expanded', 'true'); } };
+  const togglePop = (id) => (e) => {
+    e.stopPropagation();
+    const el = $(id), h = el.classList.contains('hidden');
+    closePopovers();
+    if (h) { el.classList.remove('hidden'); e.currentTarget.setAttribute('aria-expanded', 'true'); }
+  };
   $('btn-studio').onclick = togglePop('studio-pop');
   $('btn-projects').onclick = (e) => {
     togglePop('project-pop')(e);
@@ -107,7 +112,11 @@ export function bindGlobalEvents() {
   $('m-calm').onclick = () => { closePopovers(); toggleCalm(); };
   $('m-compile').onclick = () => { closePopovers(); openCompileModal(); };
   $('m-selfcheck').onclick = () => { closePopovers(); runSelfCheckModal(); };
-  $('m-exp').onclick = () => { closePopovers(); downloadBlob(new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' }), `${S.state.meta.title || 'fable'}.fable`); toast('Exported .fable archive'); };
+  $('m-exp').onclick = () => {
+    closePopovers();
+    downloadBlob(new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' }), `${S.state.meta.title || 'fable'}.fable`);
+    toast('Exported .fable archive');
+  };
   showOwnFiles($('file-import')); showOwnFiles($('file-restore'));
   $('m-imp').onclick = () => { closePopovers(); $('file-import').click(); };
   $('file-import').onchange = (e) => {
@@ -185,7 +194,13 @@ export function bindGlobalEvents() {
       if (SoundEngine.syncSprint) { void SoundEngine.setPlaying(true); $('snd-toggle').textContent = 'Mute'; }
       S.sprintTimer = setInterval(() => {
         S.sprintSec--; updSp();
-        if (S.sprintSec <= 0) { clearInterval(S.sprintTimer); S.sprintRun = false; $('sp-start').textContent = 'Start'; if (SoundEngine.syncSprint) void SoundEngine.setPlaying(false); toast('Writing Sprint Complete!'); }
+        if (S.sprintSec <= 0) {
+          clearInterval(S.sprintTimer);
+          S.sprintRun = false;
+          $('sp-start').textContent = 'Start';
+          if (SoundEngine.syncSprint) void SoundEngine.setPlaying(false);
+          toast('Writing Sprint Complete!');
+        }
       }, 1000);
     }
   };
@@ -245,7 +260,9 @@ export function bindGlobalEvents() {
         : e.key === 'ArrowRight' ? moveDocIn(id) : moveDocOut(id);
       const again = tree.querySelector(`.book-row[data-doc-id="${CSS.escape(id)}"]`);
       again?.focus();
-      announce(moved ? `Moved “${d.title}” to ${placementText(id)}` : `“${d.title}” can’t move ${{ ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'into a folder from here', ArrowLeft: 'out of a folder from here' }[e.key]}`);
+      announce(moved ? `Moved “${d.title}” to ${placementText(id)}`
+        : `“${d.title}” can’t move ${{ ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'into a folder from here',
+        ArrowLeft: 'out of a folder from here' }[e.key]}`);
       return;
     }
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -394,6 +411,13 @@ export function bindGlobalEvents() {
       e.preventDefault();
       if (e.shiftKey) UndoStack.redo(); else UndoStack.undo();
     }
-    else if (e.key === 'Escape') { document.body.classList.remove('zen-mode'); if ($('modal-bg').classList.contains('hidden')) clearPicks(); closePopovers(); closeModal(); closeDrawers(); qp.classList.add('hidden'); }
+    else if (e.key === 'Escape') {
+      document.body.classList.remove('zen-mode');
+      if ($('modal-bg').classList.contains('hidden')) clearPicks();
+      closePopovers();
+      closeModal();
+      closeDrawers();
+      qp.classList.add('hidden');
+    }
   });
 }

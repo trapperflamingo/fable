@@ -80,7 +80,8 @@ export function cleanGoals(g) {
 export const EXPORT_FORMATS = { docx: 'Word (.docx)', epub: 'E-book (.epub)', md: 'Markdown (.md)', txt: 'Plain text (.txt)', html: 'Web page (.html)', print: 'Print / PDF' };
 export const SEPARATORS = { auto: 'Automatic (# in manuscript format, * * * otherwise)', stars: '* * *', hash: '#', asterism: '⁂', tilde: '~', blank: 'A blank line', custom: 'My own…' };
 export const SEPARATOR_TEXT = { stars: '* * *', hash: '#', asterism: '⁂', tilde: '~', blank: '' };
-export const CHAPTER_STYLES = { title: 'Folder title', number: 'Chapter 1', 'number-title': 'Chapter 1: Title', words: 'Chapter One', 'words-title': 'Chapter One: Title', upper: 'FOLDER TITLE IN CAPITALS' };
+export const CHAPTER_STYLES = { title: 'Folder title', number: 'Chapter 1', 'number-title': 'Chapter 1: Title', words: 'Chapter One',
+  'words-title': 'Chapter One: Title', upper: 'FOLDER TITLE IN CAPITALS' };
 export const EXPORT_FONTS = {
   auto: { name: 'Automatic', css: null, word: null },
   georgia: { name: 'Georgia', css: 'Georgia, serif', word: 'Georgia' },
@@ -111,7 +112,8 @@ export function cleanPreset(p) {
 // Two starting points that can be copied but not changed, so there is always a known-good
 // way to export. Starter ids begin with "starter-".
 export const STARTER_PRESETS = [
-  { ...PRESET_DEFAULTS, id: 'starter-submission', name: 'Agent submission', format: 'docx', smf: true, ded: false, copy: false, bio: false, scenes: false, separator: 'hash', chapterStyle: 'number-title', font: 'courier', wordCount: true },
+  { ...PRESET_DEFAULTS, id: 'starter-submission', name: 'Agent submission', format: 'docx', smf: true, ded: false, copy: false, bio: false,
+    scenes: false, separator: 'hash', chapterStyle: 'number-title', font: 'courier', wordCount: true },
   { ...PRESET_DEFAULTS, id: 'starter-reading', name: 'Reading copy', format: 'epub', separator: 'stars', chapterStyle: 'title', font: 'georgia' }
 ];
 
@@ -281,7 +283,10 @@ export function saveLibrary() {
   if (text === libStored) return libQueue;
   libStored = text;
   const snapshot = JSON.parse(text);
-  libQueue = libQueue.catch(() => { /* reported when it failed */ }).then(() => libPut(snapshot)).then(() => { libChannel?.postMessage('changed'); return true; }).catch(err => { libStored = ''; libErrorListeners.forEach(fn => fn(err)); return false; });
+  libQueue = libQueue.catch(() => { /* reported when it failed */ }).then(() => libPut(snapshot)).then(() => {
+    libChannel?.postMessage('changed');
+    return true;
+  }).catch(err => { libStored = ''; libErrorListeners.forEach(fn => fn(err)); return false; });
   return libQueue;
 }
 // Reads the library into memory. If the database can't be opened (a private window in some

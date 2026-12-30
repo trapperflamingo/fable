@@ -12,7 +12,8 @@ import { icon } from './icons.js';
 import { closeModal, openModal } from './modal.js';
 import { stopTTS } from './tts.js';
 
-const LENS_LABELS = { adverbs: ['Adverbs', 'gold'], passive: ['Passive Voice', 'pink'], filterWords: ['Filter Words', 'cyan'], echoWords: ['Echo Words', 'violet'], watchWords: ['My Words', 'green'], wikiLinks: ['Wiki-Links', 'cyan'] };
+const LENS_LABELS = { adverbs: ['Adverbs', 'gold'], passive: ['Passive Voice', 'pink'], filterWords: ['Filter Words', 'cyan'],
+  echoWords: ['Echo Words', 'violet'], watchWords: ['My Words', 'green'], wikiLinks: ['Wiki-Links', 'cyan'] };
 
 function seg(name, value, options) {
   return `<div class="seg" role="radiogroup" aria-label="${esc(name)}">${options.map(([v, label]) =>
@@ -39,7 +40,9 @@ export function openToolsSheet() {
         <div class="tool-block" data-ts="dialogue"><div class="tool-label">Dialogue</div><div class="tool-hint mb-2">Highlight what’s spoken, or dim it to read the narration</div>
           ${seg('dialogueMode', s.dialogueMode, [['off', 'Off'], ['focus', 'Highlight'], ['dim', 'Dim']])}</div>
         ${lensKeys.length ? `<div class="tool-block" data-ts="lenses"><div class="tool-label">Lenses</div><div class="tool-hint mb-2">Mark patterns worth a second look</div>
-          <div class="flex wrap gap-2">${lensKeys.map(k => `<button class="pill lens-chip ${LENS_LABELS[k][1]}${s.lenses[k] ? ' on' : ''}" aria-pressed="${!!s.lenses[k]}" data-lens="${k}">${LENS_LABELS[k][0]}</button>`).join('')}</div></div>` : ''}
+          <div class="flex wrap gap-2">${lensKeys.map(k =>
+            `<button class="pill lens-chip ${LENS_LABELS[k][1]}${s.lenses[k] ? ' on' : ''}" aria-pressed="${!!s.lenses[k]}"
+            data-lens="${k}">${LENS_LABELS[k][0]}</button>`).join('')}</div></div>` : ''}
         ${toggle('preview', !!s.markdownPreview, 'Preview', 'Shows formatting instead of the plain text')}
         <div class="grid-2 mt-1">
           <button id="ts-comment" class="btn btn-surface">+ Comment on selection</button>

@@ -70,7 +70,9 @@ export function mountNotesPanel(el, allBtn, { focus = false } = {}) {
     allBtn.textContent = total ? `All notes (${total.toLocaleString()})` : 'All notes';
     list.innerHTML = shown.length ? shown.map(n => {
       const [head, rest] = noteLines(n.text);
-      return `<button class="ln-row" data-ln="${esc(n.id)}"><span class="ln-head truncate">${n.pinned ? `<span class="np-pin" title="Pinned">${icon('tack')}<span class="sr-only">Pinned: </span></span>` : ''}${esc(head)}</span>${rest ? `<span class="ln-rest truncate">${esc(rest)}</span>` : ''}<span class="ln-when">${esc(relTime(n.updatedAt))}</span></button>`;
+      return `<button class="ln-row" data-ln="${esc(n.id)}"><span class="ln-head truncate">${n.pinned
+        ? `<span class="np-pin" title="Pinned">${icon('tack')}<span class="sr-only">Pinned: </span></span>` : ''}${esc(head)}</span>${rest
+        ? `<span class="ln-rest truncate">${esc(rest)}</span>` : ''}<span class="ln-when">${esc(relTime(n.updatedAt))}</span></button>`;
     }).join('') : '<div class="muted fs-sm ln-none">No loose notes yet. They’re for anything that doesn’t belong to a project, and you can send one to a project later.</div>';
   };
   const add = () => { if (!box.value.trim()) { box.focus(); return; } finishDraft(); draw(); box.focus(); };
@@ -85,7 +87,11 @@ export function mountNotesPanel(el, allBtn, { focus = false } = {}) {
 
 /* ---- Where a note goes in a script's scene: the synopsis or the script page ---- */
 const isScript = (pid) => craftOf(pid === Projects.data.activeId ? S.state.meta.projectType : Projects.get(pid)?.craft).script;
-export const placeSelect = (id) => `<select id="${id}" class="select" aria-label="Where in the script">${[['synopsis', 'in the synopsis'], ['page', 'on the script page']].map(([k, label]) => `<option value="${k}" ${prefs().layout.noteIn === k ? 'selected' : ''}>${label}</option>`).join('')}</select>`;
+export const placeSelect = (id) =>
+  `<select id="${id}" class="select"
+  aria-label="Where in the script">${[['synopsis', 'in the synopsis'],
+  ['page', 'on the script page']].map(([k, label]) =>
+  `<option value="${k}" ${prefs().layout.noteIn === k ? 'selected' : ''}>${label}</option>`).join('')}</select>`;
 // The last choice is offered first next time.
 export const rememberPlace = (e) => { prefs().layout.noteIn = e.target.value; savePrefs(); };
 
@@ -100,7 +106,8 @@ export function openSendNotes(ids, done) {
       <div class="muted fs-sm">${one ? 'It moves' : 'They move'} out of Loose Notes and into the project.</div>
       <div class="ln-send">
         <select id="ln-project" class="select" aria-label="Project">${projects.map(p => `<option value="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</option>`).join('')}</select>
-        <select id="ln-kind" class="select" aria-label="What ${one ? 'it becomes' : 'they become'}">${Object.entries(KIND_LABELS).map(([k, l]) => `<option value="${k}">${l[one ? 0 : 1]}</option>`).join('')}</select>
+        <select id="ln-kind" class="select" aria-label="What ${one ? 'it becomes' : 'they become'}">${Object.entries(KIND_LABELS)
+          .map(([k, l]) => `<option value="${k}">${l[one ? 0 : 1]}</option>`).join('')}</select>
         ${placeSelect('ln-where')}
       </div>
     </div>
@@ -117,7 +124,11 @@ export function openSendNotes(ids, done) {
     const sent = await sendNotes(ids.map(getNote).filter(Boolean), pid, kind, place);
     if (!sent.ok) { toast(sent.error); btn.disabled = false; return; }
     closeModal(); trashNotes(ids); done?.();
-    toast(`Sent ${one ? '' : `${n.toLocaleString()} notes `}to “${sent.title}” ${KIND_LABELS[kind][one ? 0 : 1]}${{ page: ', on the script page', synopsis: ', in the synopsis' }[place] || ''}`, 'Undo', async () => { restoreNotes(ids); await sent.undo(); });
+    toast(`Sent ${one ? '' : `${n.toLocaleString()} notes `}to “${sent.title}” ${KIND_LABELS[kind][one ? 0
+      : 1]}${{ page: ', on the script page', synopsis: ', in the synopsis' }[place] || ''}`, 'Undo', async () => {
+      restoreNotes(ids);
+      await sent.undo();
+    });
   };
 }
 // A new project that starts with a note.
@@ -162,7 +173,9 @@ export async function sendNotes(notes, pid, kind, place = prefs().layout.noteIn)
   const entry = Projects.get(pid);
   if (!notes.length || !entry) return { ok: false, error: 'That project couldn’t be found' };
   const long = kind === 'idea' ? notes.filter(n => n.text.trim().length > IDEA_MAX_CHARS).length : 0;
-  if (long) return { ok: false, error: notes.length === 1 ? 'That’s too long for the Idea Inbox. Send it as a scene or a research note.' : `${long} of these ${long === 1 ? 'is' : 'are'} too long for the Idea Inbox. Send them as scenes or research notes.` };
+  if (long) return { ok: false,
+    error: notes.length === 1 ? 'That’s too long for the Idea Inbox. Send it as a scene or a research note.'
+    : `${long} of these ${long === 1 ? 'is' : 'are'} too long for the Idea Inbox. Send them as scenes or research notes.` };
   const made = notes.map(n => ({ id: uid(kind), text: n.text.trim(), createdAt: n.createdAt })), ids = new Set(made.map(m => m.id));
   if (await inUse(entry.dbName)) return { ok: false, error: `“${entry.title}” is open in another tab. Send it from there, or close that tab first.` };
   let room = INBOX_MAX;
@@ -178,7 +191,10 @@ export async function sendNotes(notes, pid, kind, place = prefs().layout.noteIn)
       const scene = kind === 'scene', at = open ? getActiveDoc() : proj.documents.find(d => d.id === proj.meta.activeDocId && !d.deleted);
       const parentId = scene && at?.category === 'manuscript' ? (at.type === 'folder' ? at.id : at.parentId) : null;
       const outlined = scene && craftOf(proj.meta.projectType).script && place !== 'page';
-      made.forEach(({ id, text }) => proj.documents.push({ id, ...newDoc({ title: titleFromIdea(text), category: scene ? 'manuscript' : 'research', type: scene ? 'scene' : 'note', parentId, order: proj.documents.length, content: outlined ? '' : text, synopsis: outlined ? text : '' }) }));
+      made.forEach(({ id, text }) =>
+        proj.documents.push({ id,
+        ...newDoc({ title: titleFromIdea(text), category: scene ? 'manuscript' : 'research', type: scene ? 'scene' : 'note', parentId,
+        order: proj.documents.length, content: outlined ? '' : text, synopsis: outlined ? text : '' }) }));
       return { docs: [...ids] };
     });
     if (!ok) return { ok: false, error: `Couldn’t open “${entry.title}”` };

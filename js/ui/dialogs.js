@@ -23,14 +23,18 @@ export function openLensesPopover(anchor) {
   // are prose tools; verse breaks those rules deliberately, so they're absent there rather
   // than present and misleading.
   const row = (key, label, colour, extra = '') => c.lenses.includes(key)
-    ? `<label class="flex justify-between items-center py-1 px-0" style="${extra};"><span class="${colour}">${label}</span><input type="checkbox" data-pl="${key}" ${l[key] ? 'checked' : ''} /></label>`
+    ? `<label class="flex justify-between items-center py-1 px-0"
+      style="${extra};"><span class="${colour}">${label}</span><input type="checkbox" data-pl="${key}" ${l[key] ? 'checked' : ''} /></label>`
     : '';
-  const prose = [row('adverbs', 'Adverbs', 'gold'), row('passive', 'Passive Voice', 'pink'), row('filterWords', 'Filter Words', 'cyan'), row('echoWords', 'Echo Words', 'violet'), row('watchWords', 'My Words', 'green')].join('');
+  const prose = [row('adverbs', 'Adverbs', 'gold'), row('passive', 'Passive Voice', 'pink'), row('filterWords', 'Filter Words', 'cyan'),
+    row('echoWords', 'Echo Words', 'violet'), row('watchWords', 'My Words', 'green')].join('');
   pop.innerHTML = `
       <div class="label-xs mb-2">${c.reflow ? 'Prose Lenses' : 'Lenses'} (180ms Debounced)</div>
       ${prose}
       ${row('wikiLinks', 'Wiki-Links', 'cyan', 'border-top:1px solid var(--border);margin-top:4px;padding-top:6px;')}
-      ${c.reflow ? '' : `<label class="flex justify-between items-center py-1 px-0 border-t mt-1" style="padding-top:6px;"><span class="violet">Rhyme &amp; Syllables</span><input type="checkbox" id="pl-verse" ${S.state.meta.settings.verseHelp !== false ? 'checked' : ''} /></label>
+      ${c.reflow ? '' : `<label class="flex justify-between items-center py-1 px-0 border-t mt-1"
+        style="padding-top:6px;"><span class="violet">Rhyme &amp; Syllables</span><input type="checkbox"
+        id="pl-verse" ${S.state.meta.settings.verseHelp !== false ? 'checked' : ''} /></label>
       <div class="muted fs-xs border-t mt-2 pt-2">Prose lenses are off for ${esc(c.label.toLowerCase())} — verse breaks those rules on purpose.</div>`}`;
   pop.classList.remove('hidden');
   const vh = pop.querySelector('#pl-verse');
@@ -52,9 +56,15 @@ export function openBeatModal() {
   const draw = () => {
     const tpl = TPLS.find(t => t.id === sel) || TPLS[0];
     openModal(`<div class="modal-head"><strong>Story Beat Templates</strong><button data-close-modal class="btn">✕</button></div>
-        <div class="flex gap-1 wrap border-b py-3 px-4">${TPLS.map(t => `<button class="btn ${t.id === sel ? 'btn-cyan' : 'btn-surface'}" data-bt="${esc(t.id)}">${t.mine ? '<span class="gold">★</span> ' : ''}${esc(t.name)}</button>`).join('')}
+        <div class="flex gap-1 wrap border-b py-3 px-4">${TPLS.map(t =>
+          `<button class="btn ${t.id === sel ? 'btn-cyan' : 'btn-surface'}"
+          data-bt="${esc(t.id)}">${t.mine ? '<span class="gold">★</span> ' : ''}${esc(t.name)}</button>`).join('')}
           <button class="btn btn-surface" id="bt-own">+ Your own…</button></div>
-        <div class="modal-body">${tpl.beats.map((b, i) => `<div class="card flex justify-between items-center gap-2 py-2 px-3 bg-0"><div><strong class="gold">${i + 1}. ${esc(b.name)}</strong><div class="muted fs-sm">${esc(b.prompt)}</div></div><button class="btn btn-surface shrink-0" data-pin-beat="${esc(b.name)}">Pin to Scene</button></div>`).join('')}</div>
+        <div class="modal-body">${tpl.beats.map((b, i) =>
+          `<div class="card flex justify-between items-center gap-2 py-2 px-3 bg-0">
+          <div><strong class="gold">${i + 1}. ${esc(b.name)}</strong>
+          <div class="muted fs-sm">${esc(b.prompt)}</div></div><button class="btn btn-surface shrink-0"
+          data-pin-beat="${esc(b.name)}">Pin to Scene</button></div>`).join('')}</div>
         <div class="modal-foot"><button id="bt-scaffold" class="btn btn-pink">Scaffold All into ${craftOf(S.state.meta.projectType).section}</button></div>`);
     $('modal-bg').querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { sel = b.dataset.bt; draw(); });
     $('bt-own').onclick = () => openCustomize('templates');
@@ -92,7 +102,8 @@ export function openCommentModal() {
   let quote = doc.title, at = null;
   if (ta && ta.selectionEnd > ta.selectionStart) { quote = ta.value.slice(ta.selectionStart, ta.selectionEnd).slice(0, 120); at = ta.selectionStart; }
   openModal(`<div class="modal-head"><strong>Add Margin Comment</strong><button data-close-modal class="btn">✕</button></div>
-      <div class="modal-body"><div class="card muted italic p-2">“${esc(quote)}”</div><textarea id="cmt-in" class="textarea" rows="3" placeholder="Revision note (excluded from exports)…"></textarea></div>
+      <div class="modal-body"><div class="card muted italic p-2">“${esc(quote)}”</div><textarea id="cmt-in" class="textarea" rows="3"
+        placeholder="Revision note (excluded from exports)…"></textarea></div>
       <div class="modal-foot"><button data-close-modal class="btn btn-surface">Cancel</button><button id="cmt-save" class="btn btn-pink">Save</button></div>`);
   $('cmt-save').onclick = () => {
     const note = $('cmt-in').value.trim(); if (!note) return;
@@ -112,9 +123,14 @@ export function openPlotlineModal(plId = null) {
   const colours = pl && !PLOT_COLOURS.some(([v]) => v === pl.color) ? [[pl.color, 'Current colour'], ...PLOT_COLOURS] : PLOT_COLOURS;
   const beats = pl ? S.state.documents.filter(d => (d.plotNotes?.[pl.id] || '').trim()).length : 0;
   openModal(`<div class="modal-head"><strong>${pl ? 'Edit Plotline' : 'Add Plotline'}</strong><button data-close-modal class="btn">✕</button></div>
-      <div class="modal-body"><input id="pl-in" class="input" value="${esc(pl?.name || '')}" placeholder="Plotline name (e.g., Romance, Conspiracy)…" /><select id="pl-col" class="select">${colours.map(([v, n]) => `<option value="${v}" ${(pl ? pl.color : PLOT_COLOURS[0][0]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <div class="modal-body"><input id="pl-in" class="input" value="${esc(pl?.name || '')}"
+        placeholder="Plotline name (e.g., Romance, Conspiracy)…" /><select id="pl-col"
+        class="select">${colours.map(([v, n]) =>
+        `<option value="${v}" ${(pl ? pl.color : PLOT_COLOURS[0][0]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
       ${pl ? `<div class="muted fs-sm">${beats ? `${beats} scene${beats === 1 ? ' has a beat' : 's have beats'} on this plotline.` : 'No scene has a beat on this plotline yet.'}</div>` : ''}</div>
-      <div class="modal-foot">${pl ? '<button id="pl-del" class="btn danger mr-auto">Delete Plotline</button>' : ''}<button data-close-modal class="btn btn-surface">Cancel</button><button id="pl-save" class="btn btn-pink">${pl ? 'Save' : 'Add'}</button></div>`);
+      <div class="modal-foot">${pl ? '<button id="pl-del" class="btn danger mr-auto">Delete Plotline</button>'
+        : ''}<button data-close-modal class="btn btn-surface">Cancel</button><button id="pl-save"
+        class="btn btn-pink">${pl ? 'Save' : 'Add'}</button></div>`);
   $('pl-save').onclick = () => {
     const name = $('pl-in').value.trim(); if (!name) { $('pl-in').focus(); return; }
     if (pl) { pl.name = name; pl.color = $('pl-col').value; }
@@ -143,7 +159,10 @@ export function openPlotlineModal(plId = null) {
 
 export function openEdgeModal(fromId, toId) {
   openModal(`<div class="modal-head"><strong>Connect Entities</strong><button data-close-modal class="btn">✕</button></div>
-      <div class="modal-body"><div class="cyan">${esc(getDoc(fromId)?.title)} ↔ ${esc(getDoc(toId)?.title)}</div><input id="edg-lbl" class="input" placeholder="Relationship (e.g., Rival, Secret Ally)…" /><select id="edg-col" class="select"><option value="#00f0ff">Cyan (Ally)</option><option value="#ff4d9d">Flamingo Pink (Rival)</option><option value="#ffb84d">Gold (Secret)</option></select></div>
+      <div class="modal-body"><div class="cyan">${esc(getDoc(fromId)?.title)} ↔ ${esc(getDoc(toId)?.title)}</div><input id="edg-lbl"
+        class="input" placeholder="Relationship (e.g., Rival, Secret Ally)…" /><select id="edg-col"
+        class="select"><option value="#00f0ff">Cyan (Ally)</option><option value="#ff4d9d">Flamingo Pink
+        (Rival)</option><option value="#ffb84d">Gold (Secret)</option></select></div>
       <div class="modal-foot"><button id="edg-save" class="btn btn-pink">Connect</button></div>`);
   $('edg-save').onclick = () => {
     S.state.meta.edges.push({ id: uid('edge'), fromId, toId, label: $('edg-lbl').value.trim() || 'Connected', color: $('edg-col').value });
@@ -172,16 +191,27 @@ export function openCollectionModal(colId = null) {
       <div class="modal-body">
         <input id="sc-name" class="input" value="${esc(col?.name || '')}" placeholder="Collection name…" />
         <select id="sc-st" class="select"><option value="">Any Status</option>${statuses.map(st => `<option ${col?.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select>
-        ${labels.length ? `<select id="sc-label" class="select"><option value="">Any Label</option>${labels.map(l => `<option value="${esc(l.id)}" ${col?.label === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>` : ''}
-        ${fields.length ? `<div class="grid-2"><select id="sc-field" class="select"><option value="">Any field</option>${fields.map(f => `<option value="${esc(f.id)}" ${col?.fieldId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select><span id="sc-fv-wrap"></span></div>` : ''}
+        ${labels.length ? `<select id="sc-label"
+          class="select"><option value="">Any
+          Label</option>${labels.map(l => `<option value="${esc(l.id)}" ${col?.label === l.id ? 'selected' : ''}>${esc(l.name)}</option>`)
+          .join('')}</select>` : ''}
+        ${fields.length ? `<div class="grid-2"><select id="sc-field"
+          class="select"><option value="">Any
+          field</option>${fields.map(f => `<option value="${esc(f.id)}" ${col?.fieldId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`)
+          .join('')}</select><span id="sc-fv-wrap"></span></div>` : ''}
         ${usesPov || col?.pov ? `<input id="sc-pov" class="input" value="${esc(col?.pov || '')}" placeholder="POV filter (optional)…" />` : ''}
         <div><div class="label-xs mb-2">Tags <span class="muted normal-case">· ${noun} must have every tag picked</span></div>
-          ${tags.length ? `<div class="flex wrap gap-1">${tags.map(t => `<button type="button" class="pill tag-choice ${chosen.has(t.toLowerCase()) ? 'on' : ''}" data-sc-tag="${esc(t)}" aria-pressed="${chosen.has(t.toLowerCase())}">${esc(t)}</button>`).join('')}</div>` : `<div class="muted fs-sm">No tags yet. Add them to ${noun} in the Inspector's Details tab.</div>`}
+          ${tags.length ? `<div class="flex wrap gap-1">${tags.map(t =>
+            `<button type="button" class="pill tag-choice ${chosen.has(t.toLowerCase()) ? 'on' : ''}" data-sc-tag="${esc(t)}"
+            aria-pressed="${chosen.has(t.toLowerCase())}">${esc(t)}</button>`).join('')}</div>`
+            : `<div class="muted fs-sm">No tags yet. Add them to ${noun} in the Inspector's Details tab.</div>`}
         </div>
         <label class="flex items-center gap-2"><input id="sc-tk" type="checkbox" ${col?.hasTkOnly ? 'checked' : ''} /> Only ${noun} containing [TK]</label>
         <div id="sc-count" class="mono muted fs-sm"></div>
       </div>
-      <div class="modal-foot">${col ? '<button id="sc-del" class="btn danger mr-auto">Delete Collection</button>' : ''}<button data-close-modal class="btn btn-surface">Cancel</button><button id="sc-save" class="btn btn-pink">${col ? 'Save' : 'Create'}</button></div>`);
+      <div class="modal-foot">${col ? '<button id="sc-del" class="btn danger mr-auto">Delete Collection</button>'
+        : ''}<button data-close-modal class="btn btn-surface">Cancel</button><button id="sc-save"
+        class="btn btn-pink">${col ? 'Save' : 'Create'}</button></div>`);
   const read = () => ({
     name: $('sc-name').value.trim(), status: $('sc-st').value,
     pov: $('sc-pov') ? $('sc-pov').value.trim() : '', hasTkOnly: $('sc-tk').checked,

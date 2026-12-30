@@ -40,7 +40,9 @@ export function caretTop(ta) {
   const copy = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'wordSpacing',
     'textIndent', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderLeftWidth', 'boxSizing', 'fontFeatureSettings', 'fontVariantLigatures'];
   copy.forEach(k => { div.style[k] = cs[k]; });
-  Object.assign(div.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '-9999px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordWrap: 'break-word', width: `${ta.offsetWidth}px`, overflow: 'hidden' });
+  Object.assign(div.style,
+    { position: 'absolute', visibility: 'hidden', top: '0', left: '-9999px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
+    wordWrap: 'break-word', width: `${ta.offsetWidth}px`, overflow: 'hidden' });
   div.textContent = ta.value.slice(0, ta.selectionStart);
   const mark = document.createElement('span');
   mark.textContent = '\u200b';

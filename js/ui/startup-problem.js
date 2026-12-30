@@ -27,7 +27,9 @@ export function showUnreadable(entry) {
       <button id="sp-retry" class="btn btn-pink">Try Again</button>
       <p class="muted">If it keeps happening, close Fable everywhere else it’s open, or restart the browser.</p>
       <h2>Or open something else</h2>
-      <div class="sp-others">${others.map(p => `<button class="btn btn-surface" data-sp="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</button>`).join('')}<button id="sp-new" class="btn btn-surface">New Project</button></div>
+      <div class="sp-others">${others.map(p =>
+        `<button class="btn btn-surface" data-sp="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</button>`)
+        .join('')}<button id="sp-new" class="btn btn-surface">New Project</button></div>
       <p id="sp-error" class="danger"></p>
     </div>`;
   const open = (id) => { Projects.data.activeId = id; Projects.write(); location.reload(); };

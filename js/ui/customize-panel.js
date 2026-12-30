@@ -77,8 +77,13 @@ function withUndo(label, mutate) {
 }
 
 /* ---------- small pieces ---------- */
-const toneSelect = (attr, value) => `<span class="tone-dot" style="--tone:${toneVar(value)};"></span><select class="select tone-select" ${attr} aria-label="Colour">${TONES.map(t => `<option value="${t}" ${t === value ? 'selected' : ''}>${TONE_NAMES[t]}</option>`).join('')}</select>`;
-const moveBtns = (attr, i, n) => `<span class="cz-move"><button class="touch-move-btn" ${attr}="${i}" data-dir="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button class="touch-move-btn" ${attr}="${i}" data-dir="1" aria-label="Move down" ${i === n - 1 ? 'disabled' : ''}>↓</button></span>`;
+const toneSelect = (attr, value) =>
+  `<span class="tone-dot" style="--tone:${toneVar(value)};"></span><select class="select tone-select" ${attr}
+  aria-label="Colour">${TONES.map(t => `<option value="${t}" ${t === value ? 'selected' : ''}>${TONE_NAMES[t]}</option>`).join('')}</select>`;
+const moveBtns = (attr, i, n) =>
+  `<span class="cz-move"><button class="touch-move-btn" ${attr}="${i}" data-dir="-1"
+  aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button class="touch-move-btn" ${attr}="${i}" data-dir="1"
+  aria-label="Move down" ${i === n - 1 ? 'disabled' : ''}>↓</button></span>`;
 const swap = (list, i, dir) => { const j = i + dir; if (j < 0 || j >= list.length) return list; const out = [...list]; [out[i], out[j]] = [out[j], out[i]]; return out; };
 
 /* ---------- Statuses & Labels ---------- */
@@ -88,10 +93,12 @@ function statusesHtml() {
   const labels = labelsOf(S.state.meta), lcount = (id) => docs().filter(d => d.label === id).length;
   const delRow = (kind, key, uses, others) => pendingDelete?.kind === kind && pendingDelete.key === key ? `<div class="cz-confirm">
       ${kind === 'status' && uses ? `<span>${esc(plural(uses, 'document uses', 'documents use'))} it. Move ${uses === 1 ? 'it' : 'them'} to</span>
-        <select class="select" id="cz-move-to">${others.map(o => `<option>${esc(o)}</option>`).join('')}</select>` : `<span>${uses ? `Remove it from ${esc(plural(uses, 'document', 'documents'))}?` : 'Delete it?'}</span>`}
+        <select class="select" id="cz-move-to">${others.map(o => `<option>${esc(o)}</option>`).join('')}</select>`
+          : `<span>${uses ? `Remove it from ${esc(plural(uses, 'document', 'documents'))}?` : 'Delete it?'}</span>`}
       <button class="btn danger" data-confirm-del="1">Delete</button><button class="btn btn-surface" data-cancel-del="1">Keep</button></div>` : '';
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Statuses</div><div class="cz-hint">How far along a document is. The first one means not started yet. Renaming one renames it on every document.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Statuses</div>
+        <div class="cz-hint">How far along a document is. The first one means not started yet. Renaming one renames it on every document.</div></div>
         <button class="btn btn-cyan btn-sm" id="cz-add-status">+ Status</button></div>
       <div class="cz-list">${list.map((st, i) => `<div class="cz-row">
           ${moveBtns('data-st-move', i, list.length)}
@@ -103,7 +110,9 @@ function statusesHtml() {
       <button class="btn btn-surface btn-sm" id="cz-reset-status">Reset statuses to default</button>
     </section>
     <section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Labels</div><div class="cz-hint">A second coloured marker, separate from status, such as “Needs research” or “Cut candidate”. One per document.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Labels</div>
+        <div class="cz-hint">A second coloured marker, separate from status, such as “Needs research” or “Cut candidate”. One per
+        document.</div></div>
         <button class="btn btn-cyan btn-sm" id="cz-add-label">+ Label</button></div>
       <div class="cz-list">${labels.length ? labels.map((l, i) => `<div class="cz-row">
           ${moveBtns('data-lb-move', i, labels.length)}
@@ -189,18 +198,28 @@ function fieldsHtml() {
   const list = customFieldsOf(S.state.meta), c = craftOf(S.state.meta.projectType);
   const used = (id) => docs().filter(d => d.cf?.[id]).length;
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Your fields</div><div class="cz-hint">Extra fields in the Inspector, beside the ones every ${esc(c.label.toLowerCase())} project has. Fields shown on ${c.docPlural.toLowerCase()} also appear as Outliner columns and can filter smart collections.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Your fields</div>
+        <div class="cz-hint">Extra fields in the Inspector, beside the ones every ${esc(c.label.toLowerCase())} project has. Fields shown
+        on ${c.docPlural.toLowerCase()} also appear as Outliner columns and can filter smart collections.</div></div>
         <button class="btn btn-cyan btn-sm" id="cz-add-field">+ Field</button></div>
       <div class="cz-list">${list.length ? list.map((f, i) => `<div class="cz-field">
           <div class="cz-row">
             ${moveBtns('data-f-move', i, list.length)}
             <input class="input cz-name" data-f-name="${i}" value="${esc(f.name)}" maxlength="40" aria-label="Field name" />
-            <select class="select cz-small" data-f-type="${i}" aria-label="Kind of field">${Object.entries(FIELD_TYPES).map(([k, v]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-            <select class="select cz-small" data-f-scope="${i}" aria-label="Shown on">${Object.entries(FIELD_SCOPES).map(([k, v]) => `<option value="${k}" ${f.scope === k ? 'selected' : ''}>${k === 'manuscript' ? c.section : v}</option>`).join('')}</select>
+            <select class="select cz-small" data-f-type="${i}" aria-label="Kind of field">${Object.entries(FIELD_TYPES)
+              .map(([k, v]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+            <select class="select cz-small" data-f-scope="${i}" aria-label="Shown on">${Object.entries(FIELD_SCOPES)
+              .map(([k, v]) => `<option value="${k}" ${f.scope === k ? 'selected' : ''}>${k === 'manuscript' ? c.section : v}</option>`)
+              .join('')}</select>
             <button class="del-btn cz-del" data-f-del="${i}" aria-label="Delete ${esc(f.name)}">✕</button>
           </div>
-          ${f.type === 'choice' ? `<input class="input cz-options" data-f-opts="${i}" value="${esc(f.options.join(', '))}" placeholder="Choices, separated by commas: Spring, Summer, Autumn, Winter" />` : ''}
-          ${pendingDelete?.kind === 'field' && pendingDelete.key === f.id ? `<div class="cz-confirm"><span>${used(f.id) ? `Its values on ${esc(plural(used(f.id), 'document', 'documents'))} will be removed.` : 'Delete it?'}</span><button class="btn danger" data-confirm-del="1">Delete</button><button class="btn btn-surface" data-cancel-del="1">Keep</button></div>` : ''}
+          ${f.type === 'choice' ? `<input class="input cz-options" data-f-opts="${i}" value="${esc(f.options.join(', '))}"
+            placeholder="Choices, separated by commas: Spring, Summer, Autumn, Winter" />` : ''}
+          ${pendingDelete?.kind === 'field' && pendingDelete.key === f.id
+            ? `<div class="cz-confirm"><span>${used(f.id)
+            ? `Its values on ${esc(plural(used(f.id), 'document', 'documents'))} will be removed.`
+            : 'Delete it?'}</span><button class="btn danger" data-confirm-del="1">Delete</button><button class="btn btn-surface"
+            data-cancel-del="1">Keep</button></div>` : ''}
         </div>`).join('') : '<div class="muted fs-sm">No fields of your own yet. Try “Season”, “Tension (1–5)” or “Draft owner”.</div>'}</div>
     </section>`;
 }
@@ -209,8 +228,16 @@ function bindFields(body) {
   const meta = S.state.meta;
   const list = () => customFieldsOf(meta).map(x => ({ ...x, options: [...(x.options || [])] }));
   const save = (l) => { meta.customFields = l; markMeta(); refreshAll(); };
-  $('cz-add-field').onclick = () => { save([...list(), { id: uid('cf'), name: 'New Field', type: 'text', scope: 'manuscript', options: [] }]); redraw(`[data-f-name="${meta.customFields.length - 1}"]`); };
-  body.querySelectorAll('[data-f-name]').forEach(inp => inp.onchange = () => { const l = list(), v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40); if (!v) { inp.value = l[+inp.dataset.fName].name; return; } l[+inp.dataset.fName].name = v; save(l); });
+  $('cz-add-field').onclick = () => {
+    save([...list(), { id: uid('cf'), name: 'New Field', type: 'text', scope: 'manuscript', options: [] }]);
+    redraw(`[data-f-name="${meta.customFields.length - 1}"]`);
+  };
+  body.querySelectorAll('[data-f-name]').forEach(inp => inp.onchange = () => {
+    const l = list(), v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!v) { inp.value = l[+inp.dataset.fName].name; return; }
+    l[+inp.dataset.fName].name = v;
+    save(l);
+  });
   body.querySelectorAll('[data-f-type]').forEach(sel => sel.onchange = () => { const l = list(); l[+sel.dataset.fType].type = sel.value; save(l); redraw(); });
   body.querySelectorAll('[data-f-scope]').forEach(sel => sel.onchange = () => { const l = list(); l[+sel.dataset.fScope].scope = sel.value; save(l); });
   body.querySelectorAll('[data-f-move]').forEach(b => b.onclick = () => { save(swap(list(), +b.dataset.fMove, +b.dataset.dir)); redraw(); });
@@ -237,13 +264,17 @@ function sectionsHtml() {
   const list = noteSections(S.state.meta);
   const count = (key) => docs().filter(d => d.category === key && d.type !== 'folder').length;
   return `<section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Sections</div><div class="cz-hint">Where notes live in ${craftOf(S.state.meta.projectType).thePane}. Anything in a section can be linked with [[double brackets]]; tick “Track” to follow it in Who Appears Where.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Sections</div>
+        <div class="cz-hint">Where notes live in ${craftOf(S.state.meta.projectType).thePane}. Anything in a section can be linked with
+        [[double brackets]]; tick “Track” to follow it in Who Appears Where.</div></div>
         <button class="btn btn-cyan btn-sm" id="cz-add-sec">+ Section</button></div>
       <div class="cz-list">${list.map((sec, i) => `<div class="cz-field">
           <div class="cz-row">
             ${moveBtns('data-s-move', i, list.length)}
             <span class="cz-icon">${icon(sec.icon)}</span>
-            <select class="select cz-small" data-s-icon="${i}" aria-label="Icon">${SECTION_ICONS.map(ic => `<option value="${ic}" ${sec.icon === ic ? 'selected' : ''}>${ic[0].toUpperCase() + ic.slice(1)}</option>`).join('')}</select>
+            <select class="select cz-small" data-s-icon="${i}"
+              aria-label="Icon">${SECTION_ICONS.map(ic =>
+              `<option value="${ic}" ${sec.icon === ic ? 'selected' : ''}>${ic[0].toUpperCase() + ic.slice(1)}</option>`).join('')}</select>
             <input class="input cz-name" data-s-label="${i}" value="${esc(sec.label)}" maxlength="40" aria-label="Section name" />
             <span class="cz-count mono">${count(sec.key)}</span>
             ${sec.builtin ? '<span class="cz-del"></span>' : `<button class="del-btn cz-del" data-s-del="${i}" aria-label="Delete ${esc(sec.label)}">✕</button>`}
@@ -252,7 +283,11 @@ function sectionsHtml() {
             <label class="cz-inline">One item is called <input class="input cz-item" data-s-item="${i}" value="${esc(sec.item)}" maxlength="40" aria-label="Name for one item" /></label>
             <label class="cz-inline"><input type="checkbox" data-s-presence="${i}" ${sec.presence ? 'checked' : ''} /> Track in Who Appears Where</label>
           </div>
-          ${pendingDelete?.kind === 'section' && pendingDelete.key === sec.key ? `<div class="cz-confirm"><span>${count(sec.key) ? `Its ${esc(plural(count(sec.key), 'note moves', 'notes move'))} to Research.` : 'Delete this empty section?'}</span><button class="btn danger" data-confirm-del="1">Delete</button><button class="btn btn-surface" data-cancel-del="1">Keep</button></div>` : ''}
+          ${pendingDelete?.kind === 'section' && pendingDelete.key === sec.key
+            ? `<div class="cz-confirm"><span>${count(sec.key)
+            ? `Its ${esc(plural(count(sec.key), 'note moves', 'notes move'))} to Research.`
+            : 'Delete this empty section?'}</span><button class="btn danger"
+            data-confirm-del="1">Delete</button><button class="btn btn-surface" data-cancel-del="1">Keep</button></div>` : ''}
         </div>`).join('')}</div>
     </section>`;
 }
@@ -267,8 +302,18 @@ function bindSections(body) {
     save([...notes(), { key, label: 'New Section', item: 'Note', icon: 'flag', presence: true }]); redraw(`[data-s-label="${notes().length - 1}"]`);
   };
   body.querySelectorAll('[data-s-icon]').forEach(sel => sel.onchange = () => { const l = notes(); l[+sel.dataset.sIcon].icon = sel.value; save(l); redraw(); });
-  body.querySelectorAll('[data-s-label]').forEach(inp => inp.onchange = () => { const l = notes(), v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40); if (!v) { inp.value = l[+inp.dataset.sLabel].label; return; } l[+inp.dataset.sLabel].label = v; save(l); });
-  body.querySelectorAll('[data-s-item]').forEach(inp => inp.onchange = () => { const l = notes(), v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40); if (!v) { inp.value = l[+inp.dataset.sItem].item; return; } l[+inp.dataset.sItem].item = v; save(l); });
+  body.querySelectorAll('[data-s-label]').forEach(inp => inp.onchange = () => {
+    const l = notes(), v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!v) { inp.value = l[+inp.dataset.sLabel].label; return; }
+    l[+inp.dataset.sLabel].label = v;
+    save(l);
+  });
+  body.querySelectorAll('[data-s-item]').forEach(inp => inp.onchange = () => {
+    const l = notes(), v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!v) { inp.value = l[+inp.dataset.sItem].item; return; }
+    l[+inp.dataset.sItem].item = v;
+    save(l);
+  });
   body.querySelectorAll('[data-s-presence]').forEach(cb => cb.onchange = () => { const l = notes(); l[+cb.dataset.sPresence].presence = cb.checked; save(l); });
   body.querySelectorAll('[data-s-move]').forEach(b => b.onclick = () => { save(swap(notes(), +b.dataset.sMove, +b.dataset.dir)); redraw(); });
   body.querySelectorAll('[data-s-del]').forEach(b => b.onclick = () => { pendingDelete = { kind: 'section', key: notes()[+b.dataset.sDel].key }; redraw(); });
@@ -286,20 +331,25 @@ function bindSections(body) {
 }
 
 /* ---------- Text ---------- */
-const SAMPLE = 'The last ferry had gone by the time she reached the pier, so she sat on her suitcase and watched its lights grow small. Somewhere behind her a radio was playing a song she almost knew.';
+const SAMPLE = 'The last ferry had gone by the time she reached the pier, so she sat on her suitcase and watched its lights grow small. '
+  + 'Somewhere behind her a radio was playing a song she almost knew.';
 const SAMPLE2 = '“There’s always tomorrow’s,” said the man coiling rope, as if tomorrow were a place nearby.';
 
 function textHtml() {
   const t = scopedValue(S.state.meta, 'typography');
   const chars = Math.round(t.measure * 2.05);
-  const slider = (key, label, [min, max], step, value, shown) => `<label class="cz-slider"><span class="cz-slider-head"><span>${label}</span><span class="mono cyan" id="cz-v-${key}">${shown}</span></span>
+  const slider = (key, label, [min, max], step, value, shown) =>
+    `<label class="cz-slider"><span class="cz-slider-head"><span>${label}</span><span class="mono cyan" id="cz-v-${key}">${shown}</span></span>
       <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-type-key="${key}" aria-label="${label}" /></label>`;
   // The preview stays pinned at the top while the controls scroll beneath it.
   return `<div class="cz-preview-wrap"><div class="cz-preview" id="cz-preview"><p>${esc(SAMPLE)}</p><p>${esc(SAMPLE2)}</p></div></div>
     ${scopeBar('typography')}
     <section class="cz-sec">
       <div class="cz-title">Font</div>
-      <div class="cz-fonts">${Object.entries(FONTS).map(([k, f]) => `<button class="cz-font${t.font === k ? ' active' : ''}" data-font="${k}" aria-pressed="${t.font === k}" style="font-family:${f.stack};"><span class="cz-font-name">${esc(f.name)}</span><span class="cz-font-sample">The rain kept on.</span></button>`).join('')}</div>
+      <div class="cz-fonts">${Object.entries(FONTS)
+        .map(([k, f]) => `<button class="cz-font${t.font === k ? ' active' : ''}" data-font="${k}" aria-pressed="${t.font === k}"
+        style="font-family:${f.stack};"><span class="cz-font-name">${esc(f.name)}</span><span class="cz-font-sample">The rain kept
+        on.</span></button>`).join('')}</div>
       <div class="cz-hint">Fable uses fonts already on your device, so it works offline. Where a font isn’t installed, the closest one is used.</div>
     </section>
     <section class="cz-sec cz-sliders">
@@ -309,7 +359,11 @@ function textHtml() {
     </section>
     <section class="cz-sec">
       <div class="cz-title">Paragraphs in Read Through and Preview</div>
-      <div class="seg" role="radiogroup" aria-label="Paragraph style">${[['spaced', 'Space between'], ['indented', 'Indented, like a book']].map(([v, l]) => `<button class="seg-btn${t.paraStyle === v ? ' active' : ''}" role="radio" aria-checked="${t.paraStyle === v}" data-para="${v}">${l}</button>`).join('')}</div>
+      <div class="seg" role="radiogroup"
+        aria-label="Paragraph style">${[['spaced', 'Space between'],
+        ['indented', 'Indented, like a book']].map(([v, l]) =>
+        `<button class="seg-btn${t.paraStyle === v ? ' active' : ''}" role="radio" aria-checked="${t.paraStyle === v}"
+        data-para="${v}">${l}</button>`).join('')}</div>
       <div class="cz-hint">The editor always shows the blank lines you type between paragraphs.</div>
     </section>
     <div class="flex wrap gap-2">
@@ -325,7 +379,11 @@ function paintPreview() {
 
 function bindText(body) {
   paintPreview();
-  body.querySelectorAll('[data-font]').forEach(b => b.onclick = () => { setTypography({ font: b.dataset.font }); body.querySelectorAll('[data-font]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); paintPreview(); });
+  body.querySelectorAll('[data-font]').forEach(b => b.onclick = () => {
+    setTypography({ font: b.dataset.font });
+    body.querySelectorAll('[data-font]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    paintPreview();
+  });
   body.querySelectorAll('[data-type-key]').forEach(r => r.oninput = () => {
     const k = r.dataset.typeKey, v = +r.value;
     setTypography({ [k]: v });
@@ -368,7 +426,8 @@ function draw(focusSel) {
   openModal(`<div class="modal-head"><strong class="flex items-center gap-2">${icon('sliders')} Customize</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
       <div class="cz-shell">
         <nav class="cz-nav" aria-label="Customize sections">${GROUPS.map(([g, tabs]) => `<div class="cz-nav-group"><div class="cz-nav-head">${esc(g)}</div>
-          ${tabs.map(([k, l]) => `<button class="cz-tab${tab === k ? ' active' : ''}" aria-current="${tab === k ? 'page' : 'false'}" data-cz-tab="${k}">${esc(l)}</button>`).join('')}</div>`).join('')}</nav>
+          ${tabs.map(([k, l]) => `<button class="cz-tab${tab === k ? ' active' : ''}" aria-current="${tab === k ? 'page' : 'false'}"
+            data-cz-tab="${k}">${esc(l)}</button>`).join('')}</div>`).join('')}</nav>
         <div class="modal-body cz-body" id="cz-body">${html()}
           ${foot ? `<div class="cz-hint cz-foot">${foot}</div>` : ''}
         </div>

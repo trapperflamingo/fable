@@ -6,7 +6,8 @@
 // "reading" class on the page says which.
 import { redrawHome } from '../core/calls.js';
 import { $, announce, atHome, isCoarsePointer, toast } from '../core/dom.js';
-import { NOTES_MAX, NOTE_MAX_CHARS, deletedNotes, destroyNote, getNote, loadNotes, looseNotes, onNoteSplit, onNotesChanged, pinNotes, restoreNotes, saveNote, sortNotes, stashNote, trashNotes } from '../core/loose-notes.js';
+import { NOTES_MAX, NOTE_MAX_CHARS, deletedNotes, destroyNote, getNote, loadNotes, looseNotes, onNoteSplit, onNotesChanged, pinNotes,
+  restoreNotes, saveNote, sortNotes, stashNote, trashNotes } from '../core/loose-notes.js';
 import { NOTE_SORTS, prefs, savePrefs } from '../core/prefs.js';
 import { esc, relTime, uid } from '../core/utils.js';
 import { finishDraft, growNote, noteLines, openSendNotes } from '../features/loose-notes-ui.js';
@@ -112,7 +113,10 @@ function row(n) {
   const when = prefs().layout.noteSort === 'newest' ? n.createdAt : n.updatedAt;
   return `<button class="ln-row np-row${on ? ' is-on' : ''}" data-ln="${esc(n.id)}" ${picking ? `role="checkbox" aria-checked="${on}"` : on ? 'aria-current="true"' : ''}>
       ${picking ? `<span class="np-check" aria-hidden="true">${on ? '✓' : ''}</span>` : ''}
-      <span class="ln-head truncate">${n.pinned ? `<span class="np-pin" title="Pinned">${icon('tack')}<span class="sr-only">Pinned: </span></span>` : ''}${esc(head)}</span><span class="ln-when">${esc(relTime(when))}</span>${more ? `<span class="ln-rest truncate">${esc(more)}</span>` : ''}</button>`;
+      <span class="ln-head truncate">${n.pinned
+        ? `<span class="np-pin" title="Pinned">${icon('tack')}<span class="sr-only">Pinned: </span></span>`
+        : ''}${esc(head)}</span><span class="ln-when">${esc(relTime(when))}</span>${more
+        ? `<span class="ln-rest truncate">${esc(more)}</span>` : ''}</button>`;
 }
 function paint() {
   if (!page) return;
@@ -125,14 +129,24 @@ function paint() {
   $('np-pick').disabled = !total;
   $('notes-page').classList.toggle('picking', !!page.picks);
   list.innerHTML = (hits.length ? hits.slice(0, page.limit).map(row).join('')
-    : `<div class="muted fs-sm ln-none">${page.query ? 'No notes match that.' : 'No loose notes yet. They’re for anything that doesn’t belong to a project, and you can send them to one later.'}</div>`)
+    : `<div class="muted fs-sm ln-none">${page.query ? 'No notes match that.'
+      : 'No loose notes yet. They’re for anything that doesn’t belong to a project, and you can send them to one later.'}</div>`)
     + (hits.length > page.limit ? `<button class="btn btn-surface" data-np-more>Show more (${(hits.length - page.limit).toLocaleString()})</button>` : '')
-    + (gone.length && !page.picks && !page.query ? `<details class="ln-gone"${wasOpen ? ' open' : ''}><summary>Recently deleted (${gone.length})</summary><div class="muted fs-sm">Kept for 30 days.</div>${gone.map(n => { const head = esc(noteLines(n.text)[0]); return `<div class="ln-gone-row"><span class="truncate">${head}</span><button class="btn btn-surface" data-ln-back="${esc(n.id)}" aria-label="Restore “${head.slice(0, 40)}”">Restore</button><button class="btn danger" data-ln-destroy="${esc(n.id)}" aria-label="Delete “${head.slice(0, 40)}” for good">Delete</button></div>`; }).join('')}</details>` : '');
+    + (gone.length && !page.picks && !page.query
+      ? `<details class="ln-gone"${wasOpen ? ' open' : ''}><summary>Recently deleted (${gone.length})</summary>
+      <div class="muted fs-sm">Kept for 30 days.</div>${gone.map(n => {
+      const head = esc(noteLines(n.text)[0]);
+      return `<div class="ln-gone-row"><span class="truncate">${head}</span><button class="btn btn-surface" data-ln-back="${esc(n.id)}"
+        aria-label="Restore “${head.slice(0, 40)}”">Restore</button><button class="btn danger" data-ln-destroy="${esc(n.id)}"
+        aria-label="Delete “${head.slice(0, 40)}” for good">Delete</button></div>`;
+    }).join('')}</details>` : '');
   if (held) list.querySelector(`[data-ln="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
   if (open && $('ln-pin')) {
     const n = getNote(open.id);
     $('ln-pin').innerHTML = `${icon('tack')} <span>${n?.pinned ? 'Unpin' : 'Pin'}</span>`; $('ln-pin').setAttribute('aria-label', n?.pinned ? 'Unpin' : 'Pin');
-    $('np-when').textContent = n ? `Written ${new Date(n.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })} · Changed ${relTime(n.updatedAt)}` : 'Kept as you type';
+    $('np-when').textContent = n
+      ? `Written ${new Date(n.createdAt).toLocaleDateString(undefined,
+      { day: 'numeric', month: 'long', year: 'numeric' })} · Changed ${relTime(n.updatedAt)}` : 'Kept as you type';
   }
   paintBar(hits);
 }
@@ -165,7 +179,13 @@ function bulk(what) {
   // In the order they're listed.
   const ids = matches().map(n => n.id).filter(id => page.picks.has(id));
   page.picks.forEach(id => { if (!ids.includes(id)) ids.push(id); });
-  if (what === 'all') { const seen = matches().map(n => n.id), all = ids.length && seen.every(id => page.picks.has(id)); page.picks = new Set(all ? [] : seen); paint(); announce(`${page.picks.size} selected`); return; }
+  if (what === 'all') {
+    const seen = matches().map(n => n.id), all = ids.length && seen.every(id => page.picks.has(id));
+    page.picks = new Set(all ? [] : seen);
+    paint();
+    announce(`${page.picks.size} selected`);
+    return;
+  }
   if (!ids.length) return;
   if (what === 'pin') pinNotes(ids, !ids.every(id => getNote(id).pinned));
   else if (what === 'send') openSendNotes(ids, () => setPicking(false));
@@ -207,7 +227,9 @@ export function openNotesPage({ id = null, fresh = false } = {}) {
     <div class="np-cols">
       <section class="np-side" aria-label="Notes">
         <input id="np-find" class="input" type="search" placeholder="Find in loose notes" aria-label="Find in loose notes" />
-        <div class="np-sortrow"><select id="np-sort" class="select" aria-label="Sort by">${Object.entries(NOTE_SORTS).map(([k, label]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>${label}</option>`).join('')}</select><button id="np-pick" class="btn btn-surface">Select</button></div>
+        <div class="np-sortrow"><select id="np-sort" class="select" aria-label="Sort by">${Object.entries(NOTE_SORTS)
+          .map(([k, label]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>${label}</option>`)
+          .join('')}</select><button id="np-pick" class="btn btn-surface">Select</button></div>
         <div id="np-list" class="ln-list np-list"></div>
         <div id="np-bar" class="np-bar hidden" role="toolbar" aria-label="Selected notes"></div>
       </section>

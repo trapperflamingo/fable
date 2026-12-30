@@ -83,9 +83,13 @@ function deletePass(passId) {
 export function openPasses() {
   openModal(`<div class="modal-head"><strong>Revision Passes</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
     <div class="modal-body flex flex-col gap-3">
-      <div class="muted fs-sm">A pass is one sweep through the ${craftOf(S.state.meta.projectType).work.toLowerCase()} with one job in mind. Tick each ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off as you finish it; the current pass shows its progress in ${craftOf(S.state.meta.projectType).thePane}, the Outliner and the editor.</div>
+      <div class="muted fs-sm">A pass is one sweep through the ${craftOf(S.state.meta.projectType).work.toLowerCase()} with one job in
+        mind. Tick each ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} off as you finish it; the current pass shows its
+        progress in ${craftOf(S.state.meta.projectType).thePane}, the Outliner and the editor.</div>
       <div id="ps-list" class="flex flex-col gap-2"></div>
-      <form id="ps-add" class="flex gap-2"><label class="sr-only" for="ps-name">New pass</label><input id="ps-name" class="input" maxlength="60" placeholder="New pass, e.g. Dialogue" autocomplete="off"><button class="btn btn-cyan shrink-0" type="submit">Add Pass</button></form>
+      <form id="ps-add" class="flex gap-2"><label class="sr-only" for="ps-name">New pass</label><input id="ps-name" class="input"
+        maxlength="60" placeholder="New pass, e.g. Dialogue" autocomplete="off"><button class="btn btn-cyan shrink-0"
+        type="submit">Add Pass</button></form>
       <div id="ps-suggest" class="flex wrap gap-1"></div>
     </div>`, { sheet: true });
   $('ps-add').onsubmit = (e) => { e.preventDefault(); if (addPass($('ps-name').value)) { $('ps-name').value = ''; draw(); } };
@@ -99,15 +103,21 @@ function draw() {
     const { done, total } = progressOf(p.id), cur = m.currentPass === p.id, pct = total ? Math.round(done / total * 100) : 0;
     return `<div class="card bg-0 p-3 ps-card${cur ? ' is-current' : ''}">
       <div class="flex items-center justify-between gap-2"><strong class="${cur ? 'cyan' : ''}">${esc(p.name)}</strong>${cur ? '<span class="pill cyan">Current</span>' : ''}</div>
-      <div class="progress-track ps-track mt-2" role="progressbar" aria-label="${esc(p.name)} progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} ${esc(c.docPlural.toLowerCase())}"><div class="progress-fill ps-fill" style="width:${pct}%"></div></div>
+      <div class="progress-track ps-track mt-2" role="progressbar" aria-label="${esc(p.name)} progress" aria-valuemin="0"
+        aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} ${esc(c.docPlural.toLowerCase())}">
+        <div class="progress-fill ps-fill" style="width:${pct}%"></div></div>
       <div class="flex items-center justify-between gap-2 mt-2 fs-sm wrap">
         <span class="muted">${done} of ${total} ${esc((total === 1 ? c.docNoun : c.docPlural).toLowerCase())}${done === total && total ? ' · <span class="green">done</span>' : ''}</span>
-        <span class="flex gap-3">${cur ? `<button class="muted" data-ps-cur="">Stop following</button>` : `<button class="cyan" data-ps-cur="${esc(p.id)}">Make current</button>`}<button class="pink" data-ps-del="${esc(p.id)}">Delete</button></span>
+        <span class="flex gap-3">${cur ? `<button class="muted" data-ps-cur="">Stop following</button>`
+          : `<button class="cyan" data-ps-cur="${esc(p.id)}">Make current</button>`}<button class="pink"
+          data-ps-del="${esc(p.id)}">Delete</button></span>
       </div></div>`;
   }).join('') : '<div class="muted fs-sm">No passes yet.</div>';
   const have = new Set(list.map(p => p.name.toLowerCase()));
   const sug = (SUGGEST[c.id] || SUGGEST[c.reflow ? 'prose' : 'poetry'] || SUGGEST.prose).filter(s => !have.has(s.toLowerCase()));
-  $('ps-suggest').innerHTML = sug.length ? `<span class="label-xs w-full">Ideas</span>${sug.map(s => `<button class="btn btn-surface btn-sm" data-ps-sug="${esc(s)}">+ ${esc(s)}</button>`).join('')}` : '';
+  $('ps-suggest').innerHTML = sug.length
+    ? `<span class="label-xs w-full">Ideas</span>${sug.map(s =>
+    `<button class="btn btn-surface btn-sm" data-ps-sug="${esc(s)}">+ ${esc(s)}</button>`).join('')}` : '';
   $('ps-list').querySelectorAll('[data-ps-cur]').forEach(b => b.onclick = () => { m.currentPass = b.dataset.psCur || null; markMeta(); refresh(); draw(); });
   $('ps-list').querySelectorAll('[data-ps-del]').forEach(b => b.onclick = () => deletePass(b.dataset.psDel));
   $('ps-suggest').querySelectorAll('[data-ps-sug]').forEach(b => b.onclick = () => { addPass(b.dataset.psSug); draw(); });

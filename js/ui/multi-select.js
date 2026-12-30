@@ -199,7 +199,9 @@ function askNewTag() {
 function groupChosen() {
   const docs = chosen(true), first = docs[0]; if (!first) return;
   const c = craftOf(S.state.meta.projectType), sec = sectionOf(S.state.meta, first.category);
-  const folder = newDoc({ id: uid('folder'), title: first.category === 'manuscript' ? c.newFolderTitle : `New ${sec?.item || 'Item'} Folder`, category: first.category, type: 'folder', parentId: first.parentId, status: statusNames(S.state.meta)[0] });
+  const folder = newDoc({ id: uid('folder'),
+    title: first.category === 'manuscript' ? c.newFolderTitle : `New ${sec?.item || 'Item'} Folder`, category: first.category,
+    type: 'folder', parentId: first.parentId, status: statusNames(S.state.meta)[0] });
   reorderDocs(docs.map(d => d.id), folder.id, 'inside', {
     add: () => {
       const sibs = S.state.documents.filter(d => !d.deleted && d.category === folder.category && d.parentId === folder.parentId).sort((a, b) => a.order - b.order);
@@ -229,7 +231,8 @@ const MENUS = {
   })),
   label: () => [{ id: '', name: 'None' }, ...labelsOf(S.state.meta)].map(lab => ({
     l: lab.name, tone: lab.id && toneVar(lab.tone), on: plain().every(d => (d.label || '') === lab.id),
-    fn: () => changeAll(plain(), ['label'], (d) => { d.label = lab.id; }, `label ${countText(plain())}`, lab.id ? `Labelled ${countText(plain())} “${lab.name}”` : `Cleared the label on ${countText(plain())}`)
+    fn: () => changeAll(plain(), ['label'], (d) => { d.label = lab.id; }, `label ${countText(plain())}`,
+      lab.id ? `Labelled ${countText(plain())} “${lab.name}”` : `Cleared the label on ${countText(plain())}`)
   })),
   // A tick means all of them have the tag, and choosing it takes it off.
   tags: () => {
@@ -267,7 +270,9 @@ export function bindPickBar() {
   const bar = $('pick-bar');
   bar.innerHTML = `<strong id="pick-count"></strong>
     <span class="pick-acts">
-      <button class="btn" data-pick="status" aria-haspopup="menu">Status</button><button class="btn" data-pick="label" aria-haspopup="menu">Label</button><button class="btn" data-pick="tags" aria-haspopup="menu">Tags</button><button class="btn" data-pick="move" aria-haspopup="menu">Move to</button><button class="btn danger" data-pick="trash">Trash</button>
+      <button class="btn" data-pick="status" aria-haspopup="menu">Status</button><button class="btn" data-pick="label"
+        aria-haspopup="menu">Label</button><button class="btn" data-pick="tags" aria-haspopup="menu">Tags</button><button class="btn"
+        data-pick="move" aria-haspopup="menu">Move to</button><button class="btn danger" data-pick="trash">Trash</button>
     </span>
     <button class="btn" data-pick="clear" aria-label="Clear selection" title="Clear selection (Esc)">✕</button>`;
   bar.addEventListener('click', (e) => {

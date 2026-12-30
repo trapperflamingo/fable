@@ -82,7 +82,8 @@ function continueCard() {
   const m = S.state.meta, c = craftOf(m.projectType), doc = getActiveDoc(), g = todayGoal(m, c, S.state.writingLog);
   const words = ManuscriptIndexer.totalManuscriptWords(S.state.documents, countFieldFor(m.projectType));
   const pct = Math.min(100, Math.round(g.done / Math.max(1, g.target) * 100)), unit = g.unit === 'minutes' ? 'min' : g.unit;
-  const goal = g.rest && g.done < g.target ? 'Rest day today' : g.done >= g.target ? `Today’s goal met: ${g.done.toLocaleString()} ${unit}` : `Today: ${g.done.toLocaleString()} of ${g.target.toLocaleString()} ${unit}`;
+  const goal = g.rest && g.done < g.target ? 'Rest day today' : g.done >= g.target ? `Today’s goal met: ${g.done.toLocaleString()} ${unit}`
+    : `Today: ${g.done.toLocaleString()} of ${g.target.toLocaleString()} ${unit}`;
   return `<button id="home-continue" class="home-continue" data-craft="${esc(c.id)}">
       <span class="home-kicker">Continue</span>
       <span class="home-title">${esc(m.title || untitled(m.projectType))}</span>
@@ -98,7 +99,13 @@ function projectCards() {
   return `<div class="home-head"><h2>Your projects</h2><button class="btn" data-home="projects">Manage all…</button></div>
     <div class="home-cards">${others.slice(0, 6).map(p => {
       const c = p.craft && CRAFTS[p.craft];
-      return `<button class="home-card" data-open="${esc(p.id)}" ${c ? `data-craft="${esc(p.craft)}"` : ''}><span class="home-card-title">${esc(p.title || untitled(p.craft))}</span><span class="muted fs-sm">${c ? `${esc(KINDS[p.craft]?.[0] || c.label)} · ` : ''}${(p.words || 0).toLocaleString()} word${p.words === 1 ? '' : 's'}</span><span class="muted fs-sm">Edited ${esc(relTime(p.updatedAt))}</span></button>`;
+      return `<button class="home-card"
+        data-open="${esc(p.id)}" ${c ? `data-craft="${esc(p.craft)}"` : ''}><span
+        class="home-card-title">${esc(p.title || untitled(p.craft))}</span><span
+        class="muted fs-sm">${c ? `${esc(
+        KINDS[p.craft]?.[0] || c.label)} · `
+        : ''}${(p.words || 0).toLocaleString()} word${p.words === 1 ? '' : 's'}</span><span
+        class="muted fs-sm">Edited ${esc(relTime(p.updatedAt))}</span></button>`;
     }).join('')}</div>${others.length > 6 ? `<button class="btn btn-surface" data-home="projects">All ${others.length + 1} projects</button>` : ''}`;
 }
 function drawProjects() {
@@ -117,12 +124,17 @@ export function renderHome({ focusNote = false } = {}) {
         <div class="home-main">
           <section id="home-now" aria-label="Continue"></section>
           <section aria-labelledby="home-new-h"><div class="home-head"><h2 id="home-new-h">Start something new</h2><button class="btn" data-home="import">Import…</button></div>
-            <div class="home-kinds">${Object.entries(KINDS).map(([k, [label, ic]]) => `<button class="home-kind" data-new="${k}" data-craft="${k}">${icon(ic)}<span>${label}</span></button>`).join('')}</div></section>
+            <div class="home-kinds">${Object.entries(KINDS)
+              .map(([k, [label, ic]]) =>
+              `<button class="home-kind" data-new="${k}" data-craft="${k}">${icon(ic)}<span>${label}</span></button>`).join('')}</div></section>
           <section id="home-others" aria-label="Your projects"></section>
         </div>
-        <section class="home-notes" aria-labelledby="home-notes-h"><div class="home-head"><h2 id="home-notes-h">Loose notes</h2><button id="home-notes-all" class="btn">All notes</button></div><div id="home-notes"></div></section>
+        <section class="home-notes" aria-labelledby="home-notes-h"><div class="home-head">
+          <h2 id="home-notes-h">Loose notes</h2><button id="home-notes-all" class="btn">All notes</button></div><div id="home-notes"></div></section>
       </div>
-      <footer class="home-foot"><button id="home-last" class="home-switch" role="switch" aria-checked="${!opensHome()}"><span class="switch${opensHome() ? '' : ' on'}" aria-hidden="true"></span><span>Open my last project when Fable starts</span></button></footer>
+      <footer class="home-foot"><button id="home-last" class="home-switch" role="switch"
+        aria-checked="${!opensHome()}"><span class="switch${opensHome() ? '' : ' on'}"
+        aria-hidden="true"></span><span>Open my last project when Fable starts</span></button></footer>
     </div>`;
   drawProjects();
   mountNotesPanel($('home-notes'), $('home-notes-all'), { focus: focusNote });

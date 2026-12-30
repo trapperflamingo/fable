@@ -25,7 +25,8 @@ export function layoutHtml() {
   const l = L();
   const slider = (key, label) => `<label class="cz-slider"><span class="cz-slider-head"><span>${label}</span><span class="mono cyan" id="ly-v-${key}">${l.paneWidths[key]}px</span></span>
       <input type="range" min="${PANE_LIMITS[key][0]}" max="${PANE_LIMITS[key][1]}" step="4" value="${l.paneWidths[key]}" data-pane-w="${key}" aria-label="${label}" /></label>`;
-  const tabSel = (i) => `<select class="select" data-phone-tab="${i}" aria-label="Phone tab ${i + 1}">${Object.entries(PHONE_TABS).map(([k, [lab]]) => `<option value="${k}" ${l.phoneTabs[i] === k ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select>`;
+  const tabSel = (i) => `<select class="select" data-phone-tab="${i}" aria-label="Phone tab ${i + 1}">${Object.entries(PHONE_TABS)
+    .map(([k, [lab]]) => `<option value="${k}" ${l.phoneTabs[i] === k ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select>`;
   const actions = ACTIONS.filter(a => !a.needsFiles || FileLink.available);
   return `<section class="cz-sec cz-sliders">
       <div class="cz-title">Pane widths</div>
@@ -34,11 +35,15 @@ export function layoutHtml() {
     </section>
     <section class="cz-sec">
       <div class="cz-title">When Fable starts</div>
-      <select class="select cz-small-sel" id="ly-open" aria-label="When Fable starts">${[['home', 'Show Home'], ['last', 'Open my last project']].map(([k, v]) => `<option value="${k}" ${l.openTo === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <select class="select cz-small-sel" id="ly-open"
+        aria-label="When Fable starts">${[['home', 'Show Home'], ['last', 'Open my last project']].map(([k, v]) =>
+        `<option value="${k}" ${l.openTo === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     </section>
     <section class="cz-sec">
       <div class="cz-title">Open projects on</div>
-      <select class="select cz-small-sel" id="ly-start">${[['last', 'The view I left it on'], ...Object.entries(VIEWS)].map(([k, v]) => `<option value="${k}" ${l.startView === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+      <select class="select cz-small-sel"
+        id="ly-start">${[['last', 'The view I left it on'],
+        ...Object.entries(VIEWS)].map(([k, v]) => `<option value="${k}" ${l.startView === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
     </section>
     <section class="cz-sec">
       <div class="cz-title">Top bar buttons</div>
@@ -60,7 +65,9 @@ export function layoutHtml() {
       <div class="cz-phone-tabs">${tabSel(0)}${tabSel(1)}<span class="cz-plus" aria-hidden="true">+</span>${tabSel(2)}${tabSel(3)}</div>
     </section>
     <section class="cz-sec">
-      <div class="cz-head"><div><div class="cz-title">Keyboard shortcuts</div><div class="cz-hint">Choose “Change”, then press the new keys. Use ${keysHtml('Mod', esc)} or ${keysHtml('Alt', esc)} with a key, or F1–F12. Backspace clears a shortcut; Esc cancels.</div></div>
+      <div class="cz-head"><div><div class="cz-title">Keyboard shortcuts</div>
+        <div class="cz-hint">Choose “Change”, then press the new keys. Use ${keysHtml('Mod', esc)} or ${keysHtml('Alt', esc)} with a key,
+        or F1–F12. Backspace clears a shortcut; Esc cancels.</div></div>
         <button class="btn btn-surface btn-sm" id="ly-keys-reset">Reset shortcuts</button></div>
       <div class="cz-list">${actions.map(a => `<div class="cz-row cz-key-row${listening === a.id ? ' listening' : ''}">
           <span class="cz-key-label">${esc(a.label)}</span>
@@ -79,7 +86,8 @@ export function layoutHtml() {
     </section>
     <section class="cz-sec">
       <div class="cz-title">Dictation language</div>
-      <select class="select cz-small-sel" id="ly-lang">${Object.entries(DICTATION_LANGS).map(([k, v]) => `<option value="${k}" ${l.dictationLang === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+      <select class="select cz-small-sel" id="ly-lang">${Object.entries(DICTATION_LANGS)
+        .map(([k, v]) => `<option value="${k}" ${l.dictationLang === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
       <div class="cz-hint">Which language the microphone listens for. Not every browser offers every language.</div>
     </section>
     <div class="flex wrap gap-2"><button class="btn btn-surface btn-sm" id="ly-reset">Reset layout to default</button></div>`;

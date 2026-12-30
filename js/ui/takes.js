@@ -105,7 +105,8 @@ export function openTakes(docId = S.state.meta.activeDocId) {
   view.docId = doc.id;
   openModal(`<div class="modal-head"><strong>Takes · ${esc(doc.title)}</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
     <div class="modal-body flex flex-col gap-2"><div id="tk-list" class="flex flex-col gap-2"></div></div>
-    <div class="modal-foot tk-foot"><button id="tk-new" class="btn btn-cyan">New take (copy of this one)</button><button id="tk-blank" class="btn btn-surface">New blank take</button></div>`, { sheet: true });
+    <div class="modal-foot tk-foot"><button id="tk-new" class="btn btn-cyan">New take (copy of this one)</button><button id="tk-blank"
+      class="btn btn-surface">New blank take</button></div>`, { sheet: true });
   draw();
   $('tk-new').onclick = () => newTake(getDoc(view.docId));
   $('tk-blank').onclick = () => newTake(getDoc(view.docId), { blank: true });
@@ -138,9 +139,15 @@ function draw() {
         <button class="pink" data-tk-del="${esc(t.id)}">Delete</button>
       </div>
     </div>`).join('')}
-    ${others.length ? '' : `<div class="muted fs-sm">Start another take to try this ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} a different way. You can switch between takes at any time and keep the one you like.</div>`}`;
+    ${others.length ? '' : `<div class="muted fs-sm">Start another take to try
+      this ${esc(craftOf(S.state.meta.projectType).docNoun.toLowerCase())} a different way. You can switch between takes at any time and
+      keep the one you like.</div>`}`;
   const list = $('tk-list');
-  list.querySelectorAll('[data-tk-switch]').forEach(b => b.onclick = () => { switchTake(getDoc(view.docId), b.dataset.tkSwitch); closeModal(); toast(`Now writing ${currentTakeName(getDoc(view.docId))}`, 'Undo', () => UndoStack.undo()); });
+  list.querySelectorAll('[data-tk-switch]').forEach(b => b.onclick = () => {
+    switchTake(getDoc(view.docId), b.dataset.tkSwitch);
+    closeModal();
+    toast(`Now writing ${currentTakeName(getDoc(view.docId))}`, 'Undo', () => UndoStack.undo());
+  });
   list.querySelectorAll('[data-tk-cmp]').forEach(b => b.onclick = () => openCompare(view.docId, `take:${b.dataset.tkCmp}`, 'current'));
   list.querySelectorAll('[data-tk-del]').forEach(b => b.onclick = () => deleteTake(getDoc(view.docId), b.dataset.tkDel));
   list.querySelectorAll('[data-tk-rename]').forEach(b => b.onclick = () => {

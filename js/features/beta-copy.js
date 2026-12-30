@@ -38,12 +38,15 @@ function manuscriptHtml() {
     const text = stripLinks(d.content);
     let body;
     if (!text.trim()) body = '';
-    else if (c.script && S.state.meta.scriptFormat === 'av') body = parseAV(d.content).map(r => `<p class="t av-row"><span>${esc(stripLinks(r.v))}</span><span>${esc(stripLinks(r.a))}</span></p>`).join('');
+    else if (c.script && S.state.meta.scriptFormat === 'av')
+      body = parseAV(d.content).map(r => `<p class="t av-row"><span>${esc(stripLinks(r.v))}</span><span>${esc(stripLinks(r.a))}</span></p>`).join('');
     else if (c.script) body = `<div class="script">${scriptElementsHtml(parseFountain(d.content), { pClass: 't ' })}</div>`;
     else if (c.reflow) body = text.split(/\n\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p class="t">${emphasisHtml(p, esc)}</p>`).join('');
     else body = verseBlocks(text).map(lines => `<p class="t verse">${lines.map(l => emphasisHtml(l, esc)).join('<br>\n')}</p>`).join('');
     if (!body) return '';
-    return `<section class="scene" data-doc="${esc(d.id)}"><div class="scene-head"><h3>${esc(d.title)}</h3><button type="button" class="whole" data-whole>Note on this ${esc(c.docNoun.toLowerCase())}</button></div>${body}</section>`;
+    return `<section class="scene" data-doc="${esc(d.id)}"><div class="scene-head">
+      <h3>${esc(d.title)}</h3><button type="button" class="whole"
+      data-whole>Note on this ${esc(c.docNoun.toLowerCase())}</button></div>${body}</section>`;
   }).join('\n');
 }
 
@@ -59,14 +62,18 @@ export function buildReaderCopy(message = '') {
 <body>
 <header class="top"><div class="in">
   <div class="name">${esc(cfg.project.title)}${m.author ? ` <span>by ${esc(m.author)}</span>` : ''}</div>
-  <button type="button" id="theme" aria-label="Switch light or dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button type="button" id="theme" aria-label="Switch light or dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+    aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div></header>
 <main>
   <div class="intro">
     <h1>${esc(cfg.project.title)}</h1>
     ${m.author ? `<div class="by">by ${esc(m.author)}</div>` : ''}
     ${message.trim() ? `<blockquote class="msg">${esc(message.trim()).replace(/\n/g, '<br>')}</blockquote>` : ''}
-    <div class="how"><strong>Leaving notes.</strong> Select any words and choose <b>Add note</b>. For thoughts on a whole ${esc(cfg.noun)}, use the button beside its title. Your notes are kept in this browser as you go. When you’re done, choose <b>Send notes</b> and email the file it saves${m.author ? ` to ${esc(m.author)}` : ''}.</div>
+    <div class="how"><strong>Leaving notes.</strong> Select any words and choose <b>Add note</b>. For thoughts on a whole ${esc(cfg.noun)},
+      use the button beside its title. Your notes are kept in this browser as you go. When you’re done, choose <b>Send notes</b> and email
+      the file it saves${m.author ? ` to ${esc(m.author)}` : ''}.</div>
   </div>
   <article id="book">${manuscriptHtml() || '<p class="t">There is nothing in this copy yet.</p>'}</article>
 </main>
@@ -85,14 +92,16 @@ export function openBetaReadersModal() {
     <div class="modal-body flex flex-col gap-3">
       <div class="card bg-0 p-3 flex flex-col gap-2">
         <div class="font-semibold">Make a reader copy</div>
-        <div class="muted fs-sm">One file with all your ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} that opens in any browser. Readers select words to leave notes, then send you their notes as a small file.</div>
+        <div class="muted fs-sm">One file with all your ${craftOf(S.state.meta.projectType).docPlural.toLowerCase()} that opens in any
+          browser. Readers select words to leave notes, then send you their notes as a small file.</div>
         <label class="fs-sm muted" for="bt-msg">A note for your readers (optional)</label>
         <textarea id="bt-msg" class="textarea" rows="3" placeholder="Thanks for reading! I’d love to know where you got bored or confused."></textarea>
         <div><button id="bt-make" class="btn btn-cyan">Download reader copy</button></div>
       </div>
       <div class="card bg-0 p-3 flex flex-col gap-2">
         <div class="font-semibold">Import reader notes</div>
-        <div class="muted fs-sm">Choose the notes file a reader sent back. Each note becomes a margin comment on its ${esc(craftOf(m.projectType).docNoun.toLowerCase())}, marked with the reader’s name.</div>
+        <div class="muted fs-sm">Choose the notes file a reader sent back. Each note becomes a margin comment on
+          its ${esc(craftOf(m.projectType).docNoun.toLowerCase())}, marked with the reader’s name.</div>
         <div><button id="bt-import" class="btn btn-surface">Choose notes file…</button></div>
       </div>
     </div>`, { sheet: true });
@@ -174,15 +183,20 @@ function reviewNotes(text) {
   const noun = craftOf(S.state.meta.projectType);
   const lines = [];
   if (plan.add.length) lines.push(`${plan.add.length} new ${plan.add.length === 1 ? 'note' : 'notes'} on ${scenes} ${scenes === 1 ? noun.docNoun.toLowerCase() : noun.docPlural.toLowerCase()}.`);
-  if (plan.unpinned) lines.push(`${plan.unpinned} quote ${plan.unpinned === 1 ? 'passage has' : 'passages have'} changed since the copy was made; ${plan.unpinned === 1 ? 'it' : 'they'} will be added without a link to the exact spot.`);
+  if (plan.unpinned) lines.push(
+    `${plan.unpinned} quote ${plan.unpinned === 1 ? 'passage has' : 'passages have'} changed since the copy was made; ${plan.unpinned === 1
+    ? 'it' : 'they'} will be added without a link to the exact spot.`);
   if (plan.dup) lines.push(`${plan.dup} ${plan.dup === 1 ? 'note was' : 'notes were'} imported before and will be skipped.`);
   if (plan.missing) lines.push(`${plan.missing} ${plan.missing === 1 ? 'note is' : 'notes are'} for ${noun.docPlural.toLowerCase()} that are no longer in this project and will be skipped.`);
   openModal(`<div class="modal-head"><strong>Notes from ${esc(parsed.reader)}</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
     <div class="modal-body flex flex-col gap-2">
-      ${other ? `<div class="card bg-0 p-2 gold fs-sm">These notes were made on a copy of “${esc(parsed.project.title)}”, not this project. Only notes on ${esc(noun.docPlural.toLowerCase())} this project shares will be added.</div>` : ''}
+      ${other ? `<div class="card bg-0 p-2 gold fs-sm">These notes were made on a copy of “${esc(parsed.project.title)}”, not this project.
+        Only notes on ${esc(noun.docPlural.toLowerCase())} this project shares will be added.</div>` : ''}
       ${lines.map(l => `<div class="fs-base">${esc(l)}</div>`).join('') || '<div class="muted">There are no notes in this file.</div>'}
     </div>
-    <div class="modal-foot"><button data-close-modal class="btn btn-surface">Cancel</button>${plan.add.length ? `<button id="bt-apply" class="btn btn-cyan">Add ${plan.add.length === 1 ? 'Comment' : `${plan.add.length} Comments`}</button>` : ''}</div>`, { sheet: true });
+    <div class="modal-foot"><button data-close-modal class="btn btn-surface">Cancel</button>${plan.add.length
+      ? `<button id="bt-apply" class="btn btn-cyan">Add ${plan.add.length === 1 ? 'Comment' : `${plan.add.length} Comments`}</button>`
+      : ''}</div>`, { sheet: true });
   const go = $('bt-apply');
   if (go) go.onclick = () => {
     applyPlan(plan, parsed.reader);
@@ -217,17 +231,23 @@ h2.chapter{text-align:center;font-size:1.4em;margin:2.2em 0 .6em}
 .whole:hover{color:var(--accent);border-color:var(--accent)}
 p.t{margin:0 0 1em}p.verse{margin:0 0 1.2em}
 mark.n{background:var(--mark);color:var(--mark-on);border-radius:2px;cursor:pointer}
-.add{position:fixed;z-index:20;font:600 15px system-ui,-apple-system,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);font:15px system-ui,-apple-system,sans-serif}
+.add{position:fixed;z-index:20;font:600 15px system-ui,-apple-system,sans-serif;background:var(--accent);color:#fff;border:0;
+  border-radius:999px;padding:10px 18px;min-height:44px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;justify-content:center;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);
+  font:15px system-ui,-apple-system,sans-serif}
 .bar button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
 .bar .primary,.card .primary{background:var(--accent2);color:#06181a;border-color:transparent;font-weight:600}
 #count{display:inline-block;min-width:1.6em;padding:0 6px;border-radius:999px;background:var(--line);text-align:center;margin-left:4px}
 .warn{position:fixed;left:12px;right:12px;bottom:76px;z-index:11;font:14px system-ui,sans-serif;background:#7a1f3d;color:#fff;border-radius:10px;padding:10px 14px;text-align:center}
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(10,8,14,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
-.card{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:16px/1.5 system-ui,-apple-system,sans-serif}
+.card{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:16px/1.5 system-ui,-apple-system,sans-serif}
 @media (min-width:640px){.sheet{align-items:center}.card{border-radius:16px}}
-.card h2{font-size:18px;margin:0 0 10px}.card .q{font-family:Georgia,serif;font-style:italic;color:var(--soft);border-left:3px solid var(--mark);padding-left:10px;margin:0 0 12px;max-height:8em;overflow:auto}
+.card h2{font-size:18px;margin:0 0 10px}
+  .card .q{font-family:Georgia,serif;font-style:italic;color:var(--soft);border-left:3px solid var(--mark);padding-left:10px;
+  margin:0 0 12px;max-height:8em;overflow:auto}
 .card label{display:block;font-size:14px;color:var(--soft);margin:8px 0 4px}
 .card textarea,.card input{width:100%;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
 .card .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
@@ -235,7 +255,9 @@ mark.n{background:var(--mark);color:var(--mark-on);border-radius:2px;cursor:poin
 .card .row .del{margin-right:auto;color:var(--accent);border-color:transparent;background:none}
 .list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
 .item{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.item .s{font-size:13px;color:var(--soft)}.item .iq{font-family:Georgia,serif;font-style:italic;color:var(--soft);margin:4px 0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item .s{font-size:13px;color:var(--soft)}
+  .item .iq{font-family:Georgia,serif;font-style:italic;color:var(--soft);margin:4px 0;overflow:hidden;text-overflow:ellipsis;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .item .acts{display:flex;gap:14px;margin-top:6px;font-size:14px}.item .acts button{background:none;border:0;padding:6px 0;color:var(--accent2)}
 .item .acts .del{color:var(--accent)}
 .empty{color:var(--soft)}
@@ -394,7 +416,8 @@ function showList() {
     '<div class="list">' + (notes.length ? notes.map(function (n) {
       return '<div class="item"><div class="s">' + esc(sceneTitle(n.doc)) + (n.whole ? ' · whole ' + esc(cfg.noun) : '') + '</div>' +
         (n.whole ? '' : '<div class="iq">“' + esc(n.quote) + '”</div>') + '<div>' + esc(n.note) + '</div>' +
-        '<div class="acts">' + (n.whole ? '' : '<button type="button" data-go="' + n.id + '">Show in text</button>') + '<button type="button" data-ed="' + n.id + '">Edit</button><button type="button" class="del" data-del="' + n.id + '">Delete</button></div></div>';
+        '<div class="acts">' + (n.whole ? '' : '<button type="button" data-go="' + n.id + '">Show in text</button>') +
+        '<button type="button" data-ed="' + n.id + '">Edit</button><button type="button" class="del" data-del="' + n.id + '">Delete</button></div></div>';
     }).join('') : '<div class="empty">No notes yet. Select some words in the text to add one.</div>') + '</div>' +
     '<div class="row"><button type="button" id="lc">Close</button>' + (notes.length ? '<button type="button" class="primary" id="ls">Send notes</button>' : '') + '</div>', null);
   $('rn2').onchange = function () { data.reader = this.value.trim().slice(0, 80); persist(); };
@@ -435,7 +458,9 @@ function save(blob, name) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-  openSheet('<h2 id="sheet-h">Notes saved</h2><p>Your notes are in <b>' + esc(name) + '</b>, in your downloads. Email that file' + (cfg.author ? ' to ' + esc(cfg.author) : ' to the author') + '. You can keep adding notes and send again later; nothing is counted twice.</p><div class="row"><button type="button" class="primary" id="ok">Done</button></div>', '#ok');
+  openSheet('<h2 id="sheet-h">Notes saved</h2><p>Your notes are in <b>' + esc(name) + '</b>, in your downloads. Email that file' + (cfg.author ? ' to ' + esc(cfg.author) : ' to the author') + '. ' +
+    'You can keep adding notes and send again later; nothing is counted twice.</p>' +
+    '<div class="row"><button type="button" class="primary" id="ok">Done</button></div>', '#ok');
   $('ok').onclick = closeSheet;
 }
 

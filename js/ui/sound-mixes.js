@@ -19,7 +19,8 @@ export function renderMixes() {
   const mixes = prefs().layout.soundMixes;
   host.innerHTML = `<div class="flex justify-between items-center"><span class="label-xs">My mixes</span><button class="btn btn-sm btn-surface" id="snd-save-mix">Save this mix</button></div>
     ${mixes.length ? `<div class="flex wrap gap-1 mt-1">${mixes.map((m, i) => `<button class="pill snd-mix" data-mix="${i}">${esc(m.name)}</button>`).join('')}</div>` : ''}
-    <div id="snd-name-row" class="hidden flex gap-1 mt-1"><input id="snd-mix-name" class="input py-1" maxlength="40" placeholder="Name, e.g. Rainy night" /><button class="btn btn-sm btn-pink" id="snd-mix-ok">Save</button></div>`;
+    <div id="snd-name-row" class="hidden flex gap-1 mt-1"><input id="snd-mix-name" class="input py-1" maxlength="40"
+      placeholder="Name, e.g. Rainy night" /><button class="btn btn-sm btn-pink" id="snd-mix-ok">Save</button></div>`;
   host.querySelectorAll('[data-mix]').forEach(b => b.onclick = (e) => {
     e.stopPropagation();
     const m = mixes[+b.dataset.mix]; if (!m) return;

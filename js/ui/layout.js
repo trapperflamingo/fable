@@ -63,7 +63,8 @@ export function renderBottomNav() {
   const btn = (t) => {
     const [label, ic] = PHONE_TABS[t];
     return t === 'plan'
-      ? `<button class="mobile-nav-btn" id="mnav-plan" data-plan="1" aria-label="Plan: outline, plot, timeline and web"><span class="mobile-nav-ico">${icon(ic)}</span><span>${esc(label)}</span></button>`
+      ? `<button class="mobile-nav-btn" id="mnav-plan" data-plan="1"
+        aria-label="Plan: outline, plot, timeline and web"><span class="mobile-nav-ico">${icon(ic)}</span><span>${esc(label)}</span></button>`
       : `<button class="mobile-nav-btn" data-view="${t}"><span class="mobile-nav-ico">${icon(ic)}</span><span>${esc(label)}</span></button>`;
   };
   const html = `${btn(tabs[0])}${btn(tabs[1])}<button class="mobile-nav-add" id="mnav-idea" aria-label="Quick note" title="Quick note">${icon('plus')}</button>${btn(tabs[2])}${btn(tabs[3])}`;

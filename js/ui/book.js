@@ -37,7 +37,13 @@ export function updateInPlaceMetrics(doc) {
   }
   // The gradient spans the whole track and the fill uncovers it, so colour shows progress:
   // pink to start, gold midway, cyan only at the goal.
-  if (dgf) { dgf.style.width = `${dgPct}%`; dgf.style.setProperty('--fill', String(Math.max(1, dgPct))); dgf.parentElement.classList.toggle('goal-met', dgMet); dgf.parentElement.setAttribute('aria-valuenow', String(dgPct)); dgf.parentElement.setAttribute('aria-valuetext', `${todayW.toLocaleString()} of ${dg.toLocaleString()} ${tg.unit} today${tg.rest ? ' (a rest day)' : ''}`); }
+  if (dgf) {
+    dgf.style.width = `${dgPct}%`;
+    dgf.style.setProperty('--fill', String(Math.max(1, dgPct)));
+    dgf.parentElement.classList.toggle('goal-met', dgMet);
+    dgf.parentElement.setAttribute('aria-valuenow', String(dgPct));
+    dgf.parentElement.setAttribute('aria-valuetext', `${todayW.toLocaleString()} of ${dg.toLocaleString()} ${tg.unit} today${tg.rest ? ' (a rest day)' : ''}`);
+  }
   if (mwt) mwt.textContent = `${totalW.toLocaleString()} ${c.unit}`;
   // The revision pass being followed, and how far through it the manuscript is.
   const pl = $('pass-line'), cp = currentPass();
@@ -121,8 +127,11 @@ export function renderBook() {
     const lab = labelOf(S.state.meta, doc);
     // Scripts show each scene's length in eighths of a page (seconds for AV), as schedules do.
     const wc = isScriptProject() && doc.category === 'manuscript' && doc.type !== 'folder' ? sceneLength(doc) : (ManuscriptIndexer.get(doc.id)?.[countFieldFor(S.state.meta.projectType)] ?? 0);
-    html += `<div class="book-row ${active ? 'active' : ''}" role="button" tabindex="0" aria-current="${active ? 'true' : 'false'}" aria-describedby="book-move-help" draggable="true" data-doc-id="${doc.id}" data-type="${doc.type}" style="padding-left:${depth * 14 + 8}px;">
-        <div class="flex items-center gap-2 truncate">${ico}<span class="truncate" data-title-for="${doc.id}">${esc(doc.title)}</span>${lab ? `<span class="label-dot" style="--tone:${toneVar(lab.tone)};" title="${esc(lab.name)}" aria-label="Label: ${esc(lab.name)}"></span>` : ''}</div>
+    html += `<div class="book-row ${active ? 'active' : ''}" role="button" tabindex="0" aria-current="${active ? 'true' : 'false'}"
+      aria-describedby="book-move-help" draggable="true" data-doc-id="${doc.id}" data-type="${doc.type}" style="padding-left:${depth * 14 + 8}px;">
+        <div class="flex items-center gap-2 truncate">${ico}<span class="truncate" data-title-for="${doc.id}">${esc(doc.title)}</span>${lab
+          ? `<span class="label-dot" style="--tone:${toneVar(lab.tone)};" title="${esc(lab.name)}"
+          aria-label="Label: ${esc(lab.name)}"></span>` : ''}</div>
         <div class="flex items-center gap-1 shrink-0">
           ${cp && doc.type !== 'folder' && isDone(doc, cp.id) ? `<span class="book-pass" title="${esc(cp.name)}: done" aria-label="${esc(cp.name)} done">✓</span>` : ''}
           ${doc.takes?.length ? `<span class="book-takes" title="${doc.takes.length + 1} takes" aria-label="${doc.takes.length + 1} takes">${icon('layers')}</span>` : ''}
@@ -140,7 +149,9 @@ export function renderBook() {
   };
 
   sections.forEach(sec => {
-    html += `<div class="book-sec"><span>${esc(sec.label)}</span><button class="cyan font-bold fs-md py-1 px-2" data-add-cat="${sec.key}" title="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}" aria-label="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}">+</button></div>`;
+    html += `<div class="book-sec"><span>${esc(sec.label)}</span><button class="cyan font-bold fs-md py-1 px-2" data-add-cat="${sec.key}"
+      title="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}"
+      aria-label="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}">+</button></div>`;
     S.state.documents.filter(d => !d.deleted && d.category === sec.key && d.parentId === null).sort((a, b) => a.order - b.order).forEach(d => renderNode(d, 0));
   });
 

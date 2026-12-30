@@ -131,13 +131,18 @@ export async function openAutoBackupModal() {
           </div>
         </div>` : `<div class="card ab-folder border-gold">
           <div class="gold fs-base font-semibold mb-1">These copies stay in this browser</div>
-          <div class="muted fs-sm">They are not files you can open on your computer, they don't sync to your other devices, and clearing this site's data removes them along with your projects. Use <strong>Back Up All Projects</strong> for a copy you keep somewhere else.</div>
+          <div class="muted fs-sm">They are not files you can open on your computer, they don't sync to your other devices, and clearing
+            this site's data removes them along with your projects. Use <strong>Back Up All Projects</strong> for a copy you keep
+            somewhere else.</div>
         </div>`}
         <div class="grid-2 ab-grid">
-          <label class="flex items-center gap-2 ab-toggle"><input id="ab-enabled" type="checkbox" ${st.enabled ? 'checked' : ''} ${ready ? '' : 'disabled'} /> <span>Back up automatically</span></label>
+          <label class="flex items-center gap-2 ab-toggle"><input id="ab-enabled"
+            type="checkbox" ${st.enabled ? 'checked' : ''} ${ready ? '' : 'disabled'} /> <span>Back up automatically</span></label>
           <div></div>
           <label class="flex flex-col gap-1"><span class="label-xs">How often</span><select id="ab-interval" class="input">${opt(INTERVAL_LABELS, st.intervalMin)}</select></label>
-          <label class="flex flex-col gap-1"><span class="label-xs">Keep</span><select id="ab-keep" class="input">${opt({ 5: 'Last 5 backups', 10: 'Last 10 backups', 20: 'Last 20 backups', 50: 'Last 50 backups' }, st.keep)}</select></label>
+          <label class="flex flex-col gap-1"><span class="label-xs">Keep</span><select id="ab-keep"
+            class="input">${opt({ 5: 'Last 5 backups', 10: 'Last 10 backups', 20: 'Last 20 backups', 50: 'Last 50 backups' },
+            st.keep)}</select></label>
         </div>
         <div class="card flex items-center justify-between gap-2 wrap py-2 px-3 bg-0">
           <div id="ab-status" class="fs-base min-w-0"></div>

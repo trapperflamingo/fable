@@ -19,7 +19,9 @@ export function renderOutliner(root) {
   const cols = [
     ...c.fields.map(k => ({ k, label: k === 'beatLabel' ? c.beatLabel : FIELDS[k].label, mono: FIELDS[k].mono || FIELDS[k].number, nowrap: !!FIELDS[k].nowrap, get: (d) => d[k] })),
     // The writer's own manuscript fields, after the type's.
-    ...customFieldsOf(S.state.meta).filter(f => f.scope !== 'notes').map(f => ({ k: `cf:${f.id}`, label: f.name, mono: f.type === 'number' || f.type === 'date', nowrap: f.type === 'number' || f.type === 'date', get: (d) => d.cf?.[f.id] }))
+    ...customFieldsOf(S.state.meta).filter(f => f.scope !== 'notes')
+      .map(f => ({ k: `cf:${f.id}`, label: f.name, mono: f.type === 'number' || f.type === 'date',
+      nowrap: f.type === 'number' || f.type === 'date', get: (d) => d.cf?.[f.id] }))
   ];
   // Column classes: short values (a date, a tempo) never wrap; free text wraps.
   const colCls = (col) => `ol-col ${col.nowrap ? 'ol-short' : 'ol-field'}${col.mono ? ' mono muted fs-sm' : ''}${col.k === 'beatLabel' ? ' gold' : ''}`;
@@ -31,15 +33,35 @@ export function renderOutliner(root) {
       <div class="flex justify-between items-center mb-4"><h2 class="m-0 fs-lg">Outliner</h2><button id="out-add" class="btn btn-cyan rail-hide">+ ${esc(c.docNoun)}</button></div>
       <div class="card p-0 overflow-x-auto ol-card">
         <table class="studio-table">
-          <thead><tr><th class="ol-title">Title &amp; Synopsis</th><th>Status</th>${cols.map(col => `<th class="ol-col ${col.nowrap ? 'ol-short' : 'ol-field'}">${esc(col.label)}</th>`).join('')}${cp ? `<th class="ol-pass" title="${esc(cp.name)} pass">${esc(cp.name)}</th>` : ''}${script ? `<th class="text-right ol-num">${av ? 'Runs' : 'Pages'}</th>${av ? '' : '<th class="text-right ol-num">Screen time</th>'}` : `<th class="text-right ol-num">${unitLabel}</th>`}<th class="text-right ol-num">[TK]</th></tr></thead>
+          <thead><tr><th class="ol-title">Title &amp;
+            Synopsis</th><th>Status</th>${cols.map(col =>
+            `<th class="ol-col ${col.nowrap ? 'ol-short' : 'ol-field'}">${esc(col.label)}</th>`).join('')}${cp
+            ? `<th class="ol-pass" title="${esc(cp.name)} pass">${esc(cp.name)}</th>` : ''}${script
+            ? `<th class="text-right ol-num">${av ? 'Runs' : 'Pages'}</th>${av ? '' : '<th class="text-right ol-num">Screen time</th>'}`
+            : `<th class="text-right ol-num">${unitLabel}</th>`}<th class="text-right ol-num">[TK]</th></tr></thead>
           <tbody>${docs.map(d => {
           const e = ManuscriptIndexer.get(d.id), n = e?.[field] || 0;
           return `<tr>
-              <td class="ol-title" data-label="${esc(c.docNoun)}"><button class="cyan font-bold" data-open-doc="${d.id}">${esc(d.title)}</button>${labelOf(S.state.meta, d) ? ` <span class="label-chip" style="--tone:${toneVar(labelOf(S.state.meta, d).tone)};">${esc(labelOf(S.state.meta, d).name)}</span>` : ''}<div class="muted fs-sm ol-synopsis">${esc(d.synopsis)}</div>${(() => { const set = cols.filter(col => col.get(d)); return set.length ? `<div class="ol-meta fs-sm">${set.map(col => `<span><span class="muted">${esc(col.label)}</span> <span class="${col.k === 'beatLabel' ? 'gold' : 'text-1'}${col.mono ? ' mono' : ''}${col.nowrap ? ' ol-nowrap' : ''}">${esc(col.get(d))}</span></span>`).join('<span class="muted"> · </span>')}</div>` : ''; })()}${(d.tags || []).length ? `<div class="flex wrap gap-1 mt-1">${d.tags.map(t => `<span class="pill tag-pill">${esc(t)}</span>`).join('')}</div>` : ''}</td>
+              <td class="ol-title" data-label="${esc(c.docNoun)}"><button class="cyan font-bold"
+                data-open-doc="${d.id}">${esc(d.title)}</button>${labelOf(S.state.meta, d)
+                ? ` <span class="label-chip" style="--tone:${toneVar(labelOf(S.state.meta, d).tone)};">${esc(labelOf(S.state.meta, d)
+                .name)}</span>` : ''}<div class="muted fs-sm ol-synopsis">${esc(d.synopsis)}</div>${(() => {
+                const set = cols.filter(col => col.get(d));
+                return set.length ? `<div class="ol-meta fs-sm">${set.map(col =>
+                  `<span><span class="muted">${esc(col.label)}</span>
+                  <span class="${col.k === 'beatLabel' ? 'gold' : 'text-1'}${col.mono ? ' mono' : ''}${col.nowrap ? ' ol-nowrap'
+                  : ''}">${esc(col.get(d))}</span></span>`).join('<span class="muted"> · </span>')}</div>` : '';
+              })()}${(d.tags || []).length ? `<div class="flex wrap gap-1 mt-1">${d.tags.map(t => `<span class="pill tag-pill">${esc(t)}</span>`).join('')}</div>` : ''}</td>
               <td data-label="Status">${statusButton(d)}</td>
               ${cols.map(col => `<td data-label="${esc(col.label)}" class="${colCls(col)}">${esc(col.get(d) || '—')}</td>`).join('')}
-              ${cp ? `<td data-label="${esc(cp.name)}" class="ol-pass"><label class="ol-pass-box"><input type="checkbox" data-pass-doc="${d.id}" ${isDone(d, cp.id) ? 'checked' : ''} aria-label="${esc(cp.name)} done for ${esc(d.title)}"/></label></td>` : ''}
-              ${script ? `<td data-label="${av ? 'Runs' : 'Pages'}" class="ol-num mono text-right">${esc(sceneLength(d))}</td>${av ? '' : `<td data-label="Screen time" class="ol-num mono text-right">${esc(sceneMinutes(d))}</td>`}` : `<td data-label="${unitLabel}" class="ol-num mono text-right${d.target && n >= d.target ? ' green' : ''}">${n.toLocaleString()}${d.target ? `<span class="muted"> / ${d.target.toLocaleString()}</span>` : ''}</td>`}
+              ${cp ? `<td data-label="${esc(cp.name)}" class="ol-pass"><label class="ol-pass-box"><input type="checkbox"
+                data-pass-doc="${d.id}" ${isDone(d, cp.id) ? 'checked' : ''}
+                aria-label="${esc(cp.name)} done for ${esc(d.title)}"/></label></td>` : ''}
+              ${script ? `<td data-label="${av ? 'Runs' : 'Pages'}" class="ol-num mono text-right">${esc(sceneLength(d))}</td>${av ? ''
+                : `<td data-label="Screen time" class="ol-num mono text-right">${esc(sceneMinutes(d))}</td>`}`
+                : `<td data-label="${unitLabel}"
+                class="ol-num mono text-right${d.target && n >= d.target ? ' green' : ''}">${n.toLocaleString()}${d.target
+                ? `<span class="muted"> / ${d.target.toLocaleString()}</span>` : ''}</td>`}
               <td data-label="[TK]" class="ol-num mono ${e?.tkOffsets.length ? 'pink' : 'muted'} text-right">${e?.tkOffsets.length || 0}</td>
             </tr>`;
         }).join('')}</tbody>
@@ -94,5 +116,7 @@ export function renderOutliner(root) {
 // real dropdowns was most of the time the Outliner took to open). The chevron is drawn in
 // CSS, which is cheaper than an icon in every row.
 function statusButton(d) {
-  return `<span role="button" tabindex="0" class="select w-auto py-1 px-2 status-select status-pick" style="--tone:${toneVar(statusTone(S.state.meta, d.status))};" data-out-st="${d.id}" aria-haspopup="listbox" aria-label="Status: ${esc(d.status || 'none')}. Change status of ${esc(d.title)}">${esc(d.status || '—')}</span>`;
+  return `<span role="button" tabindex="0" class="select w-auto py-1 px-2 status-select status-pick"
+    style="--tone:${toneVar(statusTone(S.state.meta, d.status))};" data-out-st="${d.id}" aria-haspopup="listbox"
+    aria-label="Status: ${esc(d.status || 'none')}. Change status of ${esc(d.title)}">${esc(d.status || '—')}</span>`;
 }

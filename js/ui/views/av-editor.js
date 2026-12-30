@@ -47,7 +47,9 @@ class AVEditor {
       <textarea class="av-cell av-v" rows="1" spellcheck="true" placeholder="${i === 0 ? 'What we see' : ''}" aria-label="Video, row ${i + 1}">${esc(r.v)}</textarea>
       <textarea class="av-cell av-a" rows="1" spellcheck="true" placeholder="${i === 0 ? 'What we hear: NARRATOR (V.O.): …' : ''}" aria-label="Audio, row ${i + 1}">${esc(r.a)}</textarea>
       <span class="av-time mono" aria-label="Runs about ${formatRuntime(avRowSeconds(r) / 60)}">${formatRuntime(avRowSeconds(r) / 60)}</span>
-      <span class="av-tools"><button class="av-btn" data-av-add title="Add a row below" aria-label="Add a row below row ${i + 1}">+</button><button class="av-btn" data-av-del title="Remove this row" aria-label="Remove row ${i + 1}">×</button></span>
+      <span class="av-tools"><button class="av-btn" data-av-add title="Add a row below"
+        aria-label="Add a row below row ${i + 1}">+</button><button class="av-btn" data-av-del title="Remove this row"
+        aria-label="Remove row ${i + 1}">×</button></span>
     </div>`;
   }
   render(rows) {
@@ -99,7 +101,12 @@ class AVEditor {
     this.structural('remove row', () => {
       const rows = this.rows(); rows.splice(i, 1);
       this.render(rows.length ? rows : [{ v: '', a: '' }]);
-    }, () => { const r = this.rowsEls()[Math.max(0, i - 1)]; const a = r?.querySelector('.av-a'); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } announce(`Row ${i + 1} removed`); });
+    }, () => {
+      const r = this.rowsEls()[Math.max(0, i - 1)];
+      const a = r?.querySelector('.av-a');
+      if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); }
+      announce(`Row ${i + 1} removed`);
+    });
   }
 
   size() {

@@ -17,7 +17,10 @@ export const REGISTRY_KEY = 'fable_projects_v1';
 export const Projects = {
   data: { activeId: null, projects: [] },
   read() {
-    try { const r = JSON.parse(local.getItem(REGISTRY_KEY) || 'null'); if (r && Array.isArray(r.projects)) return r; } catch (err) { logged('couldn’t read the project list, so it’s rebuilding it')(err); }
+    try {
+      const r = JSON.parse(local.getItem(REGISTRY_KEY) || 'null');
+      if (r && Array.isArray(r.projects)) return r;
+    } catch (err) { logged('couldn’t read the project list, so it’s rebuilding it')(err); }
     return null;
   },
   write() { return keepLocal(REGISTRY_KEY, JSON.stringify(this.data)); }, // ensure() can rebuild it

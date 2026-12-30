@@ -18,7 +18,8 @@ export async function runSelfCheckModal() {
   const cs = getComputedStyle(tkProbe);
   const zeroDrift = cs.paddingLeft === '0px' && cs.paddingRight === '0px' && cs.marginLeft === '0px' && cs.marginRight === '0px';
   tkProbe.remove();
-  checks.push({ name: '1. Mirror Backdrop Zero-Drift Parity', ok: zeroDrift, detail: zeroDrift ? '0px horizontal padding/margin on .hl-tk & matched scrollbars' : 'Horizontal padding detected on highlight span' });
+  checks.push({ name: '1. Mirror Backdrop Zero-Drift Parity', ok: zeroDrift,
+    detail: zeroDrift ? '0px horizontal padding/margin on .hl-tk & matched scrollbars' : 'Horizontal padding detected on highlight span' });
 
   // 2. Worker / Fallback Regex & Invalid-Regex Safety
   let workerOk = false, workerDetail = '';

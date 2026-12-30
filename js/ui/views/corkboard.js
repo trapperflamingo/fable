@@ -16,8 +16,11 @@ export function renderCorkboard(root) {
   const docs = col ? getCollectionDocs(col) : getManuscriptScenes();
   root.innerHTML = `<div class="view-scroll">
       <div class="flex justify-between items-center mb-4">
-        <div><h2 class="m-0 fs-lg">${col ? esc(col.name) : 'Corkboard'}</h2><div class="muted fs-sm"><span class="mouse-only">Drag to reorder · Right-click for more · Ctrl/⌘ or Shift + click to select several</span><span class="touch-only">Use ↑ and ↓ to reorder · Tap a title to open</span></div></div>
-        <span class="flex gap-2 shrink-0"><button id="cork-select" class="btn btn-surface touch-only" aria-pressed="false">Select</button><button id="cork-add" class="btn btn-pink rail-hide">+ New Scene</button></span>
+        <div><h2 class="m-0 fs-lg">${col ? esc(col.name) : 'Corkboard'}</h2>
+          <div class="muted fs-sm"><span class="mouse-only">Drag to reorder · Right-click for more · Ctrl/⌘ or Shift + click to select
+          several</span><span class="touch-only">Use ↑ and ↓ to reorder · Tap a title to open</span></div></div>
+        <span class="flex gap-2 shrink-0"><button id="cork-select" class="btn btn-surface touch-only"
+          aria-pressed="false">Select</button><button id="cork-add" class="btn btn-pink rail-hide">+ New Scene</button></span>
       </div>
       <div class="cork-grid">${docs.map(d => {
       const wc = ManuscriptIndexer.get(d.id)?.wordCount || 0;

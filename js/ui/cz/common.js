@@ -34,7 +34,9 @@ export function bindScope(body, area, after) {
     setScope(S.state.meta, area, b.dataset.scope); markMeta(); after();
   });
   const share = body.querySelector(`[data-share-scope="${area}"]`);
-  if (share) share.onclick = () => toast(shareScoped(S.state.meta, area) ? `Your other projects now use these ${SCOPED[area].label.toLowerCase()} settings` : 'Couldn’t save: this device’s storage is full');
+  if (share) share.onclick = () =>
+    toast(shareScoped(S.state.meta, area) ? `Your other projects now use these ${SCOPED[area].label.toLowerCase()} settings`
+    : 'Couldn’t save: this device’s storage is full');
 }
 
 export function switchRow(id, on, label, hint = '') {

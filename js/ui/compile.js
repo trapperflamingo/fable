@@ -100,7 +100,8 @@ export function buildHtml(o, limit = 0) {
   const m = S.state.meta, reflow = craftOf(m.projectType).reflow;
   let b = '', words = 0, cut = false;
   if (hasTop(o)) {
-    b += `<div style="display:flex;justify-content:space-between;gap:24px;margin-bottom:36px;font-size:10pt;"><div>${contactLines(o).map(esc).join('<br/>')}</div><div>${o.wordCount ? esc(lengthLine()) : ''}</div></div>`;
+    b += `<div style="display:flex;justify-content:space-between;gap:24px;margin-bottom:36px;font-size:10pt;">
+      <div>${contactLines(o).map(esc).join('<br/>')}</div><div>${o.wordCount ? esc(lengthLine()) : ''}</div></div>`;
   }
   if (o.title) b += `<div style="text-align:center;margin-bottom:24px;"><h1>${esc(m.title)}</h1><div>by ${esc(m.author)}</div></div>`;
   if (o.ded && m.dedication) b += `<div style="text-align:center;font-style:italic;margin-bottom:18px;">${esc(m.dedication)}</div>`;
@@ -126,7 +127,8 @@ export function buildHtml(o, limit = 0) {
     },
     onBreak: () => { if (!cut) b += `<div style="text-align:center;margin:14px 0;">${sep ? esc(sep) : '&nbsp;'}</div>`; }
   });
-  if (cut) b += `<p style="text-align:center;color:#888;font-family:sans-serif;font-size:11px;margin:18px 0;">The preview stops here. The export holds the whole ${esc(craftOf(m.projectType).short.toLowerCase())}.</p>`;
+  if (cut) b += `<p style="text-align:center;color:#888;font-family:sans-serif;font-size:11px;margin:18px 0;">The preview stops here. The
+    export holds the whole ${esc(craftOf(m.projectType).short.toLowerCase())}.</p>`;
   if (o.bio && m.authorBio) b += `<hr/><h3>About the Author</h3><p>${emphasisHtml(m.authorBio, esc)}</p>`;
   return `<div style="font-family:${htmlFont(o)};">${b}</div>`;
 }
@@ -169,7 +171,9 @@ export function exportManuscript(fmt, opts) {
     downloadBlob(new Blob([out], { type: 'text/plain' }), `${title}.txt`);
 
   } else if (fmt === 'html') {
-    downloadBlob(new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title></head><body style="max-width:680px;margin:40px auto;">${buildHtml(o)}</body></html>`], { type: 'text/html' }), `${title}.html`);
+    downloadBlob(new Blob([`<!DOCTYPE
+      html><html><head><meta charset="UTF-8"><title>${esc(title)}</title></head><body
+      style="max-width:680px;margin:40px auto;">${buildHtml(o)}</body></html>`], { type: 'text/html' }), `${title}.html`);
 
   } else if (fmt === 'print') {
     const w = window.open('', '_blank');
@@ -180,11 +184,17 @@ export function exportManuscript(fmt, opts) {
     // One run per stretch of the same styling. Word's order inside rPr is fonts, bold,
     // italic, size. Headings and the title page pass rich: false and stay as written.
     const runs = (t, { bold = false, size = 24, rich = true } = {}) => (rich ? inlineRuns(t) : [{ text: t, i: false, b: false }]).map(r =>
-      `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/>${bold || r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}<w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${escXml(r.text)}</w:t></w:r>`).join('');
+      `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/>${bold || r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>'
+        : ''}<w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${escXml(r.text)}</w:t></w:r>`).join('');
     const mkP = (t, { bold = false, center = false, right = false, size = 24, indent = false, tight = false, rich = false } = {}) =>
-      `<w:p><w:pPr>${center ? '<w:jc w:val="center"/>' : right ? '<w:jc w:val="right"/>' : ''}<w:spacing w:line="${tight ? '240' : sp}" w:lineRule="auto"/>${indent ? '<w:ind w:firstLine="720"/>' : ''}</w:pPr>${runs(t, { bold, size, rich })}</w:p>`;
+      `<w:p><w:pPr>${center ? '<w:jc w:val="center"/>'
+        : right ? '<w:jc w:val="right"/>' : ''}<w:spacing w:line="${tight ? '240' : sp}" w:lineRule="auto"/>${indent
+        ? '<w:ind w:firstLine="720"/>' : ''}</w:pPr>${runs(t, { bold, size, rich })}</w:p>`;
     const mkVerse = (lines) =>
-      `<w:p><w:pPr><w:spacing w:line="${sp}" w:lineRule="auto"/></w:pPr>${lines.map((l, i) => `${i ? `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/><w:sz w:val="24"/></w:rPr><w:br/></w:r>` : ''}${runs(l)}`).join('')}</w:p>`;
+      `<w:p><w:pPr><w:spacing w:line="${sp}" w:lineRule="auto"/>`
+        + `</w:pPr>${lines.map((l, i) =>
+        `${i ? `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/><w:sz w:val="24"/></w:rPr><w:br/></w:r>` : ''}${runs(l)}`)
+        .join('')}</w:p>`;
     const pageBreak = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     let body = '';
     // A submission's first page: contact details top left, the length top right.
@@ -214,9 +224,18 @@ export function exportManuscript(fmt, opts) {
     });
     if (o.bio && m.authorBio) body += pageBreak + mkP('About the Author', { bold: true, center: true, size: 28 }) + mkP(m.authorBio, { rich: true });
     downloadBlob(buildZip([
-      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
-      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
-      { name: 'word/document.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>` }
+      { name: '[Content_Types].xml',
+        data: '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default '
+        + 'Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" '
+        + 'ContentType="application/xml"/><Override PartName="/word/document.xml" '
+        + 'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8"?><Relationships '
+        + 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" '
+        + 'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+      { name: 'word/document.xml',
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr>`
+        + `<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>` }
     ]), `${title}.docx`);
 
   } else if (fmt === 'epub') {
@@ -235,7 +254,9 @@ export function exportManuscript(fmt, opts) {
 
     const files = [
       { name: 'mimetype', data: 'application/epub+zip' },
-      { name: 'META-INF/container.xml', data: '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' }
+      { name: 'META-INF/container.xml',
+        data: '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile '
+        + 'full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' }
     ];
     let man = '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>', spine = '', nav = '';
     units.forEach((u, i) => {
@@ -256,10 +277,18 @@ export function exportManuscript(fmt, opts) {
           : stanzas(it.doc.content).map(lines => `<p>${lines.map(l => emphasisHtml(l, escXml)).join('<br/>')}</p>`).join('');
         prevWasScene = true;
       });
-      files.push({ name: 'OEBPS/' + fn, data: `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>${escXml(u.title)}</title></head><body>${inner}</body></html>` });
+      files.push({ name: 'OEBPS/' + fn,
+        data: `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>${escXml(u.title)}</title>`
+        + `</head><body>${inner}</body></html>` });
     });
-    files.push({ name: 'OEBPS/nav.xhtml', data: `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>TOC</title></head><body><nav epub:type="toc"><h1>${escXml(title)}</h1><ol>${nav}</ol></nav></body></html>` });
-    files.push({ name: 'OEBPS/content.opf', data: `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${escXml(m.id)}</dc:identifier><dc:title>${escXml(title)}</dc:title><dc:creator>${escXml(m.author)}</dc:creator><dc:language>en</dc:language></metadata><manifest>${man}</manifest><spine>${spine}</spine></package>` });
+    files.push({ name: 'OEBPS/nav.xhtml',
+      data: `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">`
+      + `<head><title>TOC</title></head><body><nav epub:type="toc"><h1>${escXml(title)}</h1><ol>${nav}</ol></nav></body></html>` });
+    files.push({ name: 'OEBPS/content.opf',
+      data: `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid">`
+      + `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${escXml(m.id)}</dc:identifier>`
+      + `<dc:title>${escXml(title)}</dc:title><dc:creator>${escXml(
+      m.author)}</dc:creator><dc:language>en</dc:language></metadata><manifest>${man}</manifest><spine>${spine}</spine></package>` });
     downloadBlob(buildZip(files), `${title}.epub`);
   }
 
@@ -292,10 +321,14 @@ export function openCompileModal() {
   // export" and opens by itself when a preset uses any of it.
   openModal(`<div class="modal-head"><strong>Compile &amp; Publish</strong><button data-close-modal class="btn" aria-label="Close">✕</button></div>
       <div class="modal-body cm-body">
-        ${tkCnt ? `<div class="cm-tk">${icon('alert')} ${tkCnt} unresolved [TK] placeholder${tkCnt === 1 ? ' remains' : 's remain'} in your ${craftOf(S.state.meta.projectType).work.toLowerCase()}.</div>` : ''}
+        ${tkCnt ? `<div class="cm-tk">${icon('alert')} ${tkCnt} unresolved [TK] placeholder${tkCnt === 1 ? ' remains' : 's remain'} in
+          your ${craftOf(S.state.meta.projectType).work.toLowerCase()}.</div>` : ''}
         <div class="cm-presets">
           <span class="label-xs">Start from</span>
-          ${presets.map(p => `<button class="btn btn-sm ${chosen === p.id ? 'btn-cyan' : 'btn-surface'}" data-preset="${esc(p.id)}" title="${esc(EXPORT_FORMATS[p.format])}${p.home === 'starter' ? ' · built in' : p.home === 'project' ? ' · this project' : ''}">${p.home === 'starter' ? '' : '<span class="gold">★</span> '}${esc(p.name)}</button>`).join('')}
+          ${presets.map(p => `<button class="btn btn-sm ${chosen === p.id ? 'btn-cyan' : 'btn-surface'}" data-preset="${esc(p.id)}"
+            title="${esc(EXPORT_FORMATS[p.format])}${p.home === 'starter' ? ' · built in'
+            : p.home === 'project' ? ' · this project' : ''}">${p.home === 'starter' ? '' : '<span class="gold">★</span> '}${esc(
+            p.name)}</button>`).join('')}
           <button class="btn btn-sm btn-surface" id="cm-save-preset">+ Save as preset</button>
         </div>
         <div id="cm-save-row" class="cm-save-row hidden">
@@ -307,8 +340,10 @@ export function openCompileModal() {
         <div class="cm-main">
           <div class="cm-side">
             ${c.manuscriptFormat
-        ? '<label class="cm-smf"><input id="cm-smf" type="checkbox" /> <span><strong>Standard Manuscript Format</strong><span class="cm-note">12pt Courier, double-spaced, # breaks</span></span></label>'
-        : '<div class="cm-note">Lineation is preserved: every line break is kept, stanzas stay separate, and nothing is indented or reflowed.</div><input id="cm-smf" type="checkbox" class="hidden" />'}
+        ? '<label class="cm-smf"><input id="cm-smf" type="checkbox" /> <span><strong>Standard Manuscript Format</strong><span '
+          + 'class="cm-note">12pt Courier, double-spaced, # breaks</span></span></label>'
+        : '<div class="cm-note">Lineation is preserved: every line break is kept, stanzas stay separate, and nothing is indented or '
+          + 'reflowed.</div><input id="cm-smf" type="checkbox" class="hidden" />'}
             <fieldset class="cm-checks"><legend class="label-xs">Include</legend>
               <label><input id="cm-title" type="checkbox" checked /> Title page</label>
               <label><input id="cm-ded" type="checkbox" checked /> Dedication</label>
@@ -320,7 +355,9 @@ export function openCompileModal() {
             <details class="cm-more" id="cm-more">
               <summary>Customize this export</summary>
               <div class="cm-more-body">
-                <div class="grid-2"><input id="cm-author" class="input" value="${esc(m.author)}" placeholder="Author" aria-label="Author" /><input id="cm-sub" class="input" value="${esc(m.subtitle)}" placeholder="Subtitle" aria-label="Subtitle" /></div>
+                <div class="grid-2"><input id="cm-author" class="input" value="${esc(m.author)}" placeholder="Author"
+                  aria-label="Author" /><input id="cm-sub" class="input" value="${esc(m.subtitle)}" placeholder="Subtitle"
+                  aria-label="Subtitle" /></div>
                 <input id="cm-ded-t" class="input" value="${esc(m.dedication)}" placeholder="Dedication" aria-label="Dedication" />
                 <input id="cm-copy-t" class="input" value="${esc(m.copyright)}" placeholder="Copyright" aria-label="Copyright" />
                 <textarea id="cm-bio-t" class="textarea" rows="2" placeholder="Author bio" aria-label="Author bio">${esc(m.authorBio)}</textarea>
@@ -332,7 +369,9 @@ export function openCompileModal() {
                   <label class="flex flex-col gap-1"><span class="label-xs">Font</span>${sel('cm-font', D.font, Object.entries(EXPORT_FONTS).map(([k, f]) => [k, f.name]))}</label>
                   <label class="flex items-center gap-2 self-end"><input id="cm-wc" type="checkbox" /> Length on the title page</label>
                 </div>
-                <label class="flex flex-col gap-1"><span class="label-xs">Contact block (top left of the title page)</span><textarea id="cm-contact" class="textarea" rows="3" placeholder="Name&#10;Email · phone&#10;Agent, if any"></textarea></label>
+                <label class="flex flex-col gap-1"><span class="label-xs">Contact block (top left of the title
+                  page)</span><textarea id="cm-contact" class="textarea" rows="3"
+                  placeholder="Name&#10;Email · phone&#10;Agent, if any"></textarea></label>
               </div>
             </details>
           </div>

@@ -156,7 +156,9 @@ export function createSnapshot(docId, title, opts = {}) {
   const content = typeof opts.content === 'string' ? opts.content : d.content;
   const mine = S.state.snapshots.filter(x => x.docId === docId);
   if (opts.auto && mine[0] && mine[0].content === content) return mine[0];
-  const s = { id: uid('snap'), docId, title: title || `Snapshot ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, content, wordCount: countWords(content), createdAt: new Date().toISOString() };
+  const s = { id: uid('snap'), docId,
+    title: title || `Snapshot ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, content,
+    wordCount: countWords(content), createdAt: new Date().toISOString() };
   if (opts.auto) s.auto = true;
   S.state.snapshots.unshift(s); delta.dirtySnapshotIds.add(s.id);
   if (opts.auto) {
