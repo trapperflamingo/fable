@@ -147,7 +147,7 @@
           <button id="btn-add-folder" class="btn btn-surface btn-sm fs-sm">+ Folder</button>
         </div>
       </div>
-      <div id="book-tree" class="book-tree"></div>
+      <div id="book-tree" class="book-tree" role="treegrid" aria-labelledby="pane-name" aria-multiselectable="true"></div>
       <div class="book-footer">
         <button id="pass-line" class="pass-line hidden" type="button"
           title="Revision passes"><span class="flex justify-between gap-2"><span id="pass-name"
@@ -215,7 +215,8 @@
 <div id="modal-bg" class="modal-bg hidden"></div>
 <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
 <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-<div id="book-move-help" class="sr-only">Alt and the arrow keys move this item: up or down to reorder, right into the folder above it, left
+<div id="book-move-help" class="sr-only">Enter opens this item, and the up and down arrow keys go to the next. Alt and the arrow keys move
+  it: up or down to reorder, right into the folder above it, left
   out of its folder. Shift and F10 opens a menu to rename, duplicate or move it. Shift and Space selects it, and Shift with the arrow keys
   selects more.</div>
 <input id="file-import" type="file" accept=".fable,.fablebackup,.json" class="hidden" />

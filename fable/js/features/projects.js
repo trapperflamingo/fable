@@ -222,7 +222,7 @@ export function openProjectsModal() {
   const activeId = Projects.data.activeId;
   const rows = Projects.list().map(p => `
       <div class="card project-row ${p.id === activeId ? 'is-active' : ''}" data-pid="${esc(p.id)}">
-        <div class="project-row-main" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.title)}">
+        <div class="project-row-main" data-open="${esc(p.id)}" role="button" tabindex="0">
           <div class="flex items-center gap-2 min-w-0">
             <strong class="project-row-title">${esc(p.title || untitled(p.craft))}</strong>
             ${p.id === activeId ? '<span class="pill cyan">Current</span>' : ''}

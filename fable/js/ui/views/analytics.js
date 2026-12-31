@@ -320,8 +320,10 @@ function renderProgress(panel, { c, field, scenes, totalW }) {
             : `<span class="pill ${reqDay <= S.state.meta.dailyGoal ? 'cyan'
             : 'pink'}">${reqDay.toLocaleString()} ${c.unitShort}/${everyDay ? 'day' : 'writing day'} needed</span>`}</div>
           <div class="grid-2">
-            <div><div class="label-xs mb-1">${esc(c.unit[0].toUpperCase() + c.unit.slice(1))} Goal</div><input id="an-goal" type="number" class="input mono" value="${+S.state.meta.wordGoal}" /></div>
-            <div><div class="label-xs mb-1">Target Date</div><input id="an-date" type="date" class="input mono" value="${esc(S.state.meta.deadlineDate || '')}" /></div>
+            <div><label class="label-xs mb-1"
+              for="an-goal">${esc(c.unit[0].toUpperCase() + c.unit.slice(1))} Goal</label><input id="an-goal" type="number"
+              class="input mono" value="${+S.state.meta.wordGoal}" /></div>
+            <div><label class="label-xs mb-1" for="an-date">Target Date</label><input id="an-date" type="date" class="input mono" value="${esc(S.state.meta.deadlineDate || '')}" /></div>
           </div>
           <div class="muted fs-sm">${remW.toLocaleString()} ${c.unit} remaining${daysLeft
             ? ` across ${daysLeft} ${everyDay ? (daysLeft === 1 ? 'day' : 'days') : (daysLeft === 1 ? 'writing day' : 'writing days')}`

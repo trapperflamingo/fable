@@ -81,11 +81,11 @@ export function renderInspector() {
       <div class="label-xs mb-1">${esc(f.name)}</div>${cfInput(f)}</div>`).join('')}</div>` : '';
     body.innerHTML = `
         <div class="grid-2">
-          <div><div class="label-xs mb-1">Status</div><select id="in-st" class="select status-select"
+          <div><label class="label-xs mb-1" for="in-st">Status</label><select id="in-st" class="select status-select"
             style="--tone:${toneVar(statusTone(S.state.meta, doc.status))};">${statuses.map(st =>
             `<option ${doc.status === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}${doc.status && !statuses.includes(doc.status)
             ? `<option selected>${esc(doc.status)}</option>` : ''}<option value="__edit">Edit statuses…</option></select></div>
-          <div><div class="label-xs mb-1">Label</div><select id="in-label" class="select status-select"
+          <div><label class="label-xs mb-1" for="in-label">Label</label><select id="in-label" class="select status-select"
             style="--tone:${labelOf(S.state.meta, doc) ? toneVar(labelOf(S.state.meta, doc).tone)
             : 'var(--text-1)'};"><option value="">None</option>${labels.map(l =>
             `<option value="${esc(l.id)}" ${doc.label === l.id ? 'selected' : ''}>${esc(l.name)}</option>`)
@@ -108,7 +108,7 @@ export function renderInspector() {
           </div>
           <datalist id="dl-tags"></datalist>
         </div>
-        <div><div class="label-xs mb-1">Synopsis</div><textarea id="in-syn" class="textarea" rows="3">${esc(doc.synopsis)}</textarea></div>`)}
+        <div><label class="label-xs mb-1" for="in-syn">Synopsis</label><textarea id="in-syn" class="textarea" rows="3">${esc(doc.synopsis)}</textarea></div>`)}
         ${isEntity ? `<div class="card flex flex-col gap-2">
           <div class="label-xs cyan">${esc(itemNameOf(S.state.meta, doc.category))} Quick-Fields</div>
           <input id="in-role" class="input" value="${esc(doc.role || doc.atmosphere || '')}" placeholder="${doc.category === 'locations'

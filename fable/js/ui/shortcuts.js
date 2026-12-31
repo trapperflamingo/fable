@@ -35,7 +35,7 @@ function groups() {
 
 export function openShortcutsModal() {
   openModal(`<div class="modal-head"><strong>Keyboard Shortcuts</strong><button data-close-modal class="btn">✕</button></div>
-      <div class="modal-body">
+      <div class="modal-body" tabindex="0" role="region" aria-label="Keyboard shortcuts">
         ${groups().map(g => `<section>
           <div class="label-xs mb-2">${esc(g.title)}</div>
           <dl class="shortcut-list">${g.rows.map(([k, d]) => `<div class="shortcut-row"><dt>${keys(k)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>

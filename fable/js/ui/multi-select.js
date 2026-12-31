@@ -92,7 +92,8 @@ export function drawPicks() {
     if (el.classList.contains('is-picked') === on) return;
     el.classList.toggle('is-picked', on);
     const btn = el.matches('.index-card') ? el.querySelector('[data-open-doc]') : el;
-    if (on) btn?.setAttribute('aria-pressed', 'true'); else btn?.removeAttribute('aria-pressed');
+    const says = btn === el ? 'aria-selected' : 'aria-pressed'; // a row is selected, a card's title is pressed
+    if (on) btn?.setAttribute(says, 'true'); else btn?.removeAttribute(says);
   });
   const bar = $('pick-bar'), n = S.picked.size;
   bar.classList.toggle('hidden', !n);

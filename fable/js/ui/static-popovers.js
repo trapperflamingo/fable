@@ -75,6 +75,7 @@ export function renderStaticPopovers() {
   renderMixes();
 
   $('sprint-pop').innerHTML = `
-      <div class="flex justify-between items-center mb-2"><strong>Writing Sprint</strong><input id="sp-mins" type="number" min="1" max="120" value="15" class="input mono text-right py-1 px-2" /></div>
+      <div class="flex justify-between items-center mb-2"><strong>Writing Sprint</strong><input id="sp-mins" type="number"
+        aria-label="Minutes" min="1" max="120" value="15" class="input mono text-right py-1 px-2" /></div>
       <div class="flex gap-2"><button id="sp-start" class="btn btn-pink flex-1 justify-center">Start</button><button id="sp-reset" class="btn btn-surface">Reset</button></div>`;
 }

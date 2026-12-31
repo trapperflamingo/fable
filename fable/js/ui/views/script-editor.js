@@ -76,7 +76,8 @@ export function mountScriptEditor(host, doc) {
   const paper = !!S.state.meta.settings.scriptPaper;
   host.innerHTML = `<div class="sp-wrap${paper ? ' paper' : ''}">
       <div class="sp-stage">
-        <div id="script-page" class="sp-page" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Script for ${esc(doc.title)}" autocapitalize="sentences"></div>
+        <div id="script-page" class="sp-page" contenteditable="true" tabindex="0" spellcheck="true" role="textbox" aria-multiline="true"
+          aria-label="Script for ${esc(doc.title)}" autocapitalize="sentences"></div>
         <div class="sp-overlay" aria-hidden="true"></div>
         ${starterHtml(doc, true)}
         <ul class="sp-ac hidden" role="listbox" aria-label="Suggestions"></ul>

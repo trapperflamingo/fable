@@ -458,7 +458,7 @@ export function renderFileChip() {
   btn.classList.toggle('is-linked', !!e);
   btn.title = st.title;
   btn.innerHTML = `${e ? `<span class="${st.cls}" aria-hidden="true">●</span>` : ''}<span class="file-chip-name">${esc(st.label)}</span>`;
-  btn.setAttribute('aria-label', st.title);
+  btn.setAttribute('aria-label', st.title.includes(st.label) ? st.title : `${st.label} ${st.title}`);
   document.title = e ? `${fileName(e.file.path)} — Fable` : DEFAULT_TITLE;
 }
 

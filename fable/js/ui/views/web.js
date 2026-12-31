@@ -23,7 +23,7 @@ export function renderWeb(root) {
         </div>
         <span class="muted mobile-hide fs-sm">Drag nodes (mouse or touch) · Double-tap to open · Click edge to remove</span>
       </div>
-      <div id="web-stage" class="web-stage">
+      <div id="web-stage" class="web-stage" tabindex="0" role="region" aria-label="Web of characters, places and notes">
         <div id="web-canvas" class="relative">
           <svg id="web-svg" class="w-full h-full"></svg>
           <div id="web-nodes" class="relative">

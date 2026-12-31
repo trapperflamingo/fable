@@ -121,7 +121,7 @@ export function renderEditor(root) {
             <div id="ed-linked-strip" class="flex items-center gap-1 wrap hidden"></div>
           </div>
           ${script ? `<div id="script-host" class="script-host${av ? ' av-host' : ''}"></div>` : s.markdownPreview
-          ? `<div class="md-preview">${renderMd(doc.content)}</div>`
+          ? `<div class="md-preview" tabindex="0" role="region" aria-label="Preview">${renderMd(doc.content)}</div>`
           : `<div id="mirror-host" class="mirror-host ${s.typewriter ? 'typewriter-on' : ''}">
                 <div id="mirror-backdrop" class="mirror-backdrop" aria-hidden="true"></div>
                 <textarea id="mirror-textarea" class="mirror-textarea" spellcheck="true" placeholder="Start writing…"></textarea>
@@ -317,9 +317,11 @@ export function renderSplitCol(activeDoc) {
   const sec = getDoc(secId);
   return `<div class="editor-col secondary">
       <div class="flex items-center justify-between gap-2 py-2 px-3 border-b">
-        <select id="split-doc-sel" class="select py-1 px-2">${docs.map(d => `<option value="${d.id}" ${d.id === secId ? 'selected' : ''}>${esc(d.title)}</option>`).join('')}</select>
+        <select id="split-doc-sel" class="select py-1 px-2"
+          aria-label="Page on the right">${docs.map(d =>
+          `<option value="${d.id}" ${d.id === secId ? 'selected' : ''}>${esc(d.title)}</option>`).join('')}</select>
       </div>
-      <textarea id="split-textarea" class="flex-1 w-full bg-transparent border-0 p-4 fs-md text-1">${esc(sec ? sec.content : '')}</textarea>
+      <textarea id="split-textarea" aria-label="${esc(sec ? sec.title : 'Page on the right')}" class="flex-1 w-full bg-transparent border-0 p-4 fs-md text-1">${esc(sec ? sec.content : '')}</textarea>
     </div>`;
 }
 

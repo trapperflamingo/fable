@@ -41,7 +41,7 @@ export function layoutHtml() {
     </section>
     <section class="cz-sec">
       <div class="cz-title">Open projects on</div>
-      <select class="select cz-small-sel"
+      <select class="select cz-small-sel" aria-label="Open projects on"
         id="ly-start">${[['last', 'The view I left it on'],
         ...Object.entries(VIEWS)].map(([k, v]) => `<option value="${k}" ${l.startView === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
     </section>
@@ -86,7 +86,7 @@ export function layoutHtml() {
     </section>
     <section class="cz-sec">
       <div class="cz-title">Dictation language</div>
-      <select class="select cz-small-sel" id="ly-lang">${Object.entries(DICTATION_LANGS)
+      <select class="select cz-small-sel" id="ly-lang" aria-label="Dictation language">${Object.entries(DICTATION_LANGS)
         .map(([k, v]) => `<option value="${k}" ${l.dictationLang === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
       <div class="cz-hint">Which language the microphone listens for. Not every browser offers every language.</div>
     </section>

@@ -258,6 +258,7 @@ updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
 - **Control states:** hover, press, focus and disabled are defined once for all buttons, tinted from each button's own text colour.
 - **Screen readers:**
   - `#sr-live` speaks moves, element types and similar changes through `announce()`;
+  - the Book is a `treegrid` whose rows hold their own buttons; the arrow keys go between rows;
   - the Book and Corkboard reorder with Alt and the arrow keys;
   - pane resizers are `role="separator"` with spoken widths;
   - the tour is a focus-trapped dialog.
@@ -302,7 +303,7 @@ The tests are Playwright scripts (Python) driving headless Chrome against a stat
 - **Menus, blank page and Inspector per view:** `simpler_test`. **Web view and fading panes:** `calmer_test`. **Home:** `home_test`. **A first visit:** `fresh_test`. **The left pane's name and older settings:** `book_test`. **Saving to `.fable` files:** `files_test`. **Loose Notes page:** `notes_page_test`. **Quick note:** `quick_note_test`. **Notes and ideas into scripts:** `note_place_test`, `inbox_place_test`.
 - **Book and Corkboard:** the right-click menu, mouse targets and card dragging (`doc_menu_test`); selecting several (`multi_select_test`).
 - **Projects and settings:** customize (`customize_test`, `customize2_test`), library and backup (`library_backup_test`).
-- **Phones and access:** phone and touch (`phone_test`, `touch_polish_test`, `m3_touch_test`), tour and keyboard access (`tour_a11y_test`).
+- **Phones and access:** phone and touch (`phone_test`, `touch_polish_test`, `m3_touch_test`), tour and keyboard access (`tour_a11y_test`), automatic accessibility checks on every screen (`access_test`).
 - **Beta readers and verse:** `beta_test`, `verse_help_test`.
 - **Screenplays:** `script_test`, `av_test`, `script_io_test`, `script_split_test`, `script_word_test`.
 - **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`.

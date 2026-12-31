@@ -251,7 +251,7 @@ export function bindGlobalEvents() {
     const row = e.target.closest('[data-doc-id]');
     if (row) selectDoc(row.dataset.docId);
   });
-  // Book rows are reachable by Tab; Enter and Space activate them the way a button would.
+  // Book rows are reachable by Tab; Enter and Space open them.
   tree.addEventListener('keydown', (e) => {
     // Alt + arrows: move the focused item without dragging.
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.startsWith('Arrow')) {
@@ -265,6 +265,13 @@ export function bindGlobalEvents() {
       announce(moved ? `Moved “${d.title}” to ${placementText(id)}`
         : `“${d.title}” can’t move ${{ ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'into a folder from here',
         ArrowLeft: 'out of a folder from here' }[e.key]}`);
+      return;
+    }
+    // Up, Down, Home and End go from row to row.
+    if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key) && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.target.matches('.book-row')) {
+      const all = [...tree.querySelectorAll('.book-row')], at = all.indexOf(e.target);
+      e.preventDefault();
+      all[{ ArrowUp: Math.max(0, at - 1), ArrowDown: Math.min(all.length - 1, at + 1), Home: 0, End: all.length - 1 }[e.key]].focus();
       return;
     }
     if (e.key !== 'Enter' && e.key !== ' ') return;

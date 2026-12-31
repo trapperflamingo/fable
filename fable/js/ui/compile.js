@@ -375,7 +375,7 @@ export function openCompileModal() {
               </div>
             </details>
           </div>
-          <div class="cm-preview-wrap"><div class="label-xs">Preview</div><div id="cm-prev" class="cm-prev"></div></div>
+          <div class="cm-preview-wrap"><div class="label-xs">Preview</div><div id="cm-prev" class="cm-prev" tabindex="0" role="region" aria-label="Preview"></div></div>
         </div>
       </div>
       <div class="modal-foot cm-foot">

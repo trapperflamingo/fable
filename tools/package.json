@@ -2,5 +2,5 @@
   "name": "fable-tools",
   "private": true,
   "description": "Only for wrap_lines.mjs. The app itself needs no packages.",
-  "devDependencies": { "acorn": "^8.19.2" }
+  "devDependencies": { "acorn": "^8.19.2", "axe-core": "^4.10.0" }
 }

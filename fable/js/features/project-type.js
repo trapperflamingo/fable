@@ -92,8 +92,8 @@ export function openProjectTypeModal() {
           .map(f => `<option value="${f.id}" ${f.id === (S.state.meta.scriptFormat || DEFAULT_FORMAT) ? 'selected'
           : ''}>${esc(f.label)}</option>`).join('')}</select></div>` : ''}
         <div class="grid-2">
-          <div><div class="label-xs mb-1">Project goal (${esc(to.unit)})</div><input id="pt-goal" class="input mono" inputmode="numeric" value="${goal}" /></div>
-          <div><div class="label-xs mb-1">Daily goal (${esc(to.unit)})</div><input id="pt-daily" class="input mono" inputmode="numeric" value="${daily}" /></div>
+          <div><label class="label-xs mb-1" for="pt-goal">Project goal (${esc(to.unit)})</label><input id="pt-goal" class="input mono" inputmode="numeric" value="${goal}" /></div>
+          <div><label class="label-xs mb-1" for="pt-daily">Daily goal (${esc(to.unit)})</label><input id="pt-daily" class="input mono" inputmode="numeric" value="${daily}" /></div>
         </div>
         ${restorable ? `<label class="flex items-center gap-2 fs-base"><input id="pt-restore" type="checkbox"
           checked /> Restore ${restorable === 1 ? `the ${esc(to.docNoun.toLowerCase())} target`

@@ -127,14 +127,14 @@ export function renderBook() {
     const lab = labelOf(S.state.meta, doc);
     // Scripts show each scene's length in eighths of a page (seconds for AV), as schedules do.
     const wc = isScriptProject() && doc.category === 'manuscript' && doc.type !== 'folder' ? sceneLength(doc) : (ManuscriptIndexer.get(doc.id)?.[countFieldFor(S.state.meta.projectType)] ?? 0);
-    html += `<div class="book-row ${active ? 'active' : ''}" role="button" tabindex="0" aria-current="${active ? 'true' : 'false'}"
-      aria-describedby="book-move-help" draggable="true" data-doc-id="${doc.id}" data-type="${doc.type}" style="padding-left:${depth * 14 + 8}px;">
-        <div class="flex items-center gap-2 truncate">${ico}<span class="truncate" data-title-for="${doc.id}">${esc(doc.title)}</span>${lab
+    html += `<div class="book-row ${active ? 'active' : ''}" role="row" aria-level="${depth + 2}" tabindex="0" aria-current="${active ? 'true' : 'false'}"
+      aria-labelledby="bt-${doc.id}" aria-describedby="book-move-help" draggable="true" data-doc-id="${doc.id}" data-type="${doc.type}" style="padding-left:${depth * 14 + 8}px;">
+        <div role="gridcell" class="flex items-center gap-2 truncate">${ico}<span id="bt-${doc.id}" class="truncate" data-title-for="${doc.id}">${esc(doc.title)}</span>${lab
           ? `<span class="label-dot" style="--tone:${toneVar(lab.tone)};" title="${esc(lab.name)}"
-          aria-label="Label: ${esc(lab.name)}"></span>` : ''}</div>
-        <div class="flex items-center gap-1 shrink-0">
-          ${cp && doc.type !== 'folder' && isDone(doc, cp.id) ? `<span class="book-pass" title="${esc(cp.name)}: done" aria-label="${esc(cp.name)} done">✓</span>` : ''}
-          ${doc.takes?.length ? `<span class="book-takes" title="${doc.takes.length + 1} takes" aria-label="${doc.takes.length + 1} takes">${icon('layers')}</span>` : ''}
+          role="img" aria-label="Label: ${esc(lab.name)}"></span>` : ''}</div>
+        <div role="gridcell" class="flex items-center gap-1 shrink-0">
+          ${cp && doc.type !== 'folder' && isDone(doc, cp.id) ? `<span class="book-pass" role="img" title="${esc(cp.name)}: done" aria-label="${esc(cp.name)} done">✓</span>` : ''}
+          ${doc.takes?.length ? `<span class="book-takes" role="img" title="${doc.takes.length + 1} takes" aria-label="${doc.takes.length + 1} takes">${icon('layers')}</span>` : ''}
           ${doc.type !== 'folder' ? `<span class="mono muted book-wc fs-xs" data-doc-id="${doc.id}">${wc}</span>` : ''}
           <span class="touch-reorder-btns">
             <button class="touch-move-btn" data-move-up="${doc.id}" title="Move Up" aria-label="Move Up">↑</button>
@@ -149,18 +149,19 @@ export function renderBook() {
   };
 
   sections.forEach(sec => {
-    html += `<div class="book-sec"><span>${esc(sec.label)}</span><button class="cyan font-bold fs-md py-1 px-2" data-add-cat="${sec.key}"
+    html += `<div class="book-sec" role="row" aria-level="1"><span role="gridcell">${esc(sec.label)}</span><div role="gridcell"><button class="cyan font-bold fs-md py-1 px-2" data-add-cat="${sec.key}"
       title="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}"
-      aria-label="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}">+</button></div>`;
+      aria-label="Add ${esc(sec.key === 'manuscript' ? craftOf(S.state.meta.projectType).docNoun : sec.item)}">+</button></div></div>`;
     S.state.documents.filter(d => !d.deleted && d.category === sec.key && d.parentId === null).sort((a, b) => a.order - b.order).forEach(d => renderNode(d, 0));
   });
 
-  html += `<div class="book-sec mt-2 border-t pt-3"><span>Smart Collections</span><button id="btn-new-col" class="cyan font-bold fs-md py-1 px-2">+</button></div>`;
+  html += `<div class="book-sec mt-2 border-t pt-3" role="row" aria-level="1"><span role="gridcell">Smart Collections</span><div role="gridcell"><button id="btn-new-col"
+    class="cyan font-bold fs-md py-1 px-2" title="New Collection" aria-label="New collection">+</button></div></div>`;
   S.state.meta.smartCollections.forEach(c => {
     const active = S.state.meta.activeCollectionId === c.id && S.state.meta.activeView !== 'trash';
-    html += `<div class="book-row ${active ? 'active' : ''}" role="button" tabindex="0" data-col-id="${c.id}">
-        <span class="truncate">✦ ${esc(c.name)}</span>
-        <span class="flex items-center gap-1 shrink-0">
+    html += `<div class="book-row ${active ? 'active' : ''}" role="row" aria-level="2" aria-current="${active ? 'true' : 'false'}" tabindex="0" data-col-id="${c.id}">
+        <span role="gridcell" class="truncate">✦ ${esc(c.name)}</span>
+        <span role="gridcell" class="flex items-center gap-1 shrink-0">
           <span class="mono muted fs-xs" data-col-count="${c.id}">${getCollectionDocs(c).length}</span>
           <button class="del-btn" data-edit-col="${c.id}" title="Edit Collection" aria-label="Edit collection ${esc(c.name)}">✎</button>
         </span>
@@ -169,12 +170,12 @@ export function renderBook() {
 
   const trashCnt = S.state.documents.filter(d => d.deleted).length;
   const ideas = (S.state.meta.inbox || []).length;
-  html += `<div class="mt-2 border-t pt-2">
-      <div class="book-row" role="button" tabindex="0" data-open-inbox="1" title="Idea Inbox">
-        <span class="flex items-center gap-2">${icon('bulb')} Idea Inbox</span><span class="mono ${ideas ? 'gold' : 'muted'} fs-xs" data-inbox-count>${ideas}</span>
+  html += `<div class="mt-2 border-t pt-2" role="rowgroup">
+      <div class="book-row" role="row" aria-level="1" tabindex="0" data-open-inbox="1" title="Idea Inbox">
+        <span role="gridcell" class="flex items-center gap-2">${icon('bulb')} Idea Inbox</span><span role="gridcell" class="mono ${ideas ? 'gold' : 'muted'} fs-xs" data-inbox-count>${ideas}</span>
       </div>
-      <div class="book-row ${S.state.meta.activeView === 'trash' ? 'active' : ''}" role="button" tabindex="0" data-open-trash="1">
-        <span class="flex items-center gap-2">${icon('trash')} Trash Bin</span><span class="mono muted fs-xs">${trashCnt}</span>
+      <div class="book-row ${S.state.meta.activeView === 'trash' ? 'active' : ''}" role="row" aria-level="1" tabindex="0" data-open-trash="1">
+        <span role="gridcell" class="flex items-center gap-2">${icon('trash')} Trash Bin</span><span role="gridcell" class="mono muted fs-xs">${trashCnt}</span>
       </div>
     </div>`;
 

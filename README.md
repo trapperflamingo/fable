@@ -56,6 +56,7 @@ You need Python 3.11 or later and Google Chrome.
 ```
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r tools/requirements.txt
+npm install --prefix tools          (for the accessibility test; needs Node.js)
 python3 tools/run.py                everything, about 3 minutes
 python3 tools/run.py home script    only tests with either word in their name
 ```
