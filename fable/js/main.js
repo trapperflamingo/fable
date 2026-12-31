@@ -6,6 +6,8 @@ import './connect.js';
 import { FableDB, LEGACY_DB, StorageHealth } from './core/db.js';
 import { ManuscriptIndexer } from './core/indexer.js';
 import { migrateProjectData } from './core/project-factory.js';
+import { startErrorLog } from './core/error-log.js';
+import { logged } from './core/problems.js';
 import { Projects, REGISTRY_KEY } from './core/registry.js';
 import { S, flushSaves, haltSaving, markDoc, markMeta, savedLabel } from './core/state.js';
 import { inMemory } from './core/storage.js';
@@ -27,13 +29,18 @@ import { showMemoryNotice, showUnreadable } from './ui/startup-problem.js';
 import { claim, takeOver } from './core/tabs.js';
 import { redrawHome } from './core/calls.js';
 import { offerTourOnce } from './ui/tour.js';
+import { offerReports } from './ui/report-problem.js';
+
+startErrorLog(); offerReports();
+// Something is on screen, so js/early.js needn't say Fable couldn't start.
+function shown() { document.documentElement.dataset.shown = ''; $('start-failed')?.remove(); }
 
 // The open project, with a second try, because a database can be briefly out of reach just
 // after a phone wakes up. Undefined means it's there but can't be read.
 async function openLast(entry) {
   for (const wait of [400, 1200, 0]) {
     try { return await FableDB.load(entry.dbName); }
-    catch (err) { console.warn('Fable couldn’t read the project:', err); if (wait) await new Promise(r => setTimeout(r, wait)); }
+    catch (err) { logged('couldn’t read the project')(err); if (wait) await new Promise(r => setTimeout(r, wait)); }
   }
   return undefined;
 }
@@ -41,7 +48,7 @@ async function openLast(entry) {
 // unsaved, so the Book's foot says so and the next change tries again.
 async function saveNew() {
   try { await FableDB.saveFull(S.state); }
-  catch (err) { console.warn('Fable couldn’t save:', err); markMeta(); S.state.documents.forEach(d => markDoc(d.id)); }
+  catch (err) { logged('couldn’t save a new project')(err); markMeta(); S.state.documents.forEach(d => markDoc(d.id)); }
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flushSaves(); });
@@ -72,12 +79,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // With a different project in each tab, reloading one brings back its own.
     const own = lastHere();
     if (own && own.id !== entry.id && await claim(own.dbName)) { entry = own; Projects.data.activeId = own.id; }
-    else { showInUse(entry); document.documentElement.dataset.ready = ''; return; }
+    else { showInUse(entry); shown(); document.documentElement.dataset.ready = ''; return; }
   }
   if (entry) {
     const loaded = await openLast(entry);
     // Stop here: carrying on would show an empty project and save it over the writer's work.
-    if (loaded === undefined) { haltSaving(); showUnreadable(entry); document.documentElement.dataset.ready = ''; return; }
+    if (loaded === undefined) { haltSaving(); showUnreadable(entry); shown(); document.documentElement.dataset.ready = ''; return; }
     FableDB.useDb(entry.dbName);
     if (loaded) S.state = migrateProjectData(loaded);
     else await saveNew();
@@ -90,10 +97,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     Projects.data.activeId = starter.id;
     Projects.write();
   }
-  try { ManuscriptIndexer.indexAll(S.state.documents); bootUI(); }
+  try { ManuscriptIndexer.indexAll(S.state.documents); bootUI(); shown(); }
   catch (err) { // damaged in a way nothing repaired: say so, and offer the other projects
-    console.warn('Fable couldn’t show the project:', err);
-    haltSaving(); showUnreadable(Projects.active(), S.state); document.documentElement.dataset.ready = ''; return;
+    logged('couldn’t show the project')(err);
+    haltSaving(); showUnreadable(Projects.active(), S.state); shown(); document.documentElement.dataset.ready = ''; return;
   }
   if (inMemory) { showMemoryNotice(inMemory); $('save-pill').textContent = savedLabel(); }
   // First visit: offer the one-minute tour (once, as a toast), when the studio is in view.
@@ -110,7 +117,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (life) {
     life.onBeforeQuit(async () => {
       try { await flushSaves(); await FileLink.flush(); await AutoBackup.beforeQuit(); }
-      catch (err) { console.warn('Fable couldn’t finish saving:', err); } finally { life.quitReady(); }
+      catch (err) { logged('couldn’t finish saving')(err); } finally { life.quitReady(); }
     });
     life.enableQuitHook();
   }

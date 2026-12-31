@@ -8,7 +8,8 @@ import { esc, stripXmlCtrl } from '../core/utils.js';
 import { buildZipBytes } from '../core/zip.js';
 import { openModal } from './modal.js';
 
-export async function runSelfCheckModal() {
+// What Fable depends on, tried for real: [{ name, ok, detail }]. Also part of a problem report.
+export async function runChecks() {
   const checks = [];
   // 1. Mirror Backdrop Zero-Drift CSS check
   const tkProbe = document.createElement('span');
@@ -57,9 +58,12 @@ export async function runSelfCheckModal() {
   checks.push({ name: '3. Normalized IndexedDB v2 (4 Stores)', ok: dbOk, detail: dbDetail });
 
   // 4. Incremental Entity Indexer Coherency
-  const hasRegex = Boolean(ManuscriptIndexer.cachedRegex);
-  const totW = ManuscriptIndexer.totalManuscriptWords(S.state.documents);
-  checks.push({ name: '4. Entity Indexer & Cache Coherency', ok: totW >= 0, detail: `Cached entity regex: ${hasRegex ? 'Active' : 'Empty'} · Indexed words: ${totW.toLocaleString()}` });
+  let indexOk = false, indexDetail = '';
+  try {
+    const hasRegex = Boolean(ManuscriptIndexer.cachedRegex), totW = ManuscriptIndexer.totalManuscriptWords(S.state.documents);
+    indexOk = totW >= 0; indexDetail = `Cached entity regex: ${hasRegex ? 'Active' : 'Empty'} · Indexed words: ${totW.toLocaleString()}`;
+  } catch (e) { indexDetail = String(e); }
+  checks.push({ name: '4. Entity Indexer & Cache Coherency', ok: indexOk, detail: indexDetail });
 
   // 5. UTF-8 ZIP / CRC-32 & Web Audio Readiness
   let zipOk = false, zipDetail = '';
@@ -74,6 +78,11 @@ export async function runSelfCheckModal() {
   } catch (e) { zipDetail = String(e); }
   checks.push({ name: '5. UTF-8 ZIP/DOCX/EPUB & Web Audio', ok: zipOk, detail: zipDetail });
 
+  return checks;
+}
+
+export async function runSelfCheckModal() {
+  const checks = await runChecks();
   openModal(`<div class="modal-head"><strong>Fable Studio Self-Check Diagnostics</strong><button data-close-modal class="btn">✕</button></div>
       <div class="modal-body">${checks.map(c => `<div class="card flex justify-between items-center gap-2 bg-0 p-3">
         <div><strong>${esc(c.name)}</strong><div class="muted fs-sm mt-1">${esc(c.detail)}</div></div>

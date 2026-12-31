@@ -36,6 +36,7 @@ export function renderStaticPopovers() {
         <button id="m-keys" class="btn">${icon('keyboard')} Keyboard Shortcuts</button>
         <button id="m-tour" class="btn">${icon('compass')} Quick Tour</button>
         <button id="m-selfcheck" class="btn">Run Self-Check…</button>
+        <button id="m-report" class="btn">Report a Problem…</button>
         <button id="m-about" class="btn">About Fable…</button>
       </div>`;
 

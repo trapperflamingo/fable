@@ -55,6 +55,8 @@ ok('no error is dropped without a reason', not quiet, quiet)
 sw = open(os.path.join(APP, 'sw.js'), encoding='utf-8').read(); shell = set(re.findall(r"'\./([^']+\.\w+)'", sw))
 disk = {'js/' + f for f in src} | {'css/' + f for f in os.listdir(os.path.join(APP, 'css'))}
 ok('every file is kept for offline use', disk <= shell, disk - shell); gone = [f for f in shell if not os.path.exists(os.path.join(APP, f))]; ok('and every file listed exists', not gone, gone)
+ver = lambda t: re.search(r"VERSION = '(v\d+)'", t).group(1)
+ok('the version is the same in both places', ver(sw) == ver(src['core/version.js']), (ver(sw), ver(src['core/version.js'])))
 from css_overlap import parse, dead, twins
 lost = [f"line {r['line']}: {', '.join(r['sels'])[:50]} {d['p']}" for r, d, _ in dead(parse(open(os.path.join(APP, 'css/styles.css'), encoding='utf-8').read()))]
 ok('no style setting is always overridden by a later one', not lost, lost[:8])

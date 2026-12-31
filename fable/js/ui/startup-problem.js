@@ -6,6 +6,7 @@ import { createBlankProject } from '../core/project-factory.js';
 import { Projects } from '../core/registry.js';
 import { esc, fileSafe } from '../core/utils.js';
 import { coverWithHome } from './home.js';
+import { openReportProblem } from './report-problem.js';
 
 const NOTICES = {
   framed: 'Preview — your work stays only until this page reloads. Use Backup to keep a copy.',
@@ -32,10 +33,12 @@ export function showUnreadable(entry, damaged = null) {
       <div class="sp-others">${others.map(p =>
         `<button class="btn btn-surface" data-sp="${esc(p.id)}">${esc(p.title || untitled(p.craft))}</button>`)
         .join('')}<button id="sp-new" class="btn btn-surface">New Project</button></div>
+      <button id="sp-report" class="btn mt-2">Report a Problem…</button>
       <p id="sp-error" class="danger"></p>
     </div>`;
   const open = (id) => { Projects.data.activeId = id; Projects.write(); location.reload(); };
   $('sp-retry').onclick = () => location.reload();
+  $('sp-report').onclick = () => { void openReportProblem(); };
   if (damaged) $('sp-save').onclick = () => downloadBlob(new Blob([JSON.stringify(damaged, null, 2)], { type: 'application/json' }), `${fileSafe(title)}.fable`);
   $('home').querySelectorAll('[data-sp]').forEach(b => { b.onclick = () => open(b.dataset.sp); });
   $('sp-new').onclick = async () => {

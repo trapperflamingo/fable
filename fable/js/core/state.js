@@ -4,6 +4,7 @@ import { FableDB } from './db.js';
 import { $ } from './dom.js';
 import { ManuscriptIndexer } from './indexer.js';
 import { createBlankProject } from './project-factory.js';
+import { logged } from './problems.js';
 import { Projects } from './registry.js';
 import { todayKey } from './utils.js';
 import { inMemory } from './storage.js';
@@ -135,7 +136,7 @@ export function flushSaves() {
       const sp = $('save-pill');
       if (sp) { sp.textContent = savedLabel(); sp.className = 'green'; }
     } catch (err) {
-      console.warn('Fable couldn’t save:', err);
+      logged('couldn’t save')(err);
       // Re-queue dirty IDs on failure and store an emergency copy
       if (snap.metaDirty) delta.metaDirty = true;
       snap.dirtyDocIds.forEach(id => delta.dirtyDocIds.add(id));

@@ -8,6 +8,7 @@ ok = Checks(); AXE = HERE / 'node_modules/axe-core/axe.min.js'
 if not AXE.exists(): sys.exit('axe-core is missing: run npm install --prefix tools')
 RUN = """async()=>{const r=await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']});
  return r.violations.flatMap(v=>v.nodes.map(n=>[v.id,n.html.replace(/\\s+/g,' ').slice(0,170),[...n.any,...n.all,...n.none].map(x=>x.message).join('; ').slice(0,230)]))}"""
+MORE = [('report', "(await import('/js/core/problems.js')).logged('couldn’t do it')(new Error('x'));await (await import('/js/ui/report-problem.js')).openReportProblem()")]
 THEMES = ('vice-night', 'sunset-drive', 'miami-daylight')
 async def main():
     srv = serve(9200); found = {}
@@ -23,7 +24,7 @@ async def main():
                     for rule, html, why in await g.evaluate(RUN): found.setdefault((rule, html, why), set()).add(f'{size}/{name}/{th}')
                 await c.close()
         # Fading the panes while typing is the writer's choice, and moving the mouse brings them back.
-        await asyncio.gather(*[one(s, m, j) for s in ('desktop', 'phone') for m, j in STATES if m != 'body calm-on']);
+        await asyncio.gather(*[one(s, m, j) for s in ('desktop', 'phone') for m, j in [*STATES, *MORE] if m != 'body calm-on']);
         g = await b.new_page(); await g.goto('http://localhost:9200/index.html?action=open'); await ready(g); await g.focus('.book-row[data-doc-id="scene-1"]'); at = []
         for k in ('ArrowDown', 'ArrowDown', 'ArrowUp', 'Home', 'End'): await g.keyboard.press(k); at.append(await g.evaluate("document.activeElement.dataset.docId||(document.activeElement.dataset.openTrash?'trash':'')"))
         ok('the arrow keys, Home and End go between rows in the Book', at == ['scene-2', 'scene-3', 'scene-2', 'folder-act1', 'trash'], at)

@@ -36,6 +36,7 @@ import { openInboxModal } from '../features/inbox.js';
 import { openQuickCapture } from '../features/quick-capture.js';
 import { openFindModal } from './find-replace.js';
 import { closeModal, closePopovers } from './modal.js';
+import { openReportProblem } from './report-problem.js';
 import { runSelfCheckModal } from './self-check.js';
 import { moveDocIn, moveDocOut, moveDocStep, placementText, renderBook, reorderDocs } from './book.js';
 import { lastPlanView } from './workspace.js';
@@ -113,6 +114,7 @@ export function bindGlobalEvents() {
   $('m-calm').onclick = () => { closePopovers(); toggleCalm(); };
   $('m-compile').onclick = () => { closePopovers(); openCompileModal(); };
   $('m-selfcheck').onclick = () => { closePopovers(); runSelfCheckModal(); };
+  $('m-report').onclick = () => { closePopovers(); openReportProblem(); };
   $('m-exp').onclick = () => {
     closePopovers();
     downloadBlob(new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' }), `${S.state.meta.title || 'fable'}.fable`);

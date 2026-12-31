@@ -63,7 +63,7 @@ python3 tools/run.py home script    only tests with either word in their name
 
 GitHub runs the same tests on every push.
 
-**When you change the app,** raise `VERSION` in `fable/sw.js`, or installed copies won't update. List any new file in `SHELL` there too.
+**When you change the app,** raise `VERSION` in `fable/sw.js` and `fable/js/core/version.js`, or installed copies won't update. List any new file in `SHELL` there too.
 
 ## Not tested yet
 

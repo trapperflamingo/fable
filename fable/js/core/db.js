@@ -1,4 +1,5 @@
 // IndexedDB storage: one database per project, 4 stores each.
+import { logged } from './problems.js';
 import { closeDb, idb, keepLocal, local, openDb, transact } from './storage.js';
 
 /* ==========================================================================
@@ -78,7 +79,7 @@ export const FableDB = {
   // For looking into a project where null is answer enough.
   async tryLoad(name) {
     try { return await this.load(name); }
-    catch (err) { console.warn(`Fable couldn't read ${name}:`, err); return null; }
+    catch (err) { logged(`couldn’t read ${name}`)(err); return null; }
   },
   read(name) {
     return transact(name, STORES, 'readonly', (tx) => {

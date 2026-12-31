@@ -5,6 +5,7 @@
 // and lost on reload: inside another page's frame, which is how the preview is shown, and
 // where the browser blocks storage. The app says so whenever that happens (inMemory).
 import { memoryIdb, memoryStore } from './memory-storage.js';
+import { logged } from './problems.js';
 
 function browserStorage() {
   let framed = true;
@@ -22,11 +23,11 @@ export const local = found.local || memoryStore();
 export const session = found.session || memoryStore();
 export const idb = found.idb || memoryIdb;
 
-// For small things the app can do without, or build again. Says in the console why a write
+// For small things the app can do without, or build again. Logs why a write
 // failed, and returns whether it worked.
 export function keepLocal(key, value) {
   try { local.setItem(key, value); return true; }
-  catch (err) { console.warn(`Fable couldn't store ${key}:`, err); return false; }
+  catch (err) { logged(`couldn’t store ${key}`)(err); return false; }
 }
 
 /* ---- Databases ---- */

@@ -41,7 +41,9 @@ flowchart TB
 
 ## 2. Startup
 
-`index.html` loads one script, then registers the service worker:
+`index.html` loads two scripts, and the second registers the service worker:
+
+`js/early.js` runs first, on its own, in the oldest style of JavaScript. It notices errors for the error log, and if nothing has been shown a few seconds after one, it says Fable couldn't start and why.
 
 `js/main.js` is the entry point. When the page is ready it:
    - draws the static menus, applies the layout and binds global events;
@@ -70,6 +72,8 @@ flowchart TB
 | `tabs.js` | One tab at a time for each project: `claim`, `takeOver`, `release` and `inUse`, built on browser locks. `registry.js` and `prefs.js` take in changes made in other tabs. |
 | `calls.js` | How a module reaches one built on top of it without importing it: late calls, connected in `js/connect.js`, and signals. This keeps imports free of loops. |
 | `problems.js`, `ideas.js` | `logged()`, for errors Fable can carry on from; Idea Inbox limits and `titleFromIdea`. |
+| `error-log.js` | The last 50 errors on this device (localStorage `fable_errors_v1`), handled or not. `clean()` takes out titles, quoted text, file names and addresses before one is stored. Not in backups. |
+| `version.js` | `VERSION`, the same as in `sw.js`. `structure_test` checks that. |
 | `shape.js` | `repairProject()`: puts a project's data into the shape the rest of Fable expects. It runs on every project opened, through `migrateProjectData()`. |
 | `documents.js` | `newDoc()`, the one place a new document's fields are set out. |
 | `db.js` | IndexedDB. One database per project, with 4 stores: `meta` (key `key`), `documents` (key `id`), `snapshots` (key `id`) and `writingLog` (key `date`). Also `StorageHealth`, which requests persistent storage and reports usage. The legacy single-project database `fable_studio_v2` is kept and registered as a project. `load` returns null for nothing there and throws if it can't read; `tryLoad` gives null for both. When a save fails, `keepEmergency` puts the whole project in localStorage, and `load` prefers that copy until a save works. |
@@ -140,6 +144,7 @@ flowchart TB
 | `command-palette.js`, `keymap.js`, `shortcuts.js` | The ⌘/Ctrl+K palette and rebindable shortcuts. |
 | `layout.js`, `writing-mode.js`, `tools-sheet.js`, `book-swipe.js`, `title-swipe.js` | Pane sizing and keyboard resizing, and whether the Inspector is open in each view; the phone writing mode (chrome hides while the keyboard is up); the phone tools sheet; swipe gestures. |
 | `about.js` | About Fable: the licence, extra permissions and third-party notices, read from the `.txt` files beside `index.html`. `SOURCE_URL` is the link to the source code. |
+| `report-problem.js` | Report a Problem: shows a report of the device, errors and self-check, to copy, save or open as a GitHub issue. Fable sends nothing itself. |
 | `tour.js`, `self-check.js`, `dialogs.js`, `modal.js`, `icons.js`, `static-popovers.js` | The first-run tour; diagnostics; shared dialogs; the modal helper; the SVG icon sprite (it must match the sprite in `index.html`); static menus. |
 | `dictation.js`, `tts.js`, `sound-mixes.js`, `find-replace.js`, `wiki-links.js`, `images-ui.js`, `templates-ui.js` | Single-purpose UI helpers. |
 
@@ -244,6 +249,7 @@ updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
 - **All imported data is validated** by `sanitize.js` (projects, backups, `.fable` files, settings files) or by its own parser (beta notes, Fountain and FDX files). Anything shown is escaped (`esc`). Images are decoded and re-encoded, and SVG is refused.
 - **Every project is repaired as it opens** (`shape.js`), so numbers, ids and settings that go straight into the page are what they claim to be.
 - **Only Fable's own scripts run.** A Content Security Policy in `index.html` allows nothing else but Google's for Drive.
+- **Errors stay on the device** until the writer sends a report. Never put a writer's words in a message given to `logged()`.
 - **A project that can't be shown is never left open:** `activate()` returns to the one before.
 - **The beta reader copy is self-contained**: its config JSON is escaped so `<` can't end its `<script>`, and the reader's notes are escaped on display.
 
@@ -290,7 +296,7 @@ updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
   - device or all projects: `prefs.js` with a `clean*` function, plus scope if needed.
 - **A new export:** for manuscripts, `compile.js`; for scripts, `script-export.js` (Word in `script-word.js`). Build from `getManuscriptOutline()`.
 - **Calling something further up** (a core module that needs a view redrawn, say): don't import it. Declare it in `core/calls.js` and connect it in `connect.js`.
-- **Any new file:** add it to `SHELL` in `sw.js` and bump `VERSION`.
+- **Any new file:** add it to `SHELL` in `sw.js` and bump `VERSION`, there and in `js/core/version.js`.
 - **A new icon:** add the symbol to both `index.html` and `js/ui/icons.js` (`ICONS` and `SPRITE`).
 
 ---
@@ -306,7 +312,7 @@ The tests are Playwright scripts (Python) driving headless Chrome against a stat
 - **Phones and access:** phone and touch (`phone_test`, `touch_polish_test`, `m3_touch_test`), tour and keyboard access (`tour_a11y_test`), automatic accessibility checks on every screen (`access_test`).
 - **Beta readers and verse:** `beta_test`, `verse_help_test`.
 - **Screenplays:** `script_test`, `av_test`, `script_io_test`, `script_split_test`, `script_word_test`.
-- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`.
+- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`. **Error log and reports:** `report_test`.
 
 Pure modules (`screenplay.js`, `rhyme.js`, `diff.js`, `inline-format.js`) also run directly in Node.
 
