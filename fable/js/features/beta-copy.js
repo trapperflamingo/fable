@@ -56,6 +56,7 @@ export function buildReaderCopy(message = '') {
   // JSON inside a <script> tag: "<" escaped so no text can close the tag early.
   const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
+<!-- Made with Fable. The writing belongs to its author. Fable's code in this file may be shared freely with it. -->
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(cfg.project.title)} — reader copy</title>
 <style>${READER_CSS}${SCRIPT_CSS}</style></head>

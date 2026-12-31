@@ -75,6 +75,14 @@ All testing has been in Chrome on Linux, with phones simulated. These haven't be
 
 ## Licence
 
-No licence has been chosen for Fable yet, so all rights are reserved for now.
+Copyright (C) 2026 the author of Fable.
 
-Some parts come from other people and have their own terms: the rhyme data (`fable/js/data/rhymes.js`, shared under CC BY-SA 4.0) and some of the icons. See [`fable/THIRD-PARTY-NOTICES.txt`](fable/THIRD-PARTY-NOTICES.txt), which has to stay with the app wherever it goes.
+Fable is free software under the [GNU Affero General Public License, version 3 only](LICENSE). You can use it, change it, share it and charge for it. If you share a changed version, or run one for other people as a website, you must offer them its source code under the same licence. Fable comes with no warranty.
+
+**What you write with Fable is yours.** The licence covers the code, not your work.
+
+[Extra permissions](fable/LICENSE-EXCEPTIONS.txt) make three things clear: files Fable makes, such as beta reader copies, can be shared on any terms; Fable may be combined with Google's Drive code; and it may be combined with the rhyme data.
+
+Some parts come from other people and have their own terms: the rhyme data (`fable/js/data/rhymes.js`, shared under CC BY-SA 4.0) and some of the icons. See [`fable/THIRD-PARTY-NOTICES.txt`](fable/THIRD-PARTY-NOTICES.txt). The licence files in `fable/` have to stay with the app wherever it goes.
+
+**If you run a changed copy,** set `SOURCE_URL` in `fable/js/ui/about.js` to where its source is. The link then shows in Studio › About Fable.

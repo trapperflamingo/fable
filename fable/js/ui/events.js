@@ -23,6 +23,7 @@ import { openPasses } from './passes.js';
 import { startTour } from './tour.js';
 import { openBeatModal, openCollectionModal, openCommentModal } from './dialogs.js';
 import { openShortcutsModal } from './shortcuts.js';
+import { openAboutModal } from './about.js';
 import { actionFor, capture as keyCapture } from './keymap.js';
 import { openCustomize } from './customize-panel.js';
 import { bindBookSwipe } from './book-swipe.js';
@@ -146,6 +147,7 @@ export function bindGlobalEvents() {
   $('m-passes').onclick = () => { closePopovers(); openPasses(); };
   $('m-tour').onclick = () => { closePopovers(); startTour(); };
   $('pass-line').onclick = () => openPasses();
+  $('m-about').onclick = () => { closePopovers(); openAboutModal(); };
   $('m-keys').onclick = () => { closePopovers(); openShortcutsModal(); };
   $('m-customize').onclick = () => { closePopovers(); openCustomize(); };
   $('m-autobackup').classList.toggle('hidden', !AutoBackup.available);

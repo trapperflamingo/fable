@@ -29,6 +29,7 @@ import { openBeatModal, openCollectionModal, openPlotlineModal } from './dialogs
 import { openFindModal } from './find-replace.js';
 import { closeModal, openModal } from './modal.js';
 import { openShortcutsModal } from './shortcuts.js';
+import { openAboutModal } from './about.js';
 import { openCustomize } from './customize-panel.js';
 import { openInboxModal } from '../features/inbox.js';
 import { openQuickCapture } from '../features/quick-capture.js';
@@ -121,6 +122,7 @@ export function openCommandPalette() {
       ...S.state.meta.smartCollections.map(c => ({ l: `Collection: ${c.name}`, m: 'Collection', fn: () => openCollection(c.id) })),
       { l: 'Keyboard Shortcuts', m: 'Help', fn: openShortcutsModal },
       { l: 'Quick Tour of Fable', m: 'Help', fn: () => startTour() },
+      { l: 'About Fable and Its Licence', m: 'Help', fn: openAboutModal },
       { l: 'Customize…', m: 'Settings', fn: () => openCustomize() },
       { l: 'Customize: Statuses & Labels', m: 'Settings', fn: () => openCustomize('statuses') },
       { l: 'Customize: Fields', m: 'Settings', fn: () => openCustomize('fields') },

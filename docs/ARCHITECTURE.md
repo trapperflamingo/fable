@@ -138,6 +138,7 @@ flowchart TB
 | `customize-panel.js`, `cz/*` | The Customize panel: statuses, fields, sections, text, lenses, goals, templates, export, layout and the settings file. |
 | `command-palette.js`, `keymap.js`, `shortcuts.js` | The ⌘/Ctrl+K palette and rebindable shortcuts. |
 | `layout.js`, `writing-mode.js`, `tools-sheet.js`, `book-swipe.js`, `title-swipe.js` | Pane sizing and keyboard resizing, and whether the Inspector is open in each view; the phone writing mode (chrome hides while the keyboard is up); the phone tools sheet; swipe gestures. |
+| `about.js` | About Fable: the licence, extra permissions and third-party notices, read from the `.txt` files beside `index.html`. `SOURCE_URL` is the link to the source code. |
 | `tour.js`, `self-check.js`, `dialogs.js`, `modal.js`, `icons.js`, `static-popovers.js` | The first-run tour; diagnostics; shared dialogs; the modal helper; the SVG icon sprite (it must match the sprite in `index.html`); static menus. |
 | `dictation.js`, `tts.js`, `sound-mixes.js`, `find-replace.js`, `wiki-links.js`, `images-ui.js`, `templates-ui.js` | Single-purpose UI helpers. |
 

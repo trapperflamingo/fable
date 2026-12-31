@@ -1,0 +1,48 @@
+Fable: licence and additional permissions
+=========================================
+
+Copyright (C) 2026 the author of Fable
+
+Fable is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License, version 3 only, as published by the Free Software
+Foundation. The full text is in LICENSE.txt.
+
+Fable is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+Some parts come from other people and keep their own terms. They are listed in
+THIRD-PARTY-NOTICES.txt.
+
+
+Additional permissions
+----------------------
+
+These are additional permissions under section 7 of the GNU Affero General Public License,
+version 3 ("the License").
+
+1. Files made with Fable
+
+Fable puts some of its own code, styles and markup into files it makes for people, such as
+beta reader copies, web pages and e-books. You may use, copy, change and share those files,
+including the parts of Fable that Fable itself placed in them, on any terms you choose and
+without following the License. This permission doesn't cover taking those parts out to make
+a program that does what Fable does.
+
+What you write with Fable is yours. The License makes no claim on it.
+
+2. Google Drive
+
+You may combine Fable, or a work based on it, with Google Identity Services, the Google API
+Client Library, the Google Picker and later versions or replacements of them from Google,
+and convey the result. You don't have to provide the source code of those Google libraries.
+The License still applies to all the other parts.
+
+3. The rhyme data
+
+You may combine Fable, or a work based on it, with js/data/rhymes.js, which is under the
+Creative Commons Attribution-ShareAlike 4.0 International licence, and convey the result.
+That licence continues to apply to that file, and the License to all the other parts.
+
+If you change Fable, you may extend these permissions to your version, but you don't have
+to. If you don't want to, remove them from your version.

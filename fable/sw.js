@@ -1,4 +1,5 @@
 // Offline support for Fable on the web.
+// SPDX-License-Identifier: AGPL-3.0-only
 //
 // Everything Fable needs to run is a static file on this origin, and the manuscript itself
 // lives in IndexedDB, so once the shell is cached the app works with no network at all —
@@ -14,7 +15,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION with every change, or installed copies won't get it.
-const VERSION = 'v58';
+const VERSION = 'v59';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline
@@ -123,6 +124,7 @@ const SHELL = [
 './js/ui/wiki-links.js',
 './js/ui/workspace.js',
 './manifest.webmanifest',
+'./js/ui/about.js', './LICENSE.txt', './LICENSE-EXCEPTIONS.txt', './THIRD-PARTY-NOTICES.txt',
 ];
 
 self.addEventListener('install', (event) => {
