@@ -75,7 +75,7 @@ All testing has been in Chrome on Linux, with phones simulated. These haven't be
 
 ## Licence
 
-Copyright (C) 2026 the author of Fable.
+Copyright (C) 2026 Trapper Flamingo.
 
 Fable is free software under the [GNU Affero General Public License, version 3 only](LICENSE). You can use it, change it, share it and charge for it. If you share a changed version, or run one for other people as a website, you must offer them its source code under the same licence. Fable comes with no warranty.
 

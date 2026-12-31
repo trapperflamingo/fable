@@ -1,6 +1,6 @@
 // Entry point: lifecycle listeners and startup.
 //
-// Fable, a writing studio. Copyright (C) 2026 the author of Fable.
+// Fable, a writing studio. Copyright (C) 2026 Trapper Flamingo.
 // SPDX-License-Identifier: AGPL-3.0-only, with the additional permissions in LICENSE-EXCEPTIONS.txt.
 import './connect.js';
 import { FableDB, LEGACY_DB, StorageHealth } from './core/db.js';

@@ -14,7 +14,7 @@ async def main():
             c = await b.new_context(**o); g = await c.new_page(); errors = []; g.on('pageerror', lambda e: errors.append(str(e)))
             await g.goto('http://localhost:9197/index.html?action=open'); await ready(g)
             await g.evaluate("document.getElementById('m-about').click()"); await settle(g)
-            t = await g.inner_text('#modal-bg'); ok(f'{name}: says what it is', 'GNU Affero General Public License' in t and 'What you write is yours' in t and 'no warranty' in t, t[:200])
+            t = await g.inner_text('#modal-bg'); ok(f'{name}: says what it is', 'GNU Affero General Public License' in t and 'What you write is yours' in t and 'no warranty' in t and '© 2026 Trapper Flamingo' in t, t[:200])
             for f in FILES:
                 await g.click(f'[data-legal="{f}"] summary'); await g.wait_for_selector(f'[data-legal="{f}"][data-loaded]')
                 got = await g.inner_text(f'[data-legal="{f}"] .legal-text'); want = (A / f).read_text(encoding='utf-8')

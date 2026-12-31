@@ -33,7 +33,7 @@ export function openAboutModal() {
         <div>Fable is free software: you can use it, share it and change it under the GNU Affero General Public License, version 3.
           It comes with no warranty.</div>
         <div><strong>What you write is yours.</strong> The licence covers Fable’s code, not your work or the files you export.</div>
-        <div class="muted fs-sm">Copyright © 2026 the author of Fable</div>
+        <div class="muted fs-sm">Copyright © 2026 Trapper Flamingo</div>
         ${SOURCE_URL ? `<a class="btn btn-surface" href="${esc(SOURCE_URL)}" target="_blank" rel="noopener">Get the source code</a>` : ''}
         ${TEXTS.map(([file, name]) => `<details class="legal" data-legal="${file}"><summary>${name}</summary>
           <div class="legal-text" tabindex="0" role="region" aria-label="${name}">Loading…</div></details>`).join('')}
