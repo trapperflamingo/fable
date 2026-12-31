@@ -16,7 +16,7 @@
 import { isUntitled } from '../core/craft.js';
 import { refreshAll } from '../core/calls.js';
 import { newDoc } from '../core/documents.js';
-import { $, downloadBlob, showOwnFiles, toast } from '../core/dom.js';
+import { $, downloadBlob, printPage, showOwnFiles, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { emphasisHtml, inlineRuns, runsToMarkers, stripLinks } from '../core/inline-format.js';
 import {
@@ -145,14 +145,6 @@ function avPrintHtml({ title, author }) {
   </style></head><body><h1>${esc(title)}</h1><div class="by">${esc(author)} · runs about ${formatRuntime(total / 60)}</div>${sections}</body></html>`;
 }
 
-function openPrint(html) {
-  const w = window.open('', '_blank');
-  if (!w) { toast('Allow pop-ups for Fable to open the print view'); return false; }
-  w.document.write(html); w.document.close();
-  setTimeout(() => { try { w.focus(); w.print(); } catch { /* the view stays open to print by hand */ } }, 300);
-  return true;
-}
-
 // ---------------------------------------------------------------------------------------
 // Fountain and Final Draft
 
@@ -226,7 +218,7 @@ export function openScriptExportModal() {
         app?</span><button class="cyan" id="sx-import">Import Fountain or Final Draft…</button></div>`}
       <div class="muted fs-sm">${av
         ? 'The PDF and Word file lay out video and audio side by side with each row’s time. The spreadsheet has a row per shot.'
-        : 'The PDF pages break exactly where the editor shows them. In the print dialog, choose “Save as PDF”. Word chooses its own breaks, '
+        : 'The PDF pages break exactly where the editor shows them. When asked, choose “Save as PDF”. Word chooses its own breaks, '
         + 'so its page count can differ a little.'}</div>
     </div>`, { sheet: true });
   const opts = () => ({
@@ -239,7 +231,7 @@ export function openScriptExportModal() {
     const o = opts(), name = fileSafe(o.title, 'Script');
     if (!av) { m.scriptPage = { basedOn: o.basedOn, draft: o.draft, contact: o.contact, titlePage: o.titlePage, sceneNumbers: o.sceneNumbers }; markMeta(); }
     switch (b.dataset.sx) {
-      case 'pdf': if (openPrint(av ? avPrintHtml(o) : scriptPrintHtml(o))) toast('Opened the print view. Choose Save as PDF to keep a file.'); break;
+      case 'pdf': void printPage(av ? avPrintHtml(o) : scriptPrintHtml(o), name); break;
       case 'docx': downloadBlob(av ? buildAvDocx(o) : buildScriptDocx(o), `${name}.docx`); toast(`Exported ${name}.docx`); break;
       case 'fdx': downloadBlob(new Blob([buildFDX(o)], { type: 'application/xml' }), `${name}.fdx`); toast(`Exported ${name}.fdx`); break;
       case 'fountain': downloadBlob(new Blob([buildFountain(o)], { type: 'text/plain' }), `${name}.fountain`); toast(`Exported ${name}.fountain`); break;

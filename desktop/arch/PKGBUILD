@@ -1,0 +1,31 @@
+# Maintainer: Trapper Flamingo <147541968+trapperflamingo@users.noreply.github.com>
+# Builds from the copy of the repository it's in:  cd desktop/arch && makepkg -si
+pkgname=fable-studio
+pkgver=69
+pkgrel=1
+pkgdesc='A writing studio for novels, poetry, songs and screenplays'
+arch=('any')
+url='https://github.com/trapperflamingo/fable'
+license=('AGPL-3.0-only AND CC-BY-SA-4.0')
+depends=('electron' 'hicolor-icon-theme')
+optdepends=('speech-dispatcher: Read Aloud')
+_id=io.github.trapperflamingo.fable
+
+package() {
+  local repo="$startdir/../.." app="$pkgdir/usr/share/$pkgname"
+  install -d "$app/lib"
+  install -m644 "$repo"/desktop/{main.js,preload.js,package.json} "$app/"
+  install -m644 "$repo"/desktop/lib/*.js "$app/lib/"
+  cp -r --no-preserve=ownership,mode "$repo/fable" "$app/fable"
+  rm "$app/fable/sw.js" # only for the web
+
+  install -Dm755 "$repo/desktop/linux/fable-studio" "$pkgdir/usr/bin/fable-studio"
+  install -Dm644 "$repo/desktop/linux/$_id.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$repo/desktop/linux/$_id.xml" -t "$pkgdir/usr/share/mime/packages/"
+  install -Dm644 "$repo/desktop/linux/$_id.metainfo.xml" -t "$pkgdir/usr/share/metainfo/"
+  local size
+  for size in 192 512; do
+    install -Dm644 "$repo/fable/icons/icon-$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/$_id.png"
+  done
+  install -Dm644 "$repo"/fable/{LICENSE,LICENSE-EXCEPTIONS,THIRD-PARTY-NOTICES}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

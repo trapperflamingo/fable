@@ -8,7 +8,7 @@
 // separator, chapter headings, font, front matter, contact block, format). With no preset
 // the defaults reproduce the original behaviour exactly. exportManuscript() runs without the
 // dialog, so a preset can export in one step from the command palette.
-import { $, downloadBlob, toast } from '../core/dom.js';
+import { $, downloadBlob, printPage, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
 import { countFieldFor, craftOf } from '../core/craft.js';
 import {
@@ -176,8 +176,8 @@ export function exportManuscript(fmt, opts) {
       style="max-width:680px;margin:40px auto;">${buildHtml(o)}</body></html>`], { type: 'text/html' }), `${title}.html`);
 
   } else if (fmt === 'print') {
-    const w = window.open('', '_blank');
-    if (w) { w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title></head><body>${buildHtml(o)}</body></html>`); w.document.close(); w.print(); }
+    void printPage(`<!DOCTYPE html><html><head><title>${esc(title)}</title></head><body>${buildHtml(o)}</body></html>`, title);
+    return;
 
   } else if (fmt === 'docx') {
     const font = EXPORT_FONTS[o.font]?.word || (o.smf ? 'Courier New' : 'Georgia'), sp = o.smf ? '480' : '276';
@@ -292,7 +292,7 @@ export function exportManuscript(fmt, opts) {
     downloadBlob(buildZip(files), `${title}.epub`);
   }
 
-  toast(fmt === 'print' ? 'Opened the print view' : `Exported ${title}.${fmt}`);
+  toast(`Exported ${title}.${fmt}`);
 }
 
 // One-step export with a saved preset (command palette and the dialog's preset button).

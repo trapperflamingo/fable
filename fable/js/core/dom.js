@@ -14,6 +14,23 @@ export function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Opens a finished page to print or keep as a PDF, and says what happened. In a browser it's a
+// new tab with the browser's own print window; the desktop app asks where to put the PDF.
+export async function printPage(html, title) {
+  const desk = window.fableDesktop?.print;
+  if (desk) {
+    const r = await desk({ html, title });
+    if (r.saved) toast(`Saved ${r.name}`);
+    else if (r.error) toast(r.error);
+    return;
+  }
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups for Fable to open the print view'); return; }
+  w.document.write(html); w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch (_) { /* the view stays open to print by hand */ } }, 300);
+  toast('Opened the print view. Choose Save as PDF to keep a file.');
+}
+
 export function toast(msg, actionLabel, actionFn) {
   // Recreated if anything removed it, so a message is never lost to a crash.
   let wrap = $('toast-wrap');

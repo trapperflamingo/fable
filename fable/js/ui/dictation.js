@@ -16,7 +16,8 @@ import { closeModal, openModal } from './modal.js';
 import { icon } from './icons.js';
 
 const NOTICE_KEY = 'fable_dictation_notice_v1';
-const Recognition = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+// The desktop app has the name but not the service behind it, so dictation can't work there.
+const Recognition = () => (window.fableDesktop ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
 
 export const Dictation = {
   get available() { return !!Recognition(); },
@@ -149,7 +150,10 @@ function vendorNote() {
 
 export function toggleDictation() {
   if (Dictation.active) { stopDictation(); return; }
-  if (!Dictation.available) { toast('This browser doesn’t offer dictation. Try Chrome, Edge or Safari.'); return; }
+  if (!Dictation.available) {
+    toast(window.fableDesktop ? 'The desktop app doesn’t have dictation. Your system may have its own.' : 'This browser doesn’t offer dictation. Try Chrome, Edge or Safari.');
+    return;
+  }
   if (!textarea()) { toast('Open a document in the editor to dictate'); return; }
   let seen = false;
   try { seen = !!local.getItem(NOTICE_KEY); } catch (_) { /* show it again */ }

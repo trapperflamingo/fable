@@ -24,6 +24,7 @@ Then open http://localhost:8000. Opening `index.html` straight from disk won't w
 | | |
 |---|---|
 | `fable/` | The app. This is the only folder to put online |
+| `desktop/` | The Linux desktop app, which puts a window around `fable/` |
 | `tools/` | Tests, and scripts for keeping the code tidy |
 | `docs/ARCHITECTURE.md` | How the code fits together, and where to make common changes |
 
@@ -36,6 +37,27 @@ To host it somewhere else:
 Copy `fable/` to any static host that uses HTTPS. Offline use and installing need HTTPS.
 
 **Choose the web address first.** Browsers store work separately for each address, so if the address changes, writers have to move their projects with a backup. All sites under one `username.github.io` also share the same storage, so a domain of its own is safer.
+
+## The Linux desktop app
+
+It saves to real `.fable` files, opens them from the file manager, backs up to a folder and makes PDFs itself. It uses the Electron that Arch, CachyOS and similar systems already package, so `pacman` keeps that part up to date.
+
+```
+sudo pacman -S --needed base-devel git
+git clone https://github.com/trapperflamingo/fable
+cd fable/desktop/arch
+makepkg -si
+```
+
+To update it, run `git pull` and `makepkg -si` there again. To remove it, `sudo pacman -R fable-studio`; your work stays in `~/.config/fable-studio` and `Documents/Fable Backups`.
+
+- **It keeps its own projects,** apart from any browser. Move them with a backup.
+- **Backups are on from the start,** in `Documents/Fable Backups`. Change that in the ▾ menu.
+- **The menu bar** shows when you press Alt.
+- **Spelling dictionaries** come from Google's server the first time. Nothing you write is sent. Edit › Check Spelling turns it off.
+- **Not included:** dictation and Google Drive.
+
+To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`.
 
 ## Google Drive
 
@@ -63,7 +85,7 @@ python3 tools/run.py home script    only tests with either word in their name
 
 GitHub runs the same tests on every push.
 
-**When you change the app,** raise `VERSION` in `fable/sw.js` and `fable/js/core/version.js`, or installed copies won't update. List any new file in `SHELL` there too.
+**When you change the app,** raise `VERSION` in `fable/sw.js` and `fable/js/core/version.js`, and the version in `desktop/package.json` and `desktop/arch/PKGBUILD`, or installed copies won't update. List any new file in `SHELL` there too.
 
 ## Not tested yet
 
@@ -72,6 +94,7 @@ All testing has been in Chrome on Linux, with phones simulated. These haven't be
 - Safari, Firefox, and real iPhones, iPads and Android phones
 - exported files in Microsoft Word and Final Draft
 - Google Drive
+- the desktop app on a real computer: Wayland, printers and spelling
 - screen readers
 
 ## Licence

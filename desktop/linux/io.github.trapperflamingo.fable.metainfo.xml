@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.trapperflamingo.fable</id>
+  <name>Fable</name>
+  <summary>Write novels, poetry, songs and screenplays</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <developer id="io.github.trapperflamingo"><name>Trapper Flamingo</name></developer>
+  <description>
+    <p>Fable is a writing studio that keeps everything on your own computer. There's no account and no server.</p>
+    <ul>
+      <li>A calm editor for prose and verse, and a screenplay editor that lays out pages as you type</li>
+      <li>Corkboard, outliner, plot grid, timeline and a web of characters and places</li>
+      <li>Snapshots, alternate takes, comments and revision passes</li>
+      <li>Word, ePub, PDF, Final Draft and Fountain export</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.trapperflamingo.fable.desktop</launchable>
+  <url type="homepage">https://github.com/trapperflamingo/fable</url>
+  <url type="bugtracker">https://github.com/trapperflamingo/fable/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

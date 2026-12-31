@@ -1,0 +1,20 @@
+{
+  "name": "fable-studio",
+  "productName": "Fable",
+  "version": "69.0.0",
+  "description": "A writing studio for novels, poetry, songs and screenplays",
+  "homepage": "https://github.com/trapperflamingo/fable",
+  "author": "Trapper Flamingo",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "main": "main.js",
+  "desktopName": "io.github.trapperflamingo.fable.desktop",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "playwright-core": "^1.66.1"
+  }
+}

@@ -2,7 +2,7 @@
 
 Fable is a writing studio for novelists, poets, songwriters and screenwriters. This document explains how the app is put together: what each part owns, how data moves from a keystroke to disk, and where to look when you change something.
 
-It describes the web build in this folder. A desktop shell is referred to as `window.fableDesktop`; its code is not part of this source.
+It describes the web app in `fable/`, and the Linux desktop app in `desktop/` (§13), which the page knows as `window.fableDesktop`.
 
 ---
 
@@ -296,7 +296,7 @@ updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
   - device or all projects: `prefs.js` with a `clean*` function, plus scope if needed.
 - **A new export:** for manuscripts, `compile.js`; for scripts, `script-export.js` (Word in `script-word.js`). Build from `getManuscriptOutline()`.
 - **Calling something further up** (a core module that needs a view redrawn, say): don't import it. Declare it in `core/calls.js` and connect it in `connect.js`.
-- **Any new file:** add it to `SHELL` in `sw.js` and bump `VERSION`, there and in `js/core/version.js`.
+- **Any new file:** add it to `SHELL` in `sw.js` and bump `VERSION`, there, in `js/core/version.js`, and in `desktop/package.json` and `desktop/arch/PKGBUILD`.
 - **A new icon:** add the symbol to both `index.html` and `js/ui/icons.js` (`ICONS` and `SPRITE`).
 
 ---
@@ -322,3 +322,25 @@ Before shipping a change:
 3. When a line gets too long, `node tools/wrap_lines.mjs files…` wraps JavaScript, and `python3 tools/wrap_styles.py` the stylesheet and `index.html`. Both refuse to change what the code means.
 
 `structure_test` checks the import rules, that every file is listed in `sw.js`, that no style setting is always overridden or rule written twice, and that no line is over 200 characters.
+
+---
+
+## 13. The desktop app
+
+`desktop/` is an Electron app that shows the same `fable/` folder, unchanged, at `app://fable/`. The page asks whether `window.fableDesktop` is there; without it, everything works as on the web.
+
+| File | Owns |
+|---|---|
+| `main.js` | The window, serving `fable/`, permissions, closing, crashes, and opening files from outside. One window and one copy of the app at a time. |
+| `preload.js` | `window.fableDesktop`: the only things the page can ask for. |
+| `lib/files.js` | `.fable` files, with the same calls as `web-files.js`. |
+| `lib/backups.js` | Backups to a folder, with the same calls as `local-archive.js`. |
+| `lib/printing.js` | PDFs and printing. The page calls `printPage()` in `dom.js`, on the web and here. |
+| `lib/menus.js`, `lib/store.js` | Menus; small settings files, and `writeWhole()`, which writes beside a file and swaps it in. |
+| `linux/`, `arch/` | The launcher, menu entry, file type and icon; the Arch package. |
+
+- **The page is treated as a stranger.** It runs in a sandbox, can't leave `app://fable/`, and can only read or write files the writer has chosen, which `chosen-files.json` remembers.
+- **Closing waits** for the project, its file and a last backup. After 10 seconds the writer is asked.
+- **Its data** is in `~/.config/fable-studio`. The app's identity is `io.github.trapperflamingo.fable`.
+- **Electron comes from the system,** so any recent version may run it. `ELECTRON=… xvfb-run -a npm test` tries one; 43, 44 and 45 have been tested.
+- **Not there:** Google Drive (`fableDesktop.drive`) and dictation.
