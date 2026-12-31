@@ -296,7 +296,7 @@ export function renderInspector() {
           ? snaps.map(s => `<div class="card bg-0 p-2${s.auto ? ' snap-auto' : ''}">
           <div class="flex justify-between gap-2 mb-1"><strong
           class="truncate">${esc(s.title)}${s.auto ? ' <span class="label-xs">auto</span>' : ''}</strong><span
-          class="mono muted fs-xs shrink-0">${s.wordCount}w</span></div>
+          class="mono muted fs-xs shrink-0">${+s.wordCount || 0}w</span></div>
           <div class="muted fs-xs mb-1">${esc(relTime(s.createdAt))} · ${esc(drift(s))}</div>
           <div class="flex gap-2 fs-sm"><button class="cyan" data-cmp-snap="${s.id}">Compare</button><button class="gold"
             data-rest-snap="${s.id}">Restore</button><button class="pink" data-del-snap="${s.id}">Delete</button></div></div>`).join('')

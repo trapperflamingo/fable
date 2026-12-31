@@ -275,7 +275,8 @@ async function openFromRead(r) {
     if (!await openHere(linked)) return;
     const proj = await FableDB.tryLoad(linked.dbName);
     if (!proj?.meta) { release(linked.dbName); toast(`Couldn't open "${linked.title}"`); return; }
-    await activate(linked, proj); // checks the file for newer changes
+    try { await activate(linked, proj); } // checks the file for newer changes
+    catch (_) { toast(`${name} is damaged and couldn’t be opened`); return; }
     toast(`Opened ${name}`);
     return;
   }
@@ -286,7 +287,8 @@ async function openFromRead(r) {
     return;
   }
   if (!clean.ok) { toast(`Couldn't open ${name}: ${clean.error}`); return; }
-  await createProject(clean.project, { file: { path: r.path, hash: r.hash, mtimeMs: r.mtimeMs, size: r.size, dirty: false, savedAt: null } });
+  try { await createProject(clean.project, { file: { path: r.path, hash: r.hash, mtimeMs: r.mtimeMs, size: r.size, dirty: false, savedAt: null } }); }
+  catch (_) { toast(`${name} is damaged, so it wasn’t opened`); return; }
   toast(`Opened ${name}. Changes save to this file automatically.`);
 }
 

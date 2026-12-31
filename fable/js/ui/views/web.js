@@ -27,7 +27,7 @@ export function renderWeb(root) {
         <div id="web-canvas" class="relative">
           <svg id="web-svg" class="w-full h-full"></svg>
           <div id="web-nodes" class="relative">
-            ${ents.map(e => `<div class="web-node ${S.webConnectSrc === e.id ? 'selected' : ''}" data-nid="${e.id}" style="left:${e.webPos.x}px;top:${e.webPos.y}px;">
+            ${ents.map(e => `<div class="web-node ${S.webConnectSrc === e.id ? 'selected' : ''}" data-nid="${e.id}" style="left:${+e.webPos.x}px;top:${+e.webPos.y}px;">
               <div class="label-xs cyan">${esc(sectionOf(S.state.meta, e.category)?.label || e.category)}</div>
               <div class="font-bold mt-1">${esc(e.title)}</div>
               <div class="muted truncate fs-sm mt-1">${esc(e.role || e.atmosphere || e.synopsis || '')}</div>
@@ -41,10 +41,10 @@ export function renderWeb(root) {
     $('web-svg').innerHTML = S.state.meta.edges.map(ed => {
       const a = getDoc(ed.fromId), b = getDoc(ed.toId);
       if (!a?.webPos || !b?.webPos) return '';
-      const x1 = a.webPos.x + 88, y1 = a.webPos.y + 34, x2 = b.webPos.x + 88, y2 = b.webPos.y + 34, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const x1 = +a.webPos.x + 88, y1 = +a.webPos.y + 34, x2 = +b.webPos.x + 88, y2 = +b.webPos.y + 34, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       return `<g data-del-edge="${ed.id}" class="cursor-pointer">
-          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ed.color || '#00f0ff'}" stroke-width="2" stroke-opacity="0.8"/>
-          <rect x="${mx - 64}" y="${my - 11}" width="128" height="22" rx="11" fill="var(--bg-1)" stroke="${ed.color || '#00f0ff'}"/>
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${esc(ed.color || '#00f0ff')}" stroke-width="2" stroke-opacity="0.8"/>
+          <rect x="${mx - 64}" y="${my - 11}" width="128" height="22" rx="11" fill="var(--bg-1)" stroke="${esc(ed.color || '#00f0ff')}"/>
           <text x="${mx}" y="${my + 3.5}" text-anchor="middle" fill="var(--text-0)" font-size="10.5">${esc(ed.label.slice(0, 20))}</text>
         </g>`;
     }).join('');

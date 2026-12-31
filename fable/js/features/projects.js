@@ -5,6 +5,7 @@ import { leaveHome, refreshHome } from '../core/calls.js';
 import { FableDB, StorageHealth } from '../core/db.js';
 import { $, downloadBlob, toast } from '../core/dom.js';
 import { ManuscriptIndexer } from '../core/indexer.js';
+import { logged } from '../core/problems.js';
 import { CRAFTS, DEFAULT_CRAFT, craftOf, untitled } from '../core/craft.js';
 import { DEFAULT_FORMAT, FORMATS, formatOf } from '../core/screenplay.js';
 import { createBlankProject, isUntouched, migrateProjectData } from '../core/project-factory.js';
@@ -41,12 +42,24 @@ export async function activate(entry, proj, { stay = false } = {}) {
   // Finish writing the project being left to its file before switching.
   if (Projects.data.activeId !== entry.id) await FileLink.flush();
   const left = Projects.active(), unused = left && left.id !== entry.id && left.starter && !left.file && holds(left.dbName) && isUntouched(S.state);
-  resetTransientState();
-  FableDB.useDb(entry.dbName);
-  S.state = migrateProjectData(proj);
-  Projects.data.activeId = entry.id; Projects.write();
-  ManuscriptIndexer.sig = ''; ManuscriptIndexer.indexAll(S.state.documents);
-  bootUI();
+  const was = S.state;
+  const show = (dbName, state, id) => {
+    resetTransientState();
+    FableDB.useDb(dbName);
+    S.state = state;
+    Projects.data.activeId = id;
+    ManuscriptIndexer.sig = ''; ManuscriptIndexer.indexAll(S.state.documents);
+    bootUI();
+  };
+  // The new project is only remembered as the open one after it has been shown, so one that
+  // can't be shown never gets in the way of the others.
+  try { show(entry.dbName, migrateProjectData(proj), entry.id); }
+  catch (err) {
+    logged('couldn’t show a project')(err);
+    if (left && left.id !== entry.id) { show(left.dbName, was, left.id); releaseOthers(left.dbName); }
+    throw err;
+  }
+  Projects.write();
   if (stay) refreshHome(); else leaveHome();
   FileLink.onActivated();
   // The blank project Fable starts a new writer with goes once there's a real one.
@@ -62,7 +75,8 @@ export async function openProject(id) {
   const proj = await FableDB.tryLoad(entry.dbName);
   if (!proj?.meta) { release(entry.dbName); toast(`Couldn't open "${entry.title}"`); return; }
   closeModal();
-  await activate(entry, proj);
+  try { await activate(entry, proj); }
+  catch (_) { toast(`“${entry.title}” is damaged and couldn’t be opened. It’s still on this device.`); return; }
   toast(`Opened "${S.state.meta.title || 'Untitled'}"`);
 }
 
@@ -74,7 +88,11 @@ export async function createProject(proj, { file = null } = {}) {
   const entry = Projects.add(dbName, proj);
   if (file) { entry.file = file; Projects.write(); }
   closeModal();
-  await activate(entry, proj);
+  try { await activate(entry, proj); }
+  catch (err) { // nothing half-added is left behind
+    Projects.remove(entry.id); await FableDB.deleteDb(dbName);
+    throw err;
+  }
   return entry;
 }
 

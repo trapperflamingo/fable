@@ -12,7 +12,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox']); errs=[]
     async def new(w=1440,h=900,t=False,port=9119,craft=('screenplay','feature')):
-      c=await b.new_context(viewport={'width':w,'height':h},is_mobile=t,has_touch=t); g=await c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); await g.goto(f'http://localhost:{port}/index.html?action=open'); await ready(g)
+      c=await b.new_context(bypass_csp=True, viewport={'width':w,'height':h},is_mobile=t,has_touch=t); g=await c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); await g.goto(f'http://localhost:{port}/index.html?action=open'); await ready(g)
       await g.evaluate("()=>{for(const el of document.querySelectorAll('body > div'))if(/Preview —/.test(el.textContent)&&!el.id)el.remove()}")
       if craft: await g.evaluate(MK,list(craft)); await settle(g)
       return g

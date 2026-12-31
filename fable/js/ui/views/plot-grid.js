@@ -21,7 +21,7 @@ export function renderPlotGrid(root) {
             data-open-doc="${s.id}">${esc(s.title)}</button></th>`).join('')}</tr></thead>
           <tbody>${pls.length ? '' : `<tr><td class="muted fs-sm p-3" colspan="${scenes.length + 1}">No plotlines yet. Add one to track a subplot across scenes.</td></tr>`}${pls.map(pl => `<tr>
             <td class="plot-sticky-col rounded-sm font-bold p-3 plot-sticky-shadow"
-              style="border-left:4px solid ${pl.color};"><button class="plotline-name" data-edit-pl="${pl.id}"
+              style="border-left:4px solid ${esc(pl.color)};"><button class="plotline-name" data-edit-pl="${pl.id}"
               title="Rename, recolour or delete">${esc(pl.name)}<span class="plotline-edit" aria-hidden="true">✎</span></button></td>
             ${scenes.map(s => `<td class="plotgrid-cell"><textarea class="textarea bg-transparent border-0 p-0 fs-base"
               data-pg-doc="${s.id}" data-pg-pl="${pl.id}" rows="3"

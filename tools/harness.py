@@ -1,7 +1,7 @@
 """What every test needs: where the app and Chrome are, a web server, and when a page is ready.
 
 Set FABLE_APP, CHROME or FABLE_OUT to override what's found here."""
-import os, pathlib, shutil, socket, subprocess, sys, tempfile, time
+import asyncio, atexit, os, pathlib, shutil, socket, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 def _first(paths, what):
@@ -14,9 +14,15 @@ CHROME = _first([os.environ.get('CHROME'), *map(shutil.which, ('google-chrome', 
 OUT = os.environ.get('FABLE_OUT') or os.path.join(tempfile.gettempdir(), 'fable-tests')  # screenshots and exports
 os.makedirs(OUT, exist_ok=True)
 
+_servers = []
+atexit.register(lambda: [p.kill() for p in _servers])
+
 def serve(port, root=APP):
     """Serves a folder on a port, once it's answering."""
-    p = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '-d', str(root)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # A server left behind by a test that crashed would quietly serve some other copy of Fable.
+    try: socket.create_connection(('localhost', int(port)), .2).close(); sys.exit(f'Port {port} is in use. Stop what is using it first: pkill -f http.server')
+    except OSError: pass
+    p = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '-d', str(root)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); _servers.append(p)
     for _ in range(200):
         if p.poll() is not None: sys.exit(f'Port {port} is in use.')
         try: socket.create_connection(('localhost', int(port)), .2).close(); return p
@@ -72,23 +78,39 @@ SEED = '(() => { if (!/(\\/|index\\.html)$/.test(location.pathname)) return;\n' 
 })()'''
 
 try:
-    from playwright.async_api import Browser, Error
+    from playwright.async_api import Browser, Error, Frame, Page
     _context, _page = Browser.new_context, Browser.new_page
     # FABLE_MOTION=1 runs everything with the fades, as most people see it.
     MOTION = 'no-preference' if os.environ.get('FABLE_MOTION') else 'reduce'
     # The offline worker downloads every file again for each new context, so it's off unless a
     # test asks for service_workers='allow'. Reduced motion skips the fades, which take time and prove nothing. A test about motion
     # asks for reduced_motion='no-preference'.
-    async def _new_context(self, *a, sample=True, **k):
+    # Fable's own security rule is on in every test (a few turn text into code themselves, and ask for bypass_csp), and anything it blocks fails the test (see
+    # run.py), unless the test means to be blocked: new_context(blocked_ok=True).
+    def _watch_rule(c): c.on('console', lambda m: print('Error: the security rule blocked something:', m.text[:300]) if 'Content Security Policy' in m.text else None)
+    async def _new_context(self, *a, sample=True, blocked_ok=False, **k):
         k = {'reduced_motion': MOTION, 'service_workers': 'block', **k}
         c = await _context(self, *a, **k); await c.add_init_script(WATCH)
+        if not blocked_ok: _watch_rule(c)
         if sample: await c.add_init_script(SEED)
         return c
     async def _new_page(self, *a, sample=True, **k):
         k = {'reduced_motion': MOTION, 'service_workers': 'block', **k}
-        p = await _page(self, *a, **k); await p.context.add_init_script(WATCH)
+        p = await _page(self, *a, **k); await p.context.add_init_script(WATCH); _watch_rule(p.context)
         if sample: await p.context.add_init_script(SEED)
         return p
+    # Playwright's own version turns text into code inside the page, which the rule forbids.
+    async def _wait_for(self, expression, *, arg=None, timeout=30000, **_):
+        end = time.time() + timeout / 1000
+        while True:
+            try:
+                got = await self.evaluate(expression, arg)
+                if got: return got
+            except Error as e:
+                if 'navigation' not in str(e) and 'destroyed' not in str(e): raise  # the page was changing
+            if time.time() > end: sys.exit(f'Gave up waiting for: {expression[:200]}')
+            await asyncio.sleep(.03)
+    Page.wait_for_function = Frame.wait_for_function = _wait_for
     Browser.new_context, Browser.new_page = _new_context, _new_page
 except ImportError:
     Error = Exception  # structure_test needs no browser

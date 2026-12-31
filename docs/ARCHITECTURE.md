@@ -70,6 +70,7 @@ flowchart TB
 | `tabs.js` | One tab at a time for each project: `claim`, `takeOver`, `release` and `inUse`, built on browser locks. `registry.js` and `prefs.js` take in changes made in other tabs. |
 | `calls.js` | How a module reaches one built on top of it without importing it: late calls, connected in `js/connect.js`, and signals. This keeps imports free of loops. |
 | `problems.js`, `ideas.js` | `logged()`, for errors Fable can carry on from; Idea Inbox limits and `titleFromIdea`. |
+| `shape.js` | `repairProject()`: puts a project's data into the shape the rest of Fable expects. It runs on every project opened, through `migrateProjectData()`. |
 | `documents.js` | `newDoc()`, the one place a new document's fields are set out. |
 | `db.js` | IndexedDB. One database per project, with 4 stores: `meta` (key `key`), `documents` (key `id`), `snapshots` (key `id`) and `writingLog` (key `date`). Also `StorageHealth`, which requests persistent storage and reports usage. The legacy single-project database `fable_studio_v2` is kept and registered as a project. `load` returns null for nothing there and throws if it can't read; `tryLoad` gives null for both. When a save fails, `keepEmergency` puts the whole project in localStorage, and `load` prefers that copy until a save works. |
 | `registry.js` | The list of projects on this device (localStorage `fable_projects_v1`), and which one is active. It's a convenience index only: the data itself lives in each project's database. |
@@ -241,6 +242,9 @@ updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
 
 - **Data stays on the device** unless the writer links a file or uses Drive, which asks only for `drive.file`.
 - **All imported data is validated** by `sanitize.js` (projects, backups, `.fable` files, settings files) or by its own parser (beta notes, Fountain and FDX files). Anything shown is escaped (`esc`). Images are decoded and re-encoded, and SVG is refused.
+- **Every project is repaired as it opens** (`shape.js`), so numbers, ids and settings that go straight into the page are what they claim to be.
+- **Only Fable's own scripts run.** A Content Security Policy in `index.html` allows nothing else but Google's for Drive.
+- **A project that can't be shown is never left open:** `activate()` returns to the one before.
 - **The beta reader copy is self-contained**: its config JSON is escaped so `<` can't end its `<script>`, and the reader's notes are escaped on display.
 
 ---
@@ -279,7 +283,7 @@ updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
 
 - **A new view:** add `views/<name>.js` exporting `render<Name>(root)`, route it in `workspace.js`, and add it to the navigation rail in `index.html` and the palette. Read from `S.state`, and write through `markDoc` / `markMeta`.
 - **A new project type:** add an entry to `CRAFTS` in `craft.js`. Then check the places that read `reflow`, `countBy`, `script` and `lenses`, add starting structure in `project-factory.js` and structures in `beat-templates.js`.
-- **A new document field:** give it a starting value in `newDoc()` (`documents.js`), add it to `craft.FIELDS` or the custom fields, make `sanitize.js` accept it, and show it in `inspector.js`.
+- **A new document field:** give it a starting value in `newDoc()` (`documents.js`), a type in `repairProject()` (`shape.js`), add it to `craft.FIELDS` or the custom fields, make `sanitize.js` accept it, and show it in `inspector.js`.
 - **A new setting:**
   - per project: `meta.settings`, read with a default;
   - device or all projects: `prefs.js` with a `clean*` function, plus scope if needed.
@@ -301,7 +305,7 @@ The tests are Playwright scripts (Python) driving headless Chrome against a stat
 - **Phones and access:** phone and touch (`phone_test`, `touch_polish_test`, `m3_touch_test`), tour and keyboard access (`tour_a11y_test`).
 - **Beta readers and verse:** `beta_test`, `verse_help_test`.
 - **Screenplays:** `script_test`, `av_test`, `script_io_test`, `script_split_test`, `script_word_test`.
-- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`.
+- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`.
 
 Pure modules (`screenplay.js`, `rhyme.js`, `diff.js`, `inline-format.js`) also run directly in Node.
 

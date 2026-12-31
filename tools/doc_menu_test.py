@@ -11,7 +11,7 @@ TITLES="S.state.documents.filter(d=>!d.deleted&&d.category==='manuscript'&&d.typ
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
-    pg=await b.new_page(viewport={'width':1440,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg=await b.new_page(bypass_csp=True, viewport={'width':1440,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.goto('http://localhost:9113/index.html?action=open'); await ready(pg)
     await pg.evaluate("()=>{for(const el of document.querySelectorAll('body > div'))if(/Preview —/.test(el.textContent)&&!el.id)el.remove()}")
     st=lambda f: pg.evaluate(ST,f)
@@ -67,7 +67,7 @@ async def main():
     ok('nothing left marked',await pg.evaluate("!document.querySelector('.is-dragging,.drop-before,.drop-after')"))
     small=await pg.evaluate("[...document.querySelectorAll('button')].filter(e=>e.checkVisibility()).map(e=>[e.className||e.id,e.getBoundingClientRect()]).filter(x=>x[1].height<23.5||x[1].width<23.5).map(x=>x[0])"); ok('no button under 24px',not small,small)
     ok('no page errors',not errs,errs)
-    pg=await (await b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)).new_page(); await pg.goto('http://localhost:9113/index.html?action=open'); await ready(pg)
+    pg=await (await b.new_context(bypass_csp=True, viewport={'width':390,'height':844},is_mobile=True,has_touch=True)).new_page(); await pg.goto('http://localhost:9113/index.html?action=open'); await ready(pg)
     await pg.evaluate("import('/js/ui/command-palette.js').then(m=>m.openCommandPalette())"); await settle(pg); await pg.fill('#cmd-in','duplicate'); await settle(pg); await pg.keyboard.press('Enter'); await settle(pg)
     ok('phones can duplicate from the command palette',len(await pg.evaluate(ST,TITLES))==4)
     await b.close()

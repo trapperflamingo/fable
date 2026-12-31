@@ -15,7 +15,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox']); errs=[]
     async def new(w=1440,h=900,t=False,url='http://localhost:9117/index.html'):
-      g=await (await b.new_context(viewport={'width':w,'height':h},is_mobile=t,has_touch=t,accept_downloads=True)).new_page(); g.on('pageerror',lambda e:errs.append(str(e)))
+      g=await (await b.new_context(bypass_csp=True, viewport={'width':w,'height':h},is_mobile=t,has_touch=t,accept_downloads=True)).new_page(); g.on('pageerror',lambda e:errs.append(str(e)))
       await g.goto(url); await ready(g); await g.evaluate(CL); return g
     g=await new(); st=lambda f:g.evaluate(ST,f); toast=lambda:g.evaluate("[...document.querySelectorAll('.toast')].map(t=>t.innerText).join('|')")
     ok('opens on Home',await g.evaluate(HOME)); ok('it offers to carry on','Neon Tide' in await g.inner_text('#home-continue')); ok('the studio behind can’t be reached',await g.evaluate("document.querySelector('.app-shell').inert")); await g.screenshot(path=OUT+'/h1.png')

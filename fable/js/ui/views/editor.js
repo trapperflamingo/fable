@@ -76,8 +76,8 @@ export function renderEditor(root) {
       ${script ? scriptToolbarHtml() : `<div class="editor-toolbar">
         <div class="flex items-center gap-1 wrap">
           <button id="ed-tw" class="btn ${s.typewriter ? 'btn-cyan' : 'btn-surface'}">Typewriter</button>
-          <button id="ed-focus" class="btn ${s.focusMode !== 'off' ? 'btn-cyan' : 'btn-surface'}">Focus: ${s.focusMode}</button>
-          <button id="ed-dlg" class="btn ${s.dialogueMode !== 'off' ? 'btn-cyan' : 'btn-surface'}">Dialogue: ${s.dialogueMode}</button>
+          <button id="ed-focus" class="btn ${s.focusMode !== 'off' ? 'btn-cyan' : 'btn-surface'}">Focus: ${esc(s.focusMode)}</button>
+          <button id="ed-dlg" class="btn ${s.dialogueMode !== 'off' ? 'btn-cyan' : 'btn-surface'}">Dialogue: ${esc(s.dialogueMode)}</button>
           <button id="ed-lenses" class="btn ${anyLens ? 'btn-cyan' : 'btn-surface'}">Lenses</button>
           <button id="ed-cmt" class="btn btn-surface">+ Comment</button>
           <button id="ed-tts" class="btn ${S.ttsBarOpen ? 'btn-cyan' : 'btn-surface'}">Read Aloud</button>

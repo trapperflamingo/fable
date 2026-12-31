@@ -200,8 +200,10 @@ export async function restoreProjects(chosen, settings = null, notes = null) {
   const undoSettings = settings ? restoreSettings(settings) : null;
   const added = notes ? mergeNotes(notes) : 0;
   closeModal();
-  if (reloadActive) await activate(reloadActive.entry, reloadActive.proj);
-  else if (restored === 1 && lastEntry) await activate(lastEntry, lastProj);
+  try {
+    if (reloadActive) await activate(reloadActive.entry, reloadActive.proj);
+    else if (restored === 1 && lastEntry) await activate(lastEntry, lastProj);
+  } catch (_) { toast(`“${lastEntry.title}” was restored, but it’s damaged and couldn’t be opened`); return; }
   const msg = [chosen.length ? `${restored} project${restored === 1 ? '' : 's'}` : '',
     notes ? (added ? noteCount(added) : 'no loose notes you didn’t already have') : '', undoSettings ? 'your settings' : ''].filter(Boolean)
     .join(' and ');

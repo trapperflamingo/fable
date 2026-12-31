@@ -133,7 +133,7 @@ export function bindGlobalEvents() {
           await createProject(clean.project);
           toast(`Imported "${clean.project.meta.title || 'Untitled'}" as a new project`);
         } else toast(`Invalid .fable archive: ${clean.error}`);
-      } catch (_) { toast('Invalid .fable archive'); }
+      } catch (_) { toast('That file is damaged or isn’t a Fable project, so nothing was added'); }
       e.target.value = '';
     };
     r.readAsText(f);

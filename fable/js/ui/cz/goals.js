@@ -48,7 +48,7 @@ export function goalsHtml() {
           ? `<input id="gl-min" type="number" class="input mono" min="${MINUTE_LIMITS[0]}" max="${MINUTE_LIMITS[1]}" step="5"
             value="${g.minutes}" aria-label="Minutes a day" /><span>minutes a writing day</span>`
           : `<input id="gl-daily" type="number" class="input mono" min="1" step="${c.unit === 'lines' ? 1 : 50}"
-            value="${meta.dailyGoal || c.daily}"
+            value="${+meta.dailyGoal || c.daily}"
             aria-label="${esc(cap(c.unit))} a day" /><span>${esc(c.unit)} a writing day <span class="cz-home project">This project</span></span>`}
       </div>
       <div class="cz-hint">${g.unit === 'minutes'
@@ -60,7 +60,7 @@ export function goalsHtml() {
       <div class="cz-title">This project’s target <span class="cz-home project">This project</span></div>
       <div class="grid-2">
         <label class="flex flex-col gap-1"><span class="label-xs">${esc(cap(c.unit))} goal</span><input id="gl-total" type="number"
-          class="input mono" min="10" value="${meta.wordGoal || c.goal}" /></label>
+          class="input mono" min="10" value="${+meta.wordGoal || c.goal}" /></label>
         <label class="flex flex-col gap-1"><span class="label-xs">Finish by</span><input id="gl-date" type="date" class="input mono" value="${esc(meta.deadlineDate || '')}" /></label>
       </div>
       <div class="cz-hint">${left

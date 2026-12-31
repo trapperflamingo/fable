@@ -15,7 +15,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION with every change, or installed copies won't get it.
-const VERSION = 'v64';
+const VERSION = 'v65';
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline
@@ -62,7 +62,7 @@ const SHELL = [
 './js/main.js',
 './js/package.json',
 './js/connect.js', './js/core/calls.js', './js/core/problems.js', './js/core/ideas.js', './js/ui/menu.js', './js/core/storage.js',
-'./js/core/tabs.js', './js/core/memory-storage.js', './js/core/documents.js', './js/ui/startup-problem.js',
+'./js/core/tabs.js', './js/core/shape.js', './js/core/memory-storage.js', './js/core/documents.js', './js/ui/startup-problem.js',
 './js/ui/actions.js',
 './js/ui/boot.js',
 './js/ui/command-palette.js',

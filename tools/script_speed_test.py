@@ -18,7 +18,7 @@ BIG="""async()=>{const f=await import('/js/core/project-factory.js'),p=await imp
 for(let i=0;i<60;i++)P.documents.push(newDoc({id:'s'+i,title:'S'+i,order:i,content:Array.from({length:12},(_,j)=>'ELENA\\n'+'the rain fell on the harbor and she said nothing at all '.repeat(3+(i+j)%4)).join('\\n\\n')}));P.meta.activeDocId='s3';await p.createProject(P)}"""
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox']); c=await b.new_context(viewport={'width':1440,'height':900}); g=await c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); await g.goto('http://localhost:9177/index.html?action=open'); await ready(g)
+    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox']); c=await b.new_context(bypass_csp=True, viewport={'width':1440,'height':900}); g=await c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); await g.goto('http://localhost:9177/index.html?action=open'); await ready(g)
     n,bad=await g.evaluate(SAME); ok('figures match a fresh count after every one of 90 edits',n==90 and not bad,bad)
     s=await c.new_cdp_session(g); await s.send('Performance.enable')
     async def left():

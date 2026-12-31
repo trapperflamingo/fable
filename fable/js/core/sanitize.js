@@ -5,6 +5,7 @@ import { IMAGES_PER_NOTE, IMAGE_DATA_URL, IMAGE_MAX_BYTES, dataUrlBytes } from '
 import { migrateProjectData } from './project-factory.js';
 import { SCOPED, cleanGoals, cleanLensPrefs, cleanLibrary } from './prefs.js';
 import { FORMATS } from './screenplay.js';
+import { HEX_COLOR, SAFE_ID } from './shape.js';
 
 /* ==========================================================================
    BACKUP & RESTORE (all projects in one .fablebackup file)
@@ -13,11 +14,9 @@ export const BACKUP_FORMAT = 'fable-backup';
 
 export const BACKUP_VERSION = 1;
 
-export const SAFE_ID = /^[A-Za-z0-9_.:-]{1,120}$/;
-
 export const SAFE_WORD = /^[a-z0-9-]{1,40}$/;
 
-export const HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
+export { SAFE_ID, HEX_COLOR };
 
 export const ID_KEY = /^(id|.*Id)$/;
 
@@ -176,7 +175,6 @@ export function sanitizeProject(raw) {
   // Idea inbox: plain text ideas, newest first.
   m.inbox = Array.isArray(m.inbox) ? m.inbox.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && typeof x.text === 'string' && x.text.trim())
     .slice(0, 500).map(x => ({ id: x.id, text: x.text.slice(0, 4000), createdAt: typeof x.createdAt === 'string' ? x.createdAt : '' })) : [];
-  m.plotlines.forEach(pl => { if (pl && typeof pl.name !== 'string') pl.name = String(pl?.name ?? 'Plotline'); });
   m.smartCollections.forEach(c => { if (c && typeof c === 'object') c.tags = cleanTags(c.tags); });
   if (!m.settings || typeof m.settings !== 'object') m.settings = {};
   const st = m.settings;

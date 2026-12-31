@@ -90,8 +90,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     Projects.data.activeId = starter.id;
     Projects.write();
   }
-  ManuscriptIndexer.indexAll(S.state.documents);
-  bootUI();
+  try { ManuscriptIndexer.indexAll(S.state.documents); bootUI(); }
+  catch (err) { // damaged in a way nothing repaired: say so, and offer the other projects
+    console.warn('Fable couldn’t show the project:', err);
+    haltSaving(); showUnreadable(Projects.active(), S.state); document.documentElement.dataset.ready = ''; return;
+  }
   if (inMemory) { showMemoryNotice(inMemory); $('save-pill').textContent = savedLabel(); }
   // First visit: offer the one-minute tour (once, as a toast), when the studio is in view.
   if (home) { goHome({ focusNote: action === 'note' }); document.addEventListener('fable:studio', () => offerTourOnce(), { once: true }); }
@@ -116,3 +119,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   await launched;
   document.documentElement.dataset.ready = ''; // the tests wait for this
 });
+
+// Offline and installable on the web. The desktop app serves files locally and skips this, and
+// sandboxed preview frames refuse service workers, where registration simply rejects and Fable
+// carries on online-only. Asking for it at all throws in the strictest frames.
+let workers = null;
+try { workers = navigator.serviceWorker; } catch (_) { /* no offline copy here */ }
+if (location.protocol.startsWith('http') && !window.fableDesktop && workers) {
+  window.addEventListener('load', () => { workers.register('sw.js').catch(() => { /* online only */ }); });
+}

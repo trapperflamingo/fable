@@ -2,6 +2,7 @@
 import { newDoc } from './documents.js';
 import { DEFAULT_CRAFT, craftOf, isCraft, untitled } from './craft.js';
 import { DEFAULT_FORMAT, FORMATS } from './screenplay.js';
+import { repairProject } from './shape.js';
 import { addDays, todayKey, uid } from './utils.js';
 
 /* ==========================================================================
@@ -69,9 +70,10 @@ export function isUntouched(proj) {
 }
 
 export function migrateProjectData(proj) {
-  if (!proj?.meta?.settings) return proj;
+  if (!proj?.meta) return proj;
   // Projects written before craft existed were built as novels, so that is what they are.
   if (!isCraft(proj.meta.projectType)) proj.meta.projectType = DEFAULT_CRAFT;
+  repairProject(proj);
   const s = proj.meta.settings;
   // Whether the left pane is open. It was called the Book until v50, and the Binder before that.
   ['showTome', 'showBinder'].forEach(old => {
