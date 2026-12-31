@@ -29,6 +29,10 @@ Then open http://localhost:8000. Opening `index.html` straight from disk won't w
 
 ## Put it online
 
+GitHub puts `fable/` online at https://trapperflamingo.github.io/fable/ each time a push to `main` passes every test.
+
+To host it somewhere else:
+
 Copy `fable/` to any static host that uses HTTPS. Offline use and installing need HTTPS.
 
 **Choose the web address first.** Browsers store work separately for each address, so if the address changes, writers have to move their projects with a backup. All sites under one `username.github.io` also share the same storage, so a domain of its own is safer.
