@@ -19,6 +19,5 @@ Thumbs.db
 *.pem
 *client_secret*.json
 
-# Writers' own work. The demo is the one exception.
+# Writers' own work
 *.fable
-!demo/Neon Tide.fable

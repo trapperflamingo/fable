@@ -19,16 +19,12 @@ python3 -m http.server 8000 -d fable
 
 Then open http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers block modules there.
 
-To look around with something in it, choose **Import…** on Home and pick `demo/Neon Tide.fable`.
-
 ## What's here
 
 | | |
 |---|---|
 | `fable/` | The app. This is the only folder to put online |
 | `tools/` | Tests, and scripts for keeping the code tidy |
-| `demo/` | A sample project to import. Keep it out of the online copy |
-| `docs/HANDOFF.md` | Where things stand, known limits, and decisions to keep |
 | `docs/ARCHITECTURE.md` | How the code fits together, and where to make common changes |
 
 ## Put it online

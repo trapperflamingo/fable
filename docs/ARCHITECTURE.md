@@ -312,6 +312,7 @@ Pure modules (`screenplay.js`, `rhyme.js`, `diff.js`, `inline-format.js`) also r
 
 Before shipping a change:
 1. Run `python3 tools/run.py`.
-2. Compare screenshots of the 30 standard screens against the last baseline. After changing styles without meaning to change the look, run `style_net.py` with the old stylesheet.
+2. After tidying code, `python3 tools/app_same.py old_folder` compares every screen with an older copy of the app. After tidying styles, `python3 tools/style_net.py old.css` does the same for the stylesheet.
+3. When a line gets too long, `node tools/wrap_lines.mjs files…` wraps JavaScript, and `python3 tools/wrap_styles.py` the stylesheet and `index.html`. Both refuse to change what the code means.
 
 `structure_test` checks the import rules, that every file is listed in `sw.js`, that no style setting is always overridden or rule written twice, and that no line is over 200 characters.
