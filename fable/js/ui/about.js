@@ -6,7 +6,7 @@ import { esc } from '../core/utils.js';
 import { logged } from '../core/problems.js';
 import { openModal } from './modal.js';
 
-export const SOURCE_URL = '';
+export const SOURCE_URL = 'https://github.com/trapperflamingo/fable';
 
 const TEXTS = [
   ['LICENSE-EXCEPTIONS.txt', 'Summary and extra permissions'],

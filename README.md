@@ -86,4 +86,4 @@ Fable is free software under the [GNU Affero General Public License, version 3 o
 
 Some parts come from other people and have their own terms: the rhyme data (`fable/js/data/rhymes.js`, shared under CC BY-SA 4.0) and some of the icons. See [`fable/THIRD-PARTY-NOTICES.txt`](fable/THIRD-PARTY-NOTICES.txt). The licence files in `fable/` have to stay with the app wherever it goes.
 
-**If you run a changed copy,** set `SOURCE_URL` in `fable/js/ui/about.js` to where its source is. The link then shows in Studio › About Fable.
+**If you run a changed copy,** set `SOURCE_URL` in `fable/js/ui/about.js` to where your source is, so Studio › About Fable links to it.
