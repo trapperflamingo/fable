@@ -27,3 +27,4 @@ desktop/package-lock.json
 *.pkg.tar.*
 desktop/arch/pkg/
 desktop/arch/src/
+*.AppImage

@@ -2,6 +2,8 @@ name: Desktop app
 
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -45,3 +47,44 @@ jobs:
           name: fable-studio-arch
           path: desktop/arch/*.pkg.tar.zst
           if-no-files-found: error
+
+  appimage:
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install && sh appimage/build.sh
+        working-directory: desktop
+      - name: Test the finished file
+        run: ELECTRON="$(ls "$PWD"/appimage/*.AppImage)" FABLE_APP= xvfb-run -a -s "-screen 0 1440x900x24" npm test
+        working-directory: desktop
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fable-studio-appimage
+          path: desktop/appimage/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+
+  # A tag such as v69 makes a draft release with both files. It's public once someone publishes it.
+  release:
+    needs: [package, appimage]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --title "Fable $GITHUB_REF_NAME" --notes "The AppImage runs on most distros. The .pkg.tar.zst is for Arch, CachyOS and similar."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

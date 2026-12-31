@@ -1,0 +1,23 @@
+#!/bin/sh
+# Starts Fable from inside the AppImage.
+here="$(dirname "$(readlink -f "$0")")"
+
+# Some systems, such as Ubuntu from 24.04, don't let an app that isn't installed set up its own
+# sandbox, and Electron won't start without one. Then main.js asks the writer before going on.
+number() { cat "$1" 2>/dev/null || echo "$2"; }
+blocked=
+[ "$(number /proc/sys/user/max_user_namespaces 1)" = 0 ] && blocked=1
+[ "$(number /proc/sys/kernel/unprivileged_userns_clone 1)" = 0 ] && blocked=1
+if [ "$(number /proc/sys/kernel/apparmor_restrict_unprivileged_userns 0)" = 1 ]; then
+  # A profile of its own, if someone has written one, lifts the block.
+  case "$(cat /proc/self/attr/current 2>/dev/null)" in ''|unconfined*) blocked=1 ;; esac
+fi
+[ -z "$blocked" ] && command -v unshare >/dev/null && ! unshare -Ur true 2>/dev/null && blocked=1
+[ "$(id -u)" = 0 ] && blocked=1 # Electron refuses to sandbox root
+for a in "$@"; do [ "$a" = --no-sandbox ] && blocked=; done # already decided
+
+if [ -n "$blocked" ]; then
+  export FABLE_SANDBOX=blocked
+  exec "$here/usr/lib/fable-studio/fable-studio" --no-sandbox "$@"
+fi
+exec "$here/usr/lib/fable-studio/fable-studio" "$@"

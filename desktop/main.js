@@ -31,7 +31,7 @@ const send = (channel, value) => { if (win && !win.isDestroyed()) win.webContent
 const documents = () => { try { return app.getPath('documents'); } catch { return app.getPath('home'); } };
 const downloads = () => { try { return app.getPath('downloads'); } catch { return app.getPath('home'); } };
 const folder = app.getPath('userData');
-const settings = new Store(path.join(folder, 'window.json'), { bounds: null, maximized: false, spelling: true });
+const settings = new Store(path.join(folder, 'window.json'), { bounds: null, maximized: false, spelling: true, withoutSandbox: false });
 
 // Serves fable/ at app://fable/, and nothing outside it.
 async function serve(request) {
@@ -131,6 +131,17 @@ function setUpSpelling(on) {
 }
 
 /* ---------- Starting ---------- */
+// The AppImage says when this system won't let it set up its sandbox (appimage/AppRun).
+async function agreedWithoutSandbox(saved) {
+  if (process.env.FABLE_SANDBOX !== 'blocked' || saved.withoutSandbox === true) return true;
+  const r = await dialog.showMessageBox({ type: 'warning', title: 'Fable', message: 'Open Fable without its sandbox?',
+    detail: 'This system doesn’t let Fable set up the sandbox, an extra wall that would contain it if a file you opened turned out to be harmful. Everything else works the same.\n\n'
+      + 'Fable only opens its own pages and the files you choose. Take more care with .fable files from people you don’t know.',
+    buttons: ['Quit', 'Open This Time', 'Always Open'], defaultId: 0, cancelId: 0 });
+  if (r.response === 2) await settings.set({ withoutSandbox: true }).catch(() => { /* it asks again next time */ });
+  return r.response !== 0;
+}
+
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   const start = filesIn(process.argv.slice(1), process.cwd());
@@ -142,7 +153,9 @@ else {
   app.whenReady().then(async () => {
     if (!PAGES) { dialog.showErrorBox('Fable can’t start', 'Its fable folder is missing. Install it again.'); app.quit(); return; }
     protocol.handle('app', serve);
-    const saved = await settings.get(); setUpSession(saved);
+    const saved = await settings.get();
+    if (!await agreedWithoutSandbox(saved)) { app.quit(); return; }
+    setUpSession(saved);
     Menu.setApplicationMenu(menuBar({ window, help: SOURCE, send: (action) => send('menu', action),
       spelling: { on: () => saved.spelling !== false, set: (on) => { setUpSpelling(on); settings.set({ spelling: on }).catch(() => { /* as before next time */ }); } } }));
     for (const p of start) await files.openFromOutside(p, () => {});

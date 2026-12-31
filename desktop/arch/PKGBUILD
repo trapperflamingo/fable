@@ -2,7 +2,7 @@
 # Builds from the copy of the repository it's in:  cd desktop/arch && makepkg -si
 pkgname=fable-studio
 pkgver=69
-pkgrel=1
+pkgrel=2
 pkgdesc='A writing studio for novels, poetry, songs and screenplays'
 arch=('any')
 url='https://github.com/trapperflamingo/fable'

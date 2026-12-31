@@ -338,9 +338,10 @@ Before shipping a change:
 | `lib/printing.js` | PDFs and printing. The page calls `printPage()` in `dom.js`, on the web and here. |
 | `lib/menus.js`, `lib/store.js` | Menus; small settings files, and `writeWhole()`, which writes beside a file and swaps it in. |
 | `linux/`, `arch/` | The launcher, menu entry, file type and icon; the Arch package. |
+| `appimage/` | `build.sh` puts Fable and Electron in one file. `AppRun` starts it, and says when the system blocks the sandbox so `main.js` can ask the writer. |
 
 - **The page is treated as a stranger.** It runs in a sandbox, can't leave `app://fable/`, and can only read or write files the writer has chosen, which `chosen-files.json` remembers.
 - **Closing waits** for the project, its file and a last backup. After 10 seconds the writer is asked.
 - **Its data** is in `~/.config/fable-studio`. The app's identity is `io.github.trapperflamingo.fable`.
-- **Electron comes from the system,** so any recent version may run it. `ELECTRON=… xvfb-run -a npm test` tries one; 43, 44 and 45 have been tested.
+- **Electron comes from the system** in the Arch package, so any recent version may run it. `ELECTRON=… xvfb-run -a npm test` tries one; 43, 44 and 45 have been tested.
 - **Not there:** Google Drive (`fableDesktop.drive`) and dictation.

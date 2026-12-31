@@ -1,6 +1,7 @@
 // Drives the real desktop app and tries to lose a writer's work, or get past what the page is allowed.
 //   xvfb-run -a npm test
 // ELECTRON=/path/to/electron tries another version of it, and FABLE_APP=/usr/share/fable-studio an installed copy.
+// ELECTRON=/path/to/Fable.AppImage FABLE_APP= tries an AppImage.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -8,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { _electron } from 'playwright-core';
 
-const HERE = path.resolve(import.meta.dirname, '..'), APP = process.env.FABLE_APP || HERE, require = createRequire(import.meta.url), ELECTRON = process.env.ELECTRON || require('electron');
+const HERE = path.resolve(import.meta.dirname, '..'), APP = process.env.FABLE_APP === '' ? [] : [process.env.FABLE_APP || HERE], require = createRequire(import.meta.url), ELECTRON = process.env.ELECTRON || require('electron');
 const root = process.getuid?.() === 0, FLAGS = root || process.env.CI ? ['--no-sandbox'] : [];
 let good = 0, bad = 0;
 const ok = (what, is, found = '') => { if (is) good++; else bad++; console.log(is ? 'PASS' : 'FAIL', what, is ? '' : `  [${(typeof found === 'string' ? found : JSON.stringify(found)).slice(0, 500)}]`); };
@@ -22,7 +23,7 @@ function newHome() { const h = path.join(scratch, `home${++n}`); for (const d of
 const envOf = (home, more = {}) => ({ ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), FABLE_HOME: path.join(home, '.config/fable-studio'), LANG: 'en_US.UTF-8', ...more });
 
 async function open(home, { args = [], env = {}, ready = true } = {}) {
-  const app = await _electron.launch({ executablePath: ELECTRON, args: [...FLAGS, APP, ...args], env: envOf(home, env) });
+  const app = await _electron.launch({ executablePath: ELECTRON, args: [...FLAGS, ...APP, ...args], env: envOf(home, env) });
   const page = await app.firstWindow(), errors = [];
   page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
   if (ready) await page.waitForSelector('html[data-ready]', { state: 'attached' });
@@ -91,9 +92,9 @@ try {
     const other = newHome(); f = await open(other, { args: [path.join(docs, 'a b & ü.fable')] }); await until(async () => (await text(f.page)).includes('Opened from outside.'));
     ok('double-clicking a file opens it', (await text(f.page)).includes('Opened from outside.'), await text(f.page)); await type(f.page, ' And edited.'); ok('and saves back to it', await until(() => has(path.join(docs, 'a b & ü.fable'), 'And edited.')));
     const second = path.join(docs, 'second.fable'); fs.writeFileSync(second, fs.readFileSync(path.join(docs, 'a b & ü.fable'), 'utf8').replace('Opened from outside.', 'The second one.').replace(/"id": "(proj[^"]*)"/, '"id": "proj-second"'));
-    const code = await new Promise(res => spawn(ELECTRON, [...FLAGS, APP, `file://${second}`], { env: envOf(other), stdio: 'ignore' }).on('exit', res));
+    const code = await new Promise(res => spawn(ELECTRON, [...FLAGS, ...APP, `file://${second}`], { env: envOf(other), stdio: 'ignore' }).on('exit', res));
     ok('with Fable already open, it goes to that window', await until(async () => (await text(f.page)).includes('The second one.')) && f.app.windows().length === 1 && code === 0, [code, await text(f.page)]);
-    fs.writeFileSync(path.join(docs, 'junk.fable'), 'not a project'); spawn(ELECTRON, [...FLAGS, APP, path.join(docs, 'junk.fable')], { env: envOf(other), stdio: 'ignore' }); ok('a damaged file is refused, not opened', await until(() => f.page.locator('.toast', { hasText: 'isn\'t a Fable project' }).count())); await f.close();
+    fs.writeFileSync(path.join(docs, 'junk.fable'), 'not a project'); spawn(ELECTRON, [...FLAGS, ...APP, path.join(docs, 'junk.fable')], { env: envOf(other), stdio: 'ignore' }); ok('a damaged file is refused, not opened', await until(() => f.page.locator('.toast', { hasText: 'isn\'t a Fable project' }).count())); await f.close();
   }
   { // closing while something is stuck
     const home = newHome(), f = await open(home, { env: { FABLE_SAVE_WAIT: '700' } }); await type(f.page, 'Stuck.');
@@ -147,6 +148,12 @@ try {
     await f.page.evaluate(async () => (await import('./js/core/state.js')).flushSaves()); await f.answer({ ask: 1 }); await f.app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].webContents.forcefullyCrashRenderer(); });
     const back = await until(async () => f.app.evaluate(async ({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; const c = w.webContents; if (c.isCrashed() || c.isLoading()) return false; return Promise.race([new Promise(r => setTimeout(r, 2000, false)), c.executeJavaScript('"ready" in document.documentElement.dataset && !!(document.querySelector("#proj-title-input")||{}).value')]); }), 15000); ok('after a crash it opens again with the work', back); const crashed = (await f.asked()).some(x => x[1].message === 'Fable stopped working'); ok('and says what happened', crashed);
     await f.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); }); ok('and still closes', await Promise.race([new Promise(r => f.app.on('close', () => r(true))), wait(8000).then(() => false)]));
+  }
+  { // a system that won't allow the sandbox: nothing opens until the writer agrees
+    const home = newHome(), env = envOf(home, { FABLE_SANDBOX: 'blocked' }), app = await _electron.launch({ executablePath: ELECTRON, args: [...FLAGS, ...APP], env }); await wait(2500);
+    ok('without a sandbox, no page opens before the writer agrees', app.windows().length === 0 && await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length) === 0); const pid = app.process().pid; process.kill(pid, 'SIGKILL'); await wait(500);
+    const home2 = newHome(); fs.mkdirSync(path.join(home2, '.config/fable-studio'), { recursive: true }); fs.writeFileSync(path.join(home2, '.config/fable-studio/window.json'), '{"withoutSandbox":true}');
+    const f = await open(home2, { env: { FABLE_SANDBOX: 'blocked' } }); ok('and it remembers “Always Open”', !f.errors.length, f.errors); await f.close();
   }
   { // the window comes back where it was
     const home = newHome(); let f = await open(home); await f.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ x: 60, y: 40, width: 1000, height: 700 })); await wait(900); await f.close(); f = await open(home);

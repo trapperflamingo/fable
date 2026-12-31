@@ -40,7 +40,18 @@ Copy `fable/` to any static host that uses HTTPS. Offline use and installing nee
 
 ## The Linux desktop app
 
-It saves to real `.fable` files, opens them from the file manager, backs up to a folder and makes PDFs itself. It uses the Electron that Arch, CachyOS and similar systems already package, so `pacman` keeps that part up to date.
+It saves to real `.fable` files, opens them from the file manager, backs up to a folder and makes PDFs itself. There are two kinds, and both keep their work in the same place.
+
+**AppImage, for most distros** (64-bit Intel or AMD). One file, with its own Electron. Make it executable and open it:
+
+```
+chmod +x Fable-*-x86_64.AppImage
+./Fable-*-x86_64.AppImage
+```
+
+For a menu entry and double-clicking `.fable` files, add it with a tool such as Gear Lever or AppImageLauncher. Some systems, including Ubuntu from 24.04, stop it setting up its security sandbox; Fable then asks before opening. To build it: `cd desktop && npm install && sh appimage/build.sh`. Build and share a new one whenever Electron has security fixes, even if Fable hasn't changed.
+
+**Package for Arch, CachyOS and similar.** It uses the system's Electron, so `pacman` keeps that part up to date.
 
 ```
 sudo pacman -S --needed base-devel git
@@ -49,7 +60,7 @@ cd fable/desktop/arch
 makepkg -si
 ```
 
-To update it, run `git pull` and `makepkg -si` there again. To remove it, `sudo pacman -R fable-studio`; your work stays in `~/.config/fable-studio` and `Documents/Fable Backups`.
+To update the package, run `git pull` and `makepkg -si` there again. To remove it, `sudo pacman -R fable-studio`; your work stays in `~/.config/fable-studio` and `Documents/Fable Backups`.
 
 - **It keeps its own projects,** apart from any browser. Move them with a backup.
 - **Backups are on from the start,** in `Documents/Fable Backups`. Change that in the ▾ menu.
@@ -57,7 +68,7 @@ To update it, run `git pull` and `makepkg -si` there again. To remove it, `sudo 
 - **Spelling dictionaries** come from Google's server the first time. Nothing you write is sent. Edit › Check Spelling turns it off.
 - **Not included:** dictation and Google Drive.
 
-To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`.
+To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`. Pushing a tag such as `v69` makes a draft release on GitHub with both files, to check and publish.
 
 ## Google Drive
 
