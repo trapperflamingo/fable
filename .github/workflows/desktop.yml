@@ -57,6 +57,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y zsync
       - run: npm install && sh appimage/build.sh
         working-directory: desktop
       - name: Test the finished file
@@ -67,13 +68,42 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: fable-studio-appimage
-          path: desktop/appimage/*.AppImage
+          path: desktop/appimage/Fable-*
           if-no-files-found: error
           compression-level: 0
 
-  # The "Run workflow" button makes a draft release with both files. Publishing it makes the tag.
+  # Signs the package, so pacman can fetch updates from the releases themselves. It needs the
+  # private key in the secret PACMAN_KEY (README, "Updates"). Without it, releases have no source.
+  sign:
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: fable-studio-arch
+          path: signed
+      - name: Sign
+        env:
+          PACMAN_KEY: ${{ secrets.PACMAN_KEY }}
+        run: |
+          if [ -z "$PACMAN_KEY" ]; then echo "::warning::There's no PACMAN_KEY secret, so this release can't update through pacman."; exit 0; fi
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$PACMAN_KEY" | gpg --batch --quiet --import
+          sh desktop/arch/make-repo.sh signed
+          rm -rf "$GNUPGHOME"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signed
+          path: signed/*
+          if-no-files-found: error
+
+  # The "Run workflow" button makes a draft release with every file. Publishing it makes the tag.
   release:
-    needs: [package, appimage]
+    needs: [sign, appimage]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -84,17 +114,21 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: files
+          pattern: '{signed,fable-studio-appimage}'
           merge-multiple: true
       - name: Make the draft
         run: |
           version="$(sed -n "s/.*VERSION = '\([0-9.]*\)'.*/\1/p" fable/js/core/version.js)"
           if gh release view "v$version" >/dev/null 2>&1; then echo "::error::There's already a release for $version. Delete its draft, or raise the version."; exit 1; fi
-          case "$version" in 0.*) early=--prerelease ;; *) early= ;; esac
-          gh release create "v$version" files/* --draft $early --target "$GITHUB_SHA" --title "Fable $version" --notes-file - <<'EOF'
+          # Never as a pre-release: update tools only look at the latest ordinary one.
+          gh release create "v$version" files/* --draft --latest --target "$GITHUB_SHA" --title "Fable $version" --notes-file - <<'EOF'
           Fable is a writing studio for novels, poetry, songs and screenplays. These are the Linux desktop versions.
 
           - **Most distros:** the `.AppImage`. Make it executable, then open it. 64-bit Intel or AMD only.
           - **Arch, CachyOS and similar:** the `.pkg.tar.zst`. Install it with `sudo pacman -U`.
+          - **To get new versions without downloading them by hand:** https://github.com/trapperflamingo/fable#updates
+
+          The other files are for update tools. You don't need to download them.
 
           Your work stays on your computer. To use Fable in a browser instead: https://trapperflamingo.github.io/fable/
           EOF

@@ -24,6 +24,7 @@ import { closeModal, closePopovers } from './modal.js';
 import { clearPicks } from './multi-select.js';
 import { closeNotesPage } from './notes-page.js';
 import { stopTTS } from './tts.js';
+import { canUpdate, looksForUpdates, newVersion, openUpdates, setLooksForUpdates } from './updates.js';
 
 const KINDS = { novel: ['Novel', 'book-open'], poetry: ['Poetry', 'pen'], songwriting: ['Songs', 'music'], screenplay: ['Screenplay', 'list'] };
 export const opensHome = () => prefs().layout.openTo !== 'last';
@@ -134,9 +135,9 @@ export function renderHome({ focusNote = false } = {}) {
       </div>
       <footer class="home-foot"><button id="home-last" class="home-switch" role="switch"
         aria-checked="${!opensHome()}"><span class="switch${opensHome() ? '' : ' on'}"
-        aria-hidden="true"></span><span>Open my last project when Fable starts</span></button></footer>
+        aria-hidden="true"></span><span>Open my last project when Fable starts</span></button><span id="home-updates"></span></footer>
     </div>`;
-  drawProjects();
+  drawProjects(); drawUpdates();
   mountNotesPanel($('home-notes'), $('home-notes-all'), { focus: focusNote });
   el.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -146,6 +147,8 @@ export function renderHome({ focusNote = false } = {}) {
     else if (b.dataset.home === 'projects') openProjectsModal();
     else if (b.dataset.home === 'import') $('file-import').click();
     else if (b.dataset.home === 'backup') void backupAllProjects();
+    else if (b.id === 'home-new-version') void openUpdates();
+    else if (b.id === 'home-look') { setLooksForUpdates(!looksForUpdates()); drawUpdates(); $('home-look')?.focus(); }
     else if (b.id === 'home-last') {
       const l = prefs().layout; l.openTo = opensHome() ? 'last' : 'home';
       if (!savePrefs()) toast('Couldn’t save: this device’s storage is full');
@@ -153,6 +156,13 @@ export function renderHome({ focusNote = false } = {}) {
       toast(opensHome() ? 'Fable will open here' : 'Fable will open your last project. Home is under its name, in the ▾ menu.');
     }
   };
+}
+// The desktop app's own line at the foot: whether it looks for new versions, and any it has found.
+export function drawUpdates() {
+  const el = $('home-updates'); if (!el || !canUpdate()) return;
+  const on = looksForUpdates(), v = newVersion();
+  el.innerHTML = `<button id="home-look" class="home-switch" role="switch" aria-checked="${on}"><span class="switch${on ? ' on' : ''}" aria-hidden="true"></span>
+    <span>Tell me about new versions of Fable</span></button>${v ? `<button id="home-new-version" class="btn btn-surface">Fable ${esc(v)} is out…</button>` : ''}`;
 }
 // Back from the Loose Notes page: same place, with the notes as they are now.
 export function redrawHome() {

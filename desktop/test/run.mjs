@@ -4,6 +4,7 @@
 // ELECTRON=/path/to/Fable.AppImage FABLE_APP= tries an AppImage.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -159,6 +160,25 @@ try {
     ok('without a sandbox, no page opens before the writer agrees', app.windows().length === 0 && await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length) === 0); const pid = app.process().pid; process.kill(pid, 'SIGKILL'); await wait(500);
     const home2 = newHome(); fs.mkdirSync(path.join(home2, '.config/fable-studio'), { recursive: true }); fs.writeFileSync(path.join(home2, '.config/fable-studio/window.json'), '{"withoutSandbox":true}');
     const f = await open(home2, { env: { FABLE_SANDBOX: 'blocked' } }); ok('and it remembers “Always Open”', !f.errors.length, f.errors); await f.close();
+  }
+  { // new versions: looked for only when the writer has said so
+    const hits = []; let to = '/releases/tag/v99.1.0', status = 302;
+    const web = http.createServer((q, r) => { hits.push(q.headers); r.writeHead(status, status === 302 ? { Location: `http://127.0.0.1:${web.address().port}${to}`, 'Set-Cookie': 'a=1' } : {}); r.end('x'); });
+    await new Promise(r => web.listen(0, '127.0.0.1', r)); const env = { FABLE_UPDATE_URL: `http://127.0.0.1:${web.address().port}/latest` }, home = newHome(); let f = await open(home, { env }); await wait(600);
+    ok('by default it never asks about new versions', !hits.length && await f.page.locator('#home-look').getAttribute('aria-checked') === 'false', hits.length);
+    await f.page.click('#home-look'); const toast = f.page.locator('.toast', { hasText: 'Fable 99.1.0 is out' });
+    ok('switched on, it finds one and says so', await until(() => toast.count()) && await until(() => f.page.locator('#home-new-version', { hasText: '99.1.0' }).count()) && hits.length === 1, hits.length);
+    ok('sending only its version', /^Fable\/[\d.]+$/.test(hits[0]['user-agent']) && !hits[0].cookie && !hits[0].referer && !hits[0].origin, hits[0]);
+    await f.page.click('#home-new-version'); const box2 = f.page.locator('#modal-bg'), kind = await f.page.evaluate(() => window.fableDesktop.updates.kind()), says = await box2.innerText();
+    const wants = process.env.FABLE_APP === '' ? ['appimage', 'Gear Lever'] : process.env.FABLE_APP?.startsWith('/usr/') ? ['package', 'pacman -Syu'] : ['source', 'git pull'];
+    ok('the window says how to get it', kind === wants[0] && says.includes(wants[1]) && says.includes('Fable 99.1.0 is out'), [kind, says]);
+    await f.page.click('#up-now'); await until(() => hits.length === 2); ok('Look Now asks again, without a cookie', hits.length === 2 && !hits[1].cookie, hits); await f.page.evaluate(async () => (await import('./js/core/state.js')).flushSaves()); await f.close();
+    f = await open(home, { env }); await wait(800); ok('next time: no second question that day, and no second notice', hits.length === 2 && !await f.page.locator('.toast', { hasText: 'is out' }).count() && await f.page.locator('#home-new-version').count() === 1, hits.length);
+    const now = (await f.page.evaluate(async () => (await import('./js/core/version.js')).VERSION)), look = async () => { await f.page.evaluate(async () => (await import('./js/ui/updates.js')).openUpdates({ now: true })); return f.page.locator('#modal-bg').innerText(); };
+    to = `/releases/tag/v${now}`; let t = await look(); ok('with the newest, it says so', t.includes('You have the newest version') && !t.includes('is out'), t); to = '/releases/tag/v0.1.0'; t = await look(); ok('an older one isn’t offered', !t.includes('is out'), t);
+    to = '/releases'; const none = await look(); to = '/releases/tag/v1.2.3"><img src=x>'; const odd = await look(); status = 500; const broken = await look(); web.closeAllConnections(); await new Promise(r => web.close(r)); const gone = await look();
+    ok('no release, a strange answer, an error and no connection are all said plainly', none.includes('no release') && odd.includes('no release') && broken.includes('(500)') && gone.includes('couldn’t be reached'), [none, odd, broken, gone]);
+    ok('and none of it is an error', !f.errors.length, f.errors); await f.close();
   }
   { // refreshing the instant after typing, and no pause at all
     const home = newHome(), f = await open(home), file = path.join(home, 'Documents/r.fable'); await type(f.page, 'Start.'); await saveAs(f, file); await until(() => has(file, 'Start.')); let lost = 0;

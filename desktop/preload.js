@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('fableDesktop', {
     onOpenPath: (fn) => hear('open-path', fn)
   },
   backup: calls('backup', ['get', 'set', 'write', 'list', 'read', 'chooseFolder', 'openFolder']),
+  updates: calls('updates', ['kind', 'latest']),
   print: (page) => ipcRenderer.invoke('fable', 'page', 'print', [page]),
   saveFile: (file) => ipcRenderer.invoke('fable', 'page', 'saveFile', [file]),
   onMenu: (fn) => hear('menu', fn),

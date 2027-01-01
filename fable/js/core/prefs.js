@@ -189,7 +189,7 @@ export const SOUND_KEYS = ['rain', 'ocean', 'synth'];
 export const LAYOUT_DEFAULTS = {
   paneWidths: { book: 256, inspector: 300 }, startView: 'last', hiddenTop: [], hiddenTools: [],
   phoneTabs: ['editor', 'corkboard', 'plan', 'analytics'], shortcuts: {}, soundMixes: [], dictationLang: 'auto',
-  closedGroups: [], inspector: {}, calm: false, openTo: 'home', noteIn: 'synopsis', noteSort: 'edited'
+  closedGroups: [], inspector: {}, calm: false, openTo: 'home', noteIn: 'synopsis', noteSort: 'edited', updates: false
 };
 // Inspector › Details sections that can be folded (js/ui/inspector.js).
 export const INSPECTOR_GROUPS = ['story', 'fields', 'passes', 'notes'];
@@ -229,6 +229,7 @@ export function cleanLayout(l) {
     // Whether the Inspector is open in each view, where the writer has chosen (js/ui/layout.js).
     inspector: Object.fromEntries(Object.keys(VIEWS).filter(k => typeof v.inspector?.[k] === 'boolean').map(k => [k, v.inspector[k]])),
     openTo: v.openTo === 'last' ? 'last' : 'home', // what Fable shows when it starts (js/ui/home.js)
+    updates: v.updates === true, // look for new versions of the desktop app (js/ui/updates.js)
     calm: v.calm === true, // fade the panes while typing (js/ui/calm-writing.js)
     noteIn: v.noteIn === 'page' ? 'page' : 'synopsis', // where a loose note lands in a script's scene (js/features/loose-notes-ui.js)
     noteSort: NOTE_SORTS[v.noteSort] ? v.noteSort : 'edited' // the Loose Notes page (js/ui/notes-page.js)

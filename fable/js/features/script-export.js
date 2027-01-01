@@ -336,7 +336,7 @@ export function planImport(parsed, fileName) {
   return { docs, scenes: docs.filter(d => d.type === 'scene').length, acts: order, meta: parsed.meta, base };
 }
 
-export function applyImport(plan) {
+export function applyImport(plan, label = 'import script') {
   const ids = plan.docs.map(d => d.id);
   const m = S.state.meta, prevTitle = m.title, prevAuthor = m.author;
   const put = () => {
@@ -354,7 +354,7 @@ export function applyImport(plan) {
     markMeta(); scheduleSave(); ManuscriptIndexer.indexAll(S.state.documents); refreshAll();
   };
   put();
-  UndoStack.push({ label: 'import script', undo: take, redo: put });
+  UndoStack.push({ label, undo: take, redo: put });
 }
 
 export function pickScriptFile() {

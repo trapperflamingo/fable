@@ -15,7 +15,7 @@
 //                      be cached, and opaque cross-origin responses are not useful here)
 //
 // Bump VERSION with every change, or installed copies won't get it.
-const VERSION = '0.70.0'; // and in js/core/version.js
+const VERSION = '0.71.0'; // and in js/core/version.js
 const CACHE = `fable-${VERSION}`;
 
 // Every file the app is built from, so one online visit is enough to work offline
@@ -39,9 +39,13 @@ const SHELL = [
 './js/core/error-log.js',
 './js/core/version.js',
 './js/early.js',
+'./js/ui/import-writing.js',
+'./js/ui/updates.js',
 './js/ui/report-problem.js',
 './js/core/indexer.js',
 './js/core/project-factory.js',
+'./js/core/prose-files.js',
+'./js/core/prose-split.js',
 './js/core/prose.js',
 './js/core/rhyme.js',
 './js/data/rhymes.js',

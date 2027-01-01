@@ -14,7 +14,7 @@ function menuBar({ send, window, spelling, help }) {
       { label: 'Check Spelling', type: 'checkbox', checked: spelling.on(), click: (item) => spelling.set(item.checked) }] },
     { label: '&View', submenu: [{ role: 'zoomIn' }, { role: 'zoomIn', accelerator: 'Ctrl+=', visible: false }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' },
       { role: 'togglefullscreen' }, { type: 'separator' }, { role: 'reload' }, { label: 'Developer Tools', accelerator: 'Ctrl+Shift+I', click: () => window()?.webContents.toggleDevTools() }] },
-    { label: '&Help', submenu: [{ label: 'Fable on GitHub', click: () => void shell.openExternal(help) }] }
+    { label: '&Help', submenu: [act('Updates…', 'updates'), { label: 'Fable on GitHub', click: () => void shell.openExternal(help) }] }
   ]);
 }
 

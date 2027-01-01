@@ -17,7 +17,7 @@ import { maybeRemindBackup } from './features/backup.js';
 import { FileLink } from './features/file-link.js';
 import { handleLaunchAction, launchAction } from './features/launch-actions.js';
 import { loadNotes, takeStash } from './core/loose-notes.js';
-import { coverWithHome, goHome, opensHome } from './ui/home.js';
+import { drawUpdates, coverWithHome, goHome, opensHome } from './ui/home.js';
 import { bootUI } from './ui/boot.js';
 import { bindGlobalEvents } from './ui/events.js';
 import { applyLayout, initPaneResizers } from './ui/layout.js';
@@ -30,6 +30,7 @@ import { claim, takeOver } from './core/tabs.js';
 import { redrawHome } from './core/calls.js';
 import { offerTourOnce } from './ui/tour.js';
 import { offerReports } from './ui/report-problem.js';
+import { startUpdates } from './ui/updates.js';
 
 startErrorLog(); offerReports();
 // Something is on screen, so js/early.js needn't say Fable couldn't start.
@@ -124,6 +125,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   await FileLink.init();
   if (!(AutoBackup.settings?.enabled && AutoBackup.settings?.folderOk)) setTimeout(maybeRemindBackup, 4000);
+  startUpdates(drawUpdates);
   await launched;
   document.documentElement.dataset.ready = ''; // the tests wait for this
 });

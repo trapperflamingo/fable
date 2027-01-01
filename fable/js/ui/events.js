@@ -36,8 +36,10 @@ import { openInboxModal } from '../features/inbox.js';
 import { openQuickCapture } from '../features/quick-capture.js';
 import { openFindModal } from './find-replace.js';
 import { closeModal, closePopovers } from './modal.js';
+import { openImportWriting } from './import-writing.js';
 import { openReportProblem } from './report-problem.js';
 import { runSelfCheckModal } from './self-check.js';
+import { openUpdates } from './updates.js';
 import { moveDocIn, moveDocOut, moveDocStep, placementText, renderBook, reorderDocs } from './book.js';
 import { lastPlanView } from './workspace.js';
 
@@ -122,7 +124,12 @@ export function bindGlobalEvents() {
   showOwnFiles($('file-import')); showOwnFiles($('file-restore'));
   $('m-imp').onclick = () => { closePopovers(); $('file-import').click(); };
   $('file-import').onchange = (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
+    const picked = [...(e.target.files || [])], f = picked[0]; if (!f) return;
+    if (!/\.(fable|fablebackup|json)$/i.test(f.name)) {
+      if (/\.(fdx|fountain|spmd)$/i.test(f.name)) toast('That’s a script. Start a screenplay, then choose Import in Compile.');
+      else void openImportWriting(picked.filter(x => !/\.(fable|fablebackup|json)$/i.test(x.name)));
+      e.target.value = ''; return;
+    }
     const r = new FileReader();
     r.onload = async () => {
       try {
@@ -167,6 +174,7 @@ export function bindGlobalEvents() {
     else if (a === 'drive-settings') FileLink.api?.openSettings?.();
     else if (a === 'auto-backup') openAutoBackupModal();
     else if (a === 'restore') $('file-restore').click();
+    else if (a === 'updates') void openUpdates({ now: true });
     else if (a === 'backup-now') {
       if (AutoBackup.settings?.folder) { AutoBackup.markDirty(); AutoBackup.run().then(r => r.ok && toast('Backup saved to your backup folder')); }
       else backupAllProjects();

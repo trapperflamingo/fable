@@ -5,6 +5,7 @@ A writing studio for novels, poetry, songs and screenplays. It runs in the brows
 - **Write:** a calm editor for prose and verse, a screenplay editor that lays out pages as you type, and a two-column editor for AV scripts.
 - **Plan:** corkboard, outliner, plot grid, timeline and a web of characters and places.
 - **Revise:** snapshots, alternate takes, side-by-side compare, comments, revision passes and a copy for beta readers.
+- **Import:** Word, Markdown and plain text, split into chapters and scenes as you choose; for scripts, Fountain and Final Draft.
 - **Export:** Word, ePub, HTML, Markdown, plain text and PDF; for scripts, also Final Draft, Fountain and CSV.
 
 It's designed for desktop first. Phones and tablets work too, with fewer things on screen.
@@ -49,7 +50,7 @@ chmod +x Fable-*-x86_64.AppImage
 ./Fable-*-x86_64.AppImage
 ```
 
-For a menu entry and double-clicking `.fable` files, add it with a tool such as Gear Lever or AppImageLauncher. Some systems, including Ubuntu from 24.04, stop it setting up its security sandbox; Fable then asks before opening. To build it: `cd desktop && npm install && sh appimage/build.sh`. Build and share a new one whenever Electron has security fixes, even if Fable hasn't changed.
+For a menu entry and double-clicking `.fable` files, add it with a tool such as Gear Lever or AppImageLauncher. Some systems, including Ubuntu from 24.04, stop it setting up its security sandbox; Fable then asks before opening. To build it: `cd desktop && npm install && sh appimage/build.sh`. That needs `zsync` installed. Build and share a new one whenever Electron has security fixes, even if Fable hasn't changed.
 
 **Package for Arch, CachyOS and similar.** It uses the system's Electron, so `pacman` keeps that part up to date.
 
@@ -60,7 +61,7 @@ cd fable/desktop/arch
 makepkg -si
 ```
 
-To update the package, run `git pull` and `makepkg -si` there again. To remove it, `sudo pacman -R fable-studio`; your work stays in `~/.config/fable-studio` and `Documents/Fable Backups`.
+To remove it, `sudo pacman -R fable-studio`; your work stays in `~/.config/fable-studio` and `Documents/Fable Backups`.
 
 - **It keeps its own projects,** apart from any browser. Move them with a backup.
 - **Backups are on from the start,** in `Documents/Fable Backups`. Change that in the ▾ menu.
@@ -68,7 +69,49 @@ To update the package, run `git pull` and `makepkg -si` there again. To remove i
 - **Spelling dictionaries** come from Google's server the first time. Nothing you write is sent. Edit › Check Spelling turns it off.
 - **Not included:** dictation and Google Drive.
 
-To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`. To release it: on GitHub, Actions › Desktop app › Run workflow makes a draft release with both files, to check and publish.
+To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`. 
+### Updates
+
+Fable never updates itself. It can tell you about new versions: turn that on at the foot of Home, or look yourself with Help › Updates.
+
+- **AppImage:** open it with Gear Lever, or use AppImageUpdate. They fetch only what changed.
+- **Arch, CachyOS and similar:** add Fable's own source once, and `sudo pacman -Syu` updates Fable with everything else. This works from the first release that has a `fable.db` file.
+
+  ```
+  curl -LO https://github.com/trapperflamingo/fable/releases/latest/download/fable-signing-key.asc
+  gpg --show-keys fable-signing-key.asc
+  ```
+
+  Check that the long number matches the **key fingerprint: not made yet**. Then, with that number in place of `NUMBER`:
+
+  ```
+  sudo pacman-key --add fable-signing-key.asc
+  sudo pacman-key --lsign-key NUMBER
+  ```
+
+  Add this to the end of `/etc/pacman.conf`, and run `sudo pacman -Syu fable-studio`:
+
+  ```
+  [fable]
+  SigLevel = Required
+  Server = https://github.com/trapperflamingo/fable/releases/latest/download
+  ```
+
+- **Built from source:** run `git pull` and `makepkg -si` again.
+
+Version 0.70.0 and earlier can't do any of this, so the next one has to be downloaded by hand.
+
+### Releases
+
+On GitHub, Actions › Desktop app › Run workflow makes a draft release with every file, to check and publish. Don't mark it as a pre-release: update tools skip those.
+
+The pacman source has to be signed. Set that up once:
+
+1. On your own computer, run `sh desktop/arch/make-key.sh`. It makes a folder, `fable-signing-key`, in your home folder. Keep a copy somewhere safe and offline.
+2. On GitHub, in Settings › Secrets and variables › Actions, add a secret called `PACMAN_KEY` and paste in all of `PRIVATE-KEY.asc`. Never put it anywhere else.
+3. Put the number from `fingerprint.txt` in this file, above.
+
+Without the secret, a release still works but `pacman` can't update from it. Anyone with the key, or with your GitHub account, could send people a false update, so protect the account with a passkey. If the key is stolen, take the secret off GitHub, tell people to run `sudo pacman-key --delete` with its number, and make a new one.
 
 ## Google Drive
 

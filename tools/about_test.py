@@ -10,6 +10,10 @@ async def main():
     srv = serve(9197)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        g = await b.new_page(); asked = []; g.on('request', lambda r: 'localhost' in r.url or asked.append(r.url)); await g.goto('http://localhost:9197/index.html'); await ready(g); await settle(g)
+        r = await g.evaluate("async()=>{const u=await import('/js/ui/updates.js');u.setLooksForUpdates(true);await u.openUpdates({now:true});return [u.canUpdate(),document.querySelectorAll('#home-look,#up-now').length]}"); ok('the website shows nothing about desktop updates, and asks nobody', r == [False, 0] and not asked, (r, asked))
+        r = await g.evaluate("async()=>{const {isNewer:n}=await import('/js/ui/updates.js');return [n('0.72.0','0.71.9'),n('0.71.10','0.71.9'),n('1.0.0','0.99.9'),n('0.71.0','0.71.0'),n('0.9.9','0.71.0')]}"); ok('newer versions are told from older ones', r == [True, True, True, False, False], r)
+        r = await g.evaluate("async()=>{window.fableDesktop={updates:{}};const u=await import('/js/ui/updates.js'),out=[];for(const s of ['{bad','null','[]','{\"version\":\"<img>\"}','{\"version\":\"99.0.0\"}']){localStorage.setItem('fable_update_v1',s);out.push(u.newVersion())}return out}"); ok('a damaged note of the last look is ignored', r == ['', '', '', '', '99.0.0'], r); await g.close()
         for name, o in (('desktop', dict(viewport={'width': 1440, 'height': 900})), ('phone', dict(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True))):
             c = await b.new_context(**o); g = await c.new_page(); errors = []; g.on('pageerror', lambda e: errors.append(str(e)))
             await g.goto('http://localhost:9197/index.html?action=open'); await ready(g)

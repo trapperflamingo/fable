@@ -18,6 +18,8 @@ Thumbs.db
 .env
 *.pem
 *client_secret*.json
+PRIVATE-KEY*
+*.rev
 
 # Writers' own work
 *.fable
@@ -28,3 +30,4 @@ desktop/package-lock.json
 desktop/arch/pkg/
 desktop/arch/src/
 *.AppImage
+*.zsync

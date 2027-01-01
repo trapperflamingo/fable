@@ -52,7 +52,7 @@ export function renderStaticPopovers() {
       <div class="flex flex-col gap-1 border-t pt-2 mt-2">
         <div class="label-xs mb-1">Files</div>
         <button id="m-file" class="btn hidden">Project File…</button>
-        <button id="m-imp" class="btn">Import .fable as New Project</button>
+        <button id="m-imp" class="btn">Import Writing or a Project…</button>
         <button id="m-exp" class="btn">Export .fable Archive</button>
       </div>
       <div class="flex flex-col gap-1 border-t pt-2 mt-2">

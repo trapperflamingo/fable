@@ -36,5 +36,12 @@ curl -fsSL -o "$work/runtime" "$base/type2-runtime/releases/download/continuous/
 echo "Runtime: $(sha256sum "$work/runtime" | cut -d' ' -f1)"
 chmod +x "$work/tool"
 file="$out/Fable-$version-$arch.AppImage"
-ARCH=$arch APPIMAGE_EXTRACT_AND_RUN=1 "$work/tool" --no-appstream --runtime-file "$work/runtime" "$app" "$file"
+# Tells Gear Lever, AppImageUpdate and the like where to find the next one. With the .zsync file
+# beside it in a release, they fetch only what changed.
+find="gh-releases-zsync|trapperflamingo|fable|latest|Fable-*-$arch.AppImage.zsync"
+command -v zsyncmake >/dev/null || { echo "Install zsync first: it makes the update file."; exit 1; }
+cd "$out"
+ARCH=$arch APPIMAGE_EXTRACT_AND_RUN=1 "$work/tool" --no-appstream --runtime-file "$work/runtime" --updateinformation "$find" "$app" "$file"
+[ -s "$file.zsync" ] || { echo "The update file wasn't made."; exit 1; }
+[ "$("$file" --appimage-updateinformation)" = "$find" ] || { echo "The update address isn't in the AppImage."; exit 1; }
 echo "Made $file"

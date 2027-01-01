@@ -1,4 +1,4 @@
-// Zero-dependency ZIP/CRC32 builder for .docx and .epub export.
+// Zero-dependency ZIP/CRC32 builder for .docx and .epub export, and a reader for importing .docx.
 
 /* ==========================================================================
    8. ZERO-DEPENDENCY UTF-8 CRC32/ZIP BUILDER FOR REAL .DOCX & .EPUB
@@ -37,3 +37,36 @@ export function buildZipBytes(files) {
 }
 
 export function buildZip(files) { return new Blob([buildZipBytes(files)], { type: 'application/zip' }); }
+
+// The files inside a zip: { names, text(name) }. Throws if it isn't one. text() gives '' for a
+// file that isn't there, and throws past MOST, so a small file can't unpack to fill the memory.
+const MOST = 120e6;
+export function readZip(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), dec = new TextDecoder(), at = new Map();
+  let end = bytes.length - 22;
+  while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) { end--; if (bytes.length - end > 66000) end = -1; }
+  if (end < 0) throw new Error('not a zip');
+  let pos = v.getUint32(end + 16, true);
+  for (let n = v.getUint16(end + 10, true); n > 0; n--) {
+    if (v.getUint32(pos, true) !== 0x02014b50) throw new Error('damaged zip');
+    const len = v.getUint16(pos + 28, true), name = dec.decode(bytes.subarray(pos + 46, pos + 46 + len));
+    at.set(name, { locked: v.getUint16(pos + 8, true) & 1, how: v.getUint16(pos + 10, true), size: v.getUint32(pos + 20, true), start: v.getUint32(pos + 42, true) });
+    pos += 46 + len + v.getUint16(pos + 30, true) + v.getUint16(pos + 32, true);
+  }
+  return {
+    names: [...at.keys()],
+    async text(name) {
+      const f = at.get(name); if (!f) return '';
+      if (f.locked || (f.how !== 0 && f.how !== 8)) throw new Error('locked zip');
+      const from = f.start + 30 + v.getUint16(f.start + 26, true) + v.getUint16(f.start + 28, true), packed = bytes.subarray(from, from + f.size);
+      if (f.how === 0) return dec.decode(packed);
+      const reader = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = [];
+      for (let total = 0; ;) {
+        const { done, value } = await reader.read(); if (done) break;
+        total += value.length; if (total > MOST) { void reader.cancel(); throw new Error('too large'); }
+        parts.push(value);
+      }
+      return new Blob(parts).text();
+    }
+  };
+}

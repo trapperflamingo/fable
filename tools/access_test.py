@@ -8,7 +8,9 @@ ok = Checks(); AXE = HERE / 'node_modules/axe-core/axe.min.js'
 if not AXE.exists(): sys.exit('axe-core is missing: run npm install --prefix tools')
 RUN = """async()=>{const r=await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']});
  return r.violations.flatMap(v=>v.nodes.map(n=>[v.id,n.html.replace(/\\s+/g,' ').slice(0,170),[...n.any,...n.all,...n.none].map(x=>x.message).join('; ').slice(0,230)]))}"""
-MORE = [('report', "(await import('/js/core/problems.js')).logged('couldn’t do it')(new Error('x'));await (await import('/js/ui/report-problem.js')).openReportProblem()")]
+MORE = [('report', "(await import('/js/core/problems.js')).logged('couldn’t do it')(new Error('x'));await (await import('/js/ui/report-problem.js')).openReportProblem()"),
+        ('import', "await (await import('/js/ui/import-writing.js')).openImportWriting([new File(['# One\\n\\nRain.\\n\\n***\\n\\nMore.\\n\\n# Two\\n\\nEnd.'],'tide.md')])"),
+        ('updates', "window.fableDesktop={updates:{kind:async()=>'package',latest:async()=>({ok:true,version:'99.0.0'})}};await (await import('/js/ui/updates.js')).openUpdates({now:true})")]
 THEMES = ('vice-night', 'sunset-drive', 'miami-daylight')
 async def main():
     srv = serve(9200); found = {}

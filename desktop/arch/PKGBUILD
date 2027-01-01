@@ -1,7 +1,7 @@
 # Maintainer: Trapper Flamingo <147541968+trapperflamingo@users.noreply.github.com>
 # Builds from the copy of the repository it's in:  cd desktop/arch && makepkg -si
 pkgname=fable-studio
-pkgver=0.70.0
+pkgver=0.71.0
 pkgrel=1
 pkgdesc='A writing studio for novels, poetry, songs and screenplays'
 arch=('any')

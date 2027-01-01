@@ -95,6 +95,7 @@ flowchart TB
 | `screenplay.js` | **Screenplays**: Fountain to and from elements, two-column AV rows, the page model (`paginate` with Final Draft-style splits, `METRICS`, `PAGE`), `scriptSequence` and `scriptTotals` for whole-script pages and runtime, and formats (`FORMATS`). It contains no DOM code. |
 | `beat-templates.js` | Story and song structures, plus the TV, short, vertical and AV structures, filtered by project type. |
 | `images.js` | Reference images: resized in the browser, stored as data URLs on notes. SVG is refused. |
+| `prose-files.js`, `prose-split.js` | Importing writing: reading `.docx`, `.md` and `.txt` into plain paragraphs, then finding the chapters and scenes in them. No DOM, so a file never reaches the page as HTML. |
 | `utils.js`, `dom.js`, `zip.js`, `sound.js` | Shared helpers: escaping, counting and IDs; `$`, `toast`, `announce` and viewport checks; ZIP and CRC32 for `.docx` and `.epub`; Web Audio soundscapes. |
 
 ### `js/features/`: workflows that span the app
@@ -144,6 +145,8 @@ flowchart TB
 | `command-palette.js`, `keymap.js`, `shortcuts.js` | The ⌘/Ctrl+K palette and rebindable shortcuts. |
 | `layout.js`, `writing-mode.js`, `tools-sheet.js`, `book-swipe.js`, `title-swipe.js` | Pane sizing and keyboard resizing, and whether the Inspector is open in each view; the phone writing mode (chrome hides while the keyboard is up); the phone tools sheet; swipe gestures. |
 | `about.js` | About Fable: the licence, extra permissions and third-party notices, read from the `.txt` files beside `index.html`. `SOURCE_URL` is the link to the source code. |
+| `import-writing.js` | The import window: where the writing goes, how it's split, and every chapter and scene found, to rename or join before anything is made. `applyImport()` in `script-export.js` does the making. |
+| `updates.js` | New versions of the desktop app: looks once a day if the writer turned it on, and says how to get one. Nothing on the web. |
 | `report-problem.js` | Report a Problem: shows a report of the device, errors and self-check, to copy, save or open as a GitHub issue. Fable sends nothing itself. |
 | `tour.js`, `self-check.js`, `dialogs.js`, `modal.js`, `icons.js`, `static-popovers.js` | The first-run tour; diagnostics; shared dialogs; the modal helper; the SVG icon sprite (it must match the sprite in `index.html`); static menus. |
 | `dictation.js`, `tts.js`, `sound-mixes.js`, `find-replace.js`, `wiki-links.js`, `images-ui.js`, `templates-ui.js` | Single-purpose UI helpers. |
@@ -315,7 +318,7 @@ The tests are Playwright scripts (Python) driving headless Chrome against a stat
 - **Phones and access:** phone and touch (`phone_test`, `touch_polish_test`, `m3_touch_test`), tour and keyboard access (`tour_a11y_test`), automatic accessibility checks on every screen (`access_test`).
 - **Beta readers and verse:** `beta_test`, `verse_help_test`.
 - **Screenplays:** `script_test`, `av_test`, `script_io_test`, `script_split_test`, `script_word_test`.
-- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`. **Error log and reports:** `report_test`. **Closing before a save finishes:** `last_words_test`.
+- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Import:** `import_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`. **Error log and reports:** `report_test`. **Closing before a save finishes:** `last_words_test`.
 
 Pure modules (`screenplay.js`, `rhyme.js`, `diff.js`, `inline-format.js`) also run directly in Node.
 
@@ -340,6 +343,7 @@ Before shipping a change:
 | `lib/backups.js` | Backups to a folder, with the same calls as `local-archive.js`. |
 | `lib/exports.js` | Saving exports and backups where the writer chooses. |
 | `lib/printing.js` | PDFs and printing. The page calls `printPage()` in `dom.js`, on the web and here. |
+| `lib/updates.js` | Reads the latest version number from GitHub, when the page asks. It downloads nothing. |
 | `lib/menus.js`, `lib/store.js` | Menus; small settings files, and `writeWhole()`, which writes beside a file and swaps it in. |
 | `linux/`, `arch/` | The launcher, menu entry, file type and icon; the Arch package. |
 | `appimage/` | `build.sh` puts Fable and Electron in one file. `AppRun` starts it, and says when the system blocks the sandbox so `main.js` can ask the writer. |
@@ -348,4 +352,5 @@ Before shipping a change:
 - **Closing waits** for the project, its file and a last backup. After 10 seconds the writer is asked.
 - **Its data** is in `~/.config/fable-studio`. The app's identity is `io.github.trapperflamingo.fable`.
 - **Electron comes from the system** in the Arch package, so any recent version may run it. `ELECTRON=… xvfb-run -a npm test` tries one; 43, 44 and 45 have been tested.
+- **Updates come from outside the app,** because it can't replace files `pacman` owns. `build.sh` writes the update address into the AppImage. `arch/make-repo.sh` turns a release into a signed source for `pacman`; it runs in the `sign` job of `desktop.yml`, the only place that can see the key. Releases must not be pre-releases, or nothing finds them.
 - **Not there:** Google Drive (`fableDesktop.drive`) and dictation.

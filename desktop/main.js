@@ -16,6 +16,7 @@ const { filesIn, makeFiles } = require('./lib/files');
 const { menuBar, textMenu } = require('./lib/menus');
 const { makePrinting, printPage } = require('./lib/printing');
 const { Store } = require('./lib/store');
+const { updates } = require('./lib/updates');
 
 const HOME = 'app://fable/index.html', SOURCE = 'https://github.com/trapperflamingo/fable';
 const PAGES = [path.join(__dirname, 'fable'), path.join(__dirname, '..', 'fable')].find(p => fs.existsSync(path.join(p, 'index.html')));
@@ -47,7 +48,7 @@ async function serve(request) {
 
 /* ---------- What the page can ask for ---------- */
 const files = makeFiles({ folder, documents, window }), backup = makeBackups({ folder, documents, window });
-const offered = { files: files.api, backup, page: { print: makePrinting({ window, downloads }), saveFile: makeExports({ window, downloads }) } };
+const offered = { files: files.api, backup, updates, page: { print: makePrinting({ window, downloads }), saveFile: makeExports({ window, downloads }) } };
 const fromFable = (event) => !!win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url.startsWith('app://fable/');
 ipcMain.handle('fable', (event, group, name, args) => {
   const api = Object.hasOwn(offered, group) ? offered[group] : null;

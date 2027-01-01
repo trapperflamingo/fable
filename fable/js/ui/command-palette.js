@@ -31,6 +31,7 @@ import { closeModal, openModal } from './modal.js';
 import { openShortcutsModal } from './shortcuts.js';
 import { openAboutModal } from './about.js';
 import { openReportProblem } from './report-problem.js';
+import { canUpdate, openUpdates } from './updates.js';
 import { openCustomize } from './customize-panel.js';
 import { openInboxModal } from '../features/inbox.js';
 import { openQuickCapture } from '../features/quick-capture.js';
@@ -107,6 +108,7 @@ export function openCommandPalette() {
       { l: 'Compile & Publish (.docx / .epub)', m: 'Export', fn: openCompileModal },
       { l: 'Beta Readers: Make a Reader Copy…', m: 'Export', fn: openBetaReadersModal },
       ...(craftOf(S.state.meta.projectType).script ? [{ l: 'Import Script (Fountain or Final Draft)…', m: 'Import', fn: pickScriptFile }] : []),
+      { l: 'Import Writing (Word, Markdown or Text)…', m: 'Import', fn: () => $('file-import').click() },
       { l: 'Beta Readers: Import Reader Notes…', m: 'Import', fn: pickNotesFile },
       { l: 'Project Find & Replace (Web Worker)', m: 'Search', fn: openFindModal },
       { l: 'Story Beat Templates', m: 'Plot', fn: openBeatModal },
@@ -123,6 +125,7 @@ export function openCommandPalette() {
       ...S.state.meta.smartCollections.map(c => ({ l: `Collection: ${c.name}`, m: 'Collection', fn: () => openCollection(c.id) })),
       { l: 'Keyboard Shortcuts', m: 'Help', fn: openShortcutsModal },
       { l: 'Quick Tour of Fable', m: 'Help', fn: () => startTour() },
+      ...(canUpdate() ? [{ l: 'Updates…', m: 'Help', fn: () => openUpdates() }] : []),
       { l: 'Report a Problem…', m: 'Help', fn: () => openReportProblem() },
       { l: 'About Fable and Its Licence', m: 'Help', fn: openAboutModal },
       { l: 'Customize…', m: 'Settings', fn: () => openCustomize() },
