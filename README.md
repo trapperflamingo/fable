@@ -68,7 +68,7 @@ To update the package, run `git pull` and `makepkg -si` there again. To remove i
 - **Spelling dictionaries** come from Google's server the first time. Nothing you write is sent. Edit › Check Spelling turns it off.
 - **Not included:** dictation and Google Drive.
 
-To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`. Pushing a tag such as `v0.69.0` makes a draft release on GitHub with both files, to check and publish.
+To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`. To release it: on GitHub, Actions › Desktop app › Run workflow makes a draft release with both files, to check and publish.
 
 ## Google Drive
 

@@ -3,14 +3,14 @@ name: Desktop app
 on:
   push:
     branches: ['**']
-    tags: ['v*']
+  workflow_dispatch:
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -71,22 +71,32 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  # A tag such as v0.69.0 makes a draft release with both files. It's public once someone publishes it.
+  # The "Run workflow" button makes a draft release with both files. Publishing it makes the tag.
   release:
     needs: [package, appimage]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: files
           merge-multiple: true
-      - run: |
-          case "$GITHUB_REF_NAME" in v0.*|*-*) early=--prerelease ;; *) early= ;; esac
-          gh release create "$GITHUB_REF_NAME" files/* --draft $early --title "Fable ${GITHUB_REF_NAME#v}" --notes "The AppImage runs on most distros. The .pkg.tar.zst is for Arch, CachyOS and similar."
+      - name: Make the draft
+        run: |
+          version="$(sed -n "s/.*VERSION = '\([0-9.]*\)'.*/\1/p" fable/js/core/version.js)"
+          if gh release view "v$version" >/dev/null 2>&1; then echo "::error::There's already a release for $version. Delete its draft, or raise the version."; exit 1; fi
+          case "$version" in 0.*) early=--prerelease ;; *) early= ;; esac
+          gh release create "v$version" files/* --draft $early --target "$GITHUB_SHA" --title "Fable $version" --notes-file - <<'EOF'
+          Fable is a writing studio for novels, poetry, songs and screenplays. These are the Linux desktop versions.
+
+          - **Most distros:** the `.AppImage`. Make it executable, then open it. 64-bit Intel or AMD only.
+          - **Arch, CachyOS and similar:** the `.pkg.tar.zst`. Install it with `sudo pacman -U`.
+
+          Your work stays on your computer. To use Fable in a browser instead: https://trapperflamingo.github.io/fable/
+          EOF
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
