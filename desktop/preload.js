@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('fableDesktop', {
   },
   backup: calls('backup', ['get', 'set', 'write', 'list', 'read', 'chooseFolder', 'openFolder']),
   print: (page) => ipcRenderer.invoke('fable', 'page', 'print', [page]),
+  saveFile: (file) => ipcRenderer.invoke('fable', 'page', 'saveFile', [file]),
   onMenu: (fn) => hear('menu', fn),
   lifecycle: {
     onBeforeQuit: (fn) => hear('before-quit', fn),

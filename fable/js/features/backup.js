@@ -40,7 +40,7 @@ const noteCount = (n) => `${n.toLocaleString()} loose note${n === 1 ? '' : 's'}`
 
 export async function backupAllProjects() {
   const file = await buildBackupFile(), items = file.projects;
-  downloadBlob(new Blob([JSON.stringify(file)], { type: 'application/json' }), `Fable Backup ${todayKey()}.fablebackup`);
+  if (!await downloadBlob(new Blob([JSON.stringify(file)], { type: 'application/json' }), `Fable Backup ${todayKey()}.fablebackup`)) return;
   Projects.data.lastBackupAt = file.createdAt; Projects.write();
   const notes = file.looseNotes.notes.length;
   toast(`Backed up ${items.length} project${items.length === 1 ? '' : 's'}${notes ? `, ${noteCount(notes)}` : ''} and your settings`);

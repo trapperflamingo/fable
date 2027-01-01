@@ -9,7 +9,7 @@ import { migrateProjectData } from './core/project-factory.js';
 import { startErrorLog } from './core/error-log.js';
 import { logged } from './core/problems.js';
 import { Projects, REGISTRY_KEY } from './core/registry.js';
-import { S, flushSaves, haltSaving, markDoc, markMeta, savedLabel } from './core/state.js';
+import { S, flushSaves, haltSaving, keepLastWords, markDoc, markMeta, savedLabel } from './core/state.js';
 import { inMemory } from './core/storage.js';
 import { $, toast } from './core/dom.js';
 import { AutoBackup } from './features/auto-backup.js';
@@ -51,11 +51,11 @@ async function saveNew() {
   catch (err) { logged('couldn’t save a new project')(err); markMeta(); S.state.documents.forEach(d => markDoc(d.id)); }
 }
 
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flushSaves(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepLastWords(); });
 
-window.addEventListener('pagehide', () => { void flushSaves(); });
+window.addEventListener('pagehide', keepLastWords);
 
-window.addEventListener('beforeunload', () => { void flushSaves(); });
+window.addEventListener('beforeunload', keepLastWords);
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Home covers the studio from the first moment, unless Fable was opened for a purpose or
@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const loaded = await openLast(entry);
     // Stop here: carrying on would show an empty project and save it over the writer's work.
     if (loaded === undefined) { haltSaving(); showUnreadable(entry); shown(); document.documentElement.dataset.ready = ''; return; }
+    if (FableDB.tookLast(entry.dbName) && entry.file) entry.file.dirty = true; // its file hasn't had them either
     FableDB.useDb(entry.dbName);
     if (loaded) S.state = migrateProjectData(loaded);
     else await saveNew();

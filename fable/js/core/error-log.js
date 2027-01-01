@@ -12,7 +12,7 @@ import { escRe } from './utils.js';
 import { VERSION } from './version.js';
 
 export const LOG_KEY = 'fable_errors_v1';
-const MOST = 50, MOST_TEXT = 300, MOST_PLACES = 8;
+const MOST = 50, MOST_TEXT = 300, MOST_PLACES = 8, MOST_READ = 2000;
 
 /* ---- Taking out what's private ---- */
 const HIDDEN = '[…]';
@@ -32,7 +32,10 @@ const CODE_NAME = /^[\w$.#()[\]-]{1,60}$/;
 const keepCode = (whole, inside) => (CODE_NAME.test(inside) ? whole : HIDDEN);
 
 export function clean(text, kind = '', names = madeUpNames()) {
-  let s = String(text ?? '');
+  // Only the start of a very long message: these patterns get slow on one. What's cut might have
+  // closed a quote, so then everything from the first quote on goes.
+  let s = String(text ?? ''); const cut = s.length > MOST_READ;
+  if (cut) s = s.slice(0, MOST_READ).replace(/["'`][^]*$/, HIDDEN).replace(/\S*$/, HIDDEN);
   // One pattern for them all, and only for names that are in there: projects can have thousands.
   const found = names.filter(n => s.includes(n));
   if (found.length) s = s.replace(new RegExp(found.map(escRe).join('|'), 'g'), HIDDEN);

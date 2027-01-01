@@ -1,5 +1,6 @@
 // IndexedDB storage: one database per project, 4 stores each.
 import { logged } from './problems.js';
+import { holds } from './tabs.js';
 import { closeDb, idb, keepLocal, local, openDb, transact } from './storage.js';
 
 /* ==========================================================================
@@ -37,6 +38,7 @@ export const StorageHealth = {
 
 const STORES = { meta: 'key', documents: 'id', snapshots: 'id', writingLog: 'date' };
 const emergencies = new Set(); // projects with an emergency copy newer than their database
+const recovered = new Set();   // projects that had last words put back since they were last asked about
 
 export const FableDB = {
   name: LEGACY_DB,
@@ -45,7 +47,7 @@ export const FableDB = {
   open(name = this.name) { return openDb(name, STORES); },
   close: closeDb,
   deleteDb(name) {
-    closeDb(name); this.dropEmergency(name);
+    closeDb(name); this.dropEmergency(name); this.dropLast(name);
     return new Promise((res) => {
       const req = idb.deleteDatabase(name);
       req.onsuccess = req.onerror = req.onblocked = () => res();
@@ -61,6 +63,54 @@ export const FableDB = {
     emergencies.delete(name);
     try { local.removeItem(this.backupKey(name)); } catch (_) { /* nothing to drop */ }
   },
+  /* The last words: a browser can close a page before a database write finishes, but a write to
+     localStorage is done at once. So as the page goes, whatever isn't known to be stored yet is
+     put there too (keepLastWords in state.js). load() puts it back if it's still there, which
+     means the write never finished. */
+  lastKey(name) { return `fable_last_${name}`; },
+  keepLast(state, unsaved, name) {
+    const of = (rows, ids) => [...ids].map(id => rows.find(r => r.id === id)).filter(Boolean);
+    const last = {
+      at: new Date().toISOString(), meta: unsaved.metaDirty ? state.meta : null,
+      documents: of(state.documents, unsaved.dirtyDocIds), goneDocuments: [...unsaved.deletedDocIds],
+      snapshots: of(state.snapshots, unsaved.dirtySnapshotIds), goneSnapshots: [...unsaved.deletedSnapshotIds],
+      writingLog: Object.fromEntries([...unsaved.dirtyLogDates].map(d => [d, state.writingLog[d] || 0]))
+    };
+    if (keepLocal(this.lastKey(name), JSON.stringify(last))) return true;
+    // Pictures and snapshots can be too big for there. The words are what matter.
+    const words = last.documents.map(({ id, title, content, synopsis }) => ({ id, title, content, synopsis }));
+    return keepLocal(this.lastKey(name), JSON.stringify({ at: last.at, words }));
+  },
+  dropLast(name) { try { local.removeItem(this.lastKey(name)); } catch (_) { /* nothing to drop */ } },
+  async withLast(proj, name, since = '') {
+    let last = null;
+    try { last = JSON.parse(local.getItem(this.lastKey(name)) || 'null'); } catch (_) { /* damaged: the database will do */ }
+    if (!last || typeof last !== 'object' || !proj) return proj;
+    if (last.at > since) {
+      const only = (v, test) => (Array.isArray(v) ? v.filter(test) : []);
+      const list = (v) => only(v, r => r && typeof r.id === 'string'), ids = (v) => only(v, x => typeof x === 'string');
+      const put = (rows, changed, gone) => {
+        changed.forEach(r => { const i = rows.findIndex(x => x.id === r.id); if (i < 0) rows.push(r); else rows[i] = r; });
+        return rows.filter(r => !gone.includes(r.id));
+      };
+      if (last.meta && typeof last.meta === 'object') proj.meta = last.meta;
+      proj.documents = put(proj.documents, list(last.documents), ids(last.goneDocuments));
+      proj.snapshots = put(proj.snapshots || [], list(last.snapshots), ids(last.goneSnapshots));
+      proj.writingLog = { ...proj.writingLog, ...(last.writingLog || {}) };
+      list(last.words).forEach(({ id, title, content, synopsis }) => {
+        const d = proj.documents.find(x => x.id === id);
+        if (d && typeof content === 'string') Object.assign(d, { title, content, synopsis });
+      });
+      // Another tab may have the project open and still be saving it. Then only look.
+      if (!holds(name)) return proj;
+      recovered.add(name);
+      try { await this.saveFull(proj, name); } catch (err) { logged('couldn’t store the last words')(err); return proj; } // still kept for next time
+    }
+    this.dropLast(name);
+    return proj;
+  },
+  // Whether last words were put back, so a linked file can be brought up to date. Asks once.
+  tookLast(name) { return recovered.delete(name); },
   // The project, or null if there's nothing stored under that name. Throws if it's there but
   // can't be read: never take that for an empty project, or saving would write over it.
   async load(name = this.name) {
@@ -69,12 +119,12 @@ export const FableDB = {
     if (!copy?.meta || !Array.isArray(copy.documents)) copy = null;
     if (!copy?.emergencyAt) {
       const stored = await this.read(name);
-      if (stored || !copy) return stored;
+      if (stored || !copy) return this.withLast(stored, name);
     }
     const { emergencyAt, ...proj } = copy;
     proj.snapshots ||= [];
     try { await this.saveFull(proj, name); } catch (_) { emergencies.add(name); }
-    return proj;
+    return this.withLast(proj, name, emergencyAt);
   },
   // For looking into a project where null is answer enough.
   async tryLoad(name) {

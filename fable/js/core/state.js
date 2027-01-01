@@ -102,11 +102,15 @@ function noteSession(doc, diff) {
 // kept, as in the preview.
 export const savedLabel = () => inMemory ? 'Saved until you reload' : 'Saved on this device';
 
+// A save waits for a pause in the typing, but never more than SAVE_MOST.
+const SAVE_PAUSE = 360, SAVE_MOST = 2000;
+let unsavedSince = 0;
 export function scheduleSave() {
   const sp = $('save-pill');
   if (sp) { sp.textContent = 'Saving…'; sp.className = 'gold'; }
   clearTimeout(S.saveTimer);
-  S.saveTimer = setTimeout(() => void flushSaves(), 360);
+  unsavedSince ||= Date.now();
+  S.saveTimer = setTimeout(() => void flushSaves(), Math.max(0, Math.min(SAVE_PAUSE, unsavedSince + SAVE_MOST - Date.now())));
 }
 
 // Set when the project couldn't be read at startup (ui/startup-problem.js). What's in
@@ -114,10 +118,30 @@ export function scheduleSave() {
 let halted = false;
 export function haltSaving() { halted = true; }
 
+// Saves under way, and which of them has to finish before the last words can go.
+const saving = new Set();
+let saves = 0, lastWords = null;
+const KINDS = ['dirtyDocIds', 'deletedDocIds', 'dirtySnapshotIds', 'deletedSnapshotIds', 'dirtyLogDates'];
+const holds = (d) => d.metaDirty || KINDS.some(k => d[k].size);
+
+// As the page goes: saves, and keeps a copy of what isn't stored yet somewhere that's written at
+// once, in case the browser doesn't let the save finish.
+export function keepLastWords() {
+  if (halted) return;
+  const name = FableDB.name, waiting = [...saving].filter(s => s.dbName === name && s.st === S.state).map(s => s.snap);
+  if (S.sessionPending) { S.sessionPending = false; delta.metaDirty = true; }
+  const all = [...waiting, delta];
+  if (all.some(holds)) {
+    const kept = FableDB.keepLast(S.state, { metaDirty: all.some(d => d.metaDirty), ...Object.fromEntries(KINDS.map(k => [k, new Set(all.flatMap(d => [...d[k]]))])) }, name);
+    if (kept) lastWords = { name, after: saves + (holds(delta) ? 1 : 0) };
+  }
+  void flushSaves();
+}
 export function flushSaves() {
   if (halted) return S.saveChain;
   if (S.sessionPending) { S.sessionPending = false; delta.metaDirty = true; }
   if (S.saveTimer) { clearTimeout(S.saveTimer); S.saveTimer = null; }
+  unsavedSince = 0;
   const snap = {
     metaDirty: delta.metaDirty, dirtyDocIds: new Set(delta.dirtyDocIds), deletedDocIds: new Set(delta.deletedDocIds),
     dirtySnapshotIds: new Set(delta.dirtySnapshotIds), deletedSnapshotIds: new Set(delta.deletedSnapshotIds), dirtyLogDates: new Set(delta.dirtyLogDates)
@@ -127,16 +151,18 @@ export function flushSaves() {
   if (!snap.metaDirty && !snap.dirtyDocIds.size && !snap.deletedDocIds.size && !snap.dirtySnapshotIds.size && !snap.deletedSnapshotIds.size && !snap.dirtyLogDates.size) {
     return S.saveChain;
   }
-  const st = S.state, dbName = FableDB.name;
+  const st = S.state, dbName = FableDB.name, number = ++saves, job = { st, dbName, snap };
+  saving.add(job);
   S.saveChain = S.saveChain.then(async () => {
     try {
-      await FableDB.saveDelta(st, snap, dbName);
+      await FableDB.saveDelta(st, snap, dbName); saving.delete(job);
+      if (lastWords?.name === dbName && number >= lastWords.after) { FableDB.dropLast(dbName); lastWords = null; }
       if (st === S.state) { Projects.touch(st); projectSaved(); }
       dataChanged();
       const sp = $('save-pill');
       if (sp) { sp.textContent = savedLabel(); sp.className = 'green'; }
     } catch (err) {
-      logged('couldn’t save')(err);
+      saving.delete(job); logged('couldn’t save')(err);
       // Re-queue dirty IDs on failure and store an emergency copy
       if (snap.metaDirty) delta.metaDirty = true;
       snap.dirtyDocIds.forEach(id => delta.dirtyDocIds.add(id));

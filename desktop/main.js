@@ -11,6 +11,7 @@ const path = require('node:path');
 const { BrowserWindow, Menu, app, dialog, ipcMain, net, protocol, screen, session, shell } = require('electron');
 const { pathToFileURL } = require('node:url');
 const { makeBackups } = require('./lib/backups');
+const { makeExports } = require('./lib/exports');
 const { filesIn, makeFiles } = require('./lib/files');
 const { menuBar, textMenu } = require('./lib/menus');
 const { makePrinting, printPage } = require('./lib/printing');
@@ -46,7 +47,7 @@ async function serve(request) {
 
 /* ---------- What the page can ask for ---------- */
 const files = makeFiles({ folder, documents, window }), backup = makeBackups({ folder, documents, window });
-const offered = { files: files.api, backup, page: { print: makePrinting({ window, downloads }) } };
+const offered = { files: files.api, backup, page: { print: makePrinting({ window, downloads }), saveFile: makeExports({ window, downloads }) } };
 const fromFable = (event) => !!win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url.startsWith('app://fable/');
 ipcMain.handle('fable', (event, group, name, args) => {
   const api = Object.hasOwn(offered, group) ? offered[group] : null;
@@ -119,7 +120,7 @@ function setUpSession(saved) {
   const s = session.defaultSession, allowed = ['clipboard-sanitized-write', 'fullscreen', 'persistent-storage'];
   s.setPermissionRequestHandler((_page, what, answer) => answer(allowed.includes(what)));
   s.setPermissionCheckHandler((_page, what) => allowed.includes(what));
-  s.on('will-download', (_event, item) => item.setSaveDialogOptions({ title: 'Save', defaultPath: path.join(downloads(), item.getFilename()) }));
+  s.on('will-download', (event) => event.preventDefault()); // files are saved by lib/exports.js
   // Spelling dictionaries come from Google's server the first time. Nothing the writer types is sent.
   setUpSpelling(saved.spelling !== false);
 }

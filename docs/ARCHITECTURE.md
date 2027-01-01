@@ -228,7 +228,8 @@ input → doc.content updated → ManuscriptIndexer.indexDoc(doc) → recordWord
 updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
 ```
 
-- **Saving is batched and in order.** Writes queue on `S.saveChain`, and `flushSaves()` runs when the page is hidden or closed.
+- **Saving is batched and in order.** Writes queue on `S.saveChain`. A save waits for a 0.36-second pause, but never more than 2 seconds.
+- **Last words.** A browser may close a page before a database write finishes. So when the page is hidden or closed, `keepLastWords()` also puts whatever isn't stored yet in localStorage (`fable_last_…`), which is written at once. The save that stores it removes it; if that never happened, `FableDB.load()` puts it back.
 - **Redraws are targeted.** Big changes call `refreshAll()`. Small ones update in place (Book badges, status line), and hooks (`onPassesChanged`, `onScriptStats`) redraw only what shows a given figure.
 - **Undo:** structural changes push `{undo, redo}` onto `UndoStack`. Each closure restores the data and then re-renders what it touched.
 
@@ -296,6 +297,8 @@ updateInPlaceMetrics(doc) refreshes counts without re-rendering the views.
   - device or all projects: `prefs.js` with a `clean*` function, plus scope if needed.
 - **A new export:** for manuscripts, `compile.js`; for scripts, `script-export.js` (Word in `script-word.js`). Build from `getManuscriptOutline()`.
 - **Calling something further up** (a core module that needs a view redrawn, say): don't import it. Declare it in `core/calls.js` and connect it in `connect.js`.
+- **Any new, renamed or removed module:** run `python3 tools/preloads.py`, which lists them in `index.html` so they all load at once.
+- **A file for the writer:** use `downloadBlob(blob, name, message)`. In the desktop app they can cancel, and then it answers false.
 - **Any new file:** add it to `SHELL` in `sw.js` and bump `VERSION`, there, in `js/core/version.js`, and in `desktop/package.json` and `desktop/arch/PKGBUILD`.
 - **A new icon:** add the symbol to both `index.html` and `js/ui/icons.js` (`ICONS` and `SPRITE`).
 
@@ -312,7 +315,7 @@ The tests are Playwright scripts (Python) driving headless Chrome against a stat
 - **Phones and access:** phone and touch (`phone_test`, `touch_polish_test`, `m3_touch_test`), tour and keyboard access (`tour_a11y_test`), automatic accessibility checks on every screen (`access_test`).
 - **Beta readers and verse:** `beta_test`, `verse_help_test`.
 - **Screenplays:** `script_test`, `av_test`, `script_io_test`, `script_split_test`, `script_word_test`.
-- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`. **Error log and reports:** `report_test`.
+- **Offline and updates:** `sw_test`, `update_test`. **Several tabs:** `tabs_test`, `notes_tabs_test`. **Script speed and memory:** `script_speed_test`. **Tampered and damaged files:** `security_test`. **Error log and reports:** `report_test`. **Closing before a save finishes:** `last_words_test`.
 
 Pure modules (`screenplay.js`, `rhyme.js`, `diff.js`, `inline-format.js`) also run directly in Node.
 
@@ -335,6 +338,7 @@ Before shipping a change:
 | `preload.js` | `window.fableDesktop`: the only things the page can ask for. |
 | `lib/files.js` | `.fable` files, with the same calls as `web-files.js`. |
 | `lib/backups.js` | Backups to a folder, with the same calls as `local-archive.js`. |
+| `lib/exports.js` | Saving exports and backups where the writer chooses. |
 | `lib/printing.js` | PDFs and printing. The page calls `printPage()` in `dom.js`, on the web and here. |
 | `lib/menus.js`, `lib/store.js` | Menus; small settings files, and `writeWhole()`, which writes beside a file and swaps it in. |
 | `linux/`, `arch/` | The launcher, menu entry, file type and icon; the Arch package. |

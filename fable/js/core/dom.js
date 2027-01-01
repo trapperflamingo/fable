@@ -6,7 +6,18 @@ import { esc } from './utils.js';
    ========================================================================== */
 export const $ = (id) => document.getElementById(id);
 
-export function downloadBlob(blob, filename) {
+// Gives the writer a file, then says so. Answers false if they changed their mind, which only the
+// desktop app can tell: a browser doesn't say what became of a download.
+export async function downloadBlob(blob, filename, said = '') {
+  const save = window.fableDesktop?.saveFile;
+  if (save) {
+    const r = await save({ name: filename, bytes: new Uint8Array(await blob.arrayBuffer()) });
+    if (!r.ok) { if (r.error) toast(r.error); return false; }
+  } else download(blob, filename);
+  if (said) toast(said);
+  return true;
+}
+function download(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = filename;

@@ -108,8 +108,8 @@ export function openBetaReadersModal() {
     </div>`, { sheet: true });
   $('bt-make').onclick = () => {
     const html = buildReaderCopy($('bt-msg').value);
-    downloadBlob(new Blob([html], { type: 'text/html' }), `${fileSafe(m.title, craftOf(m.projectType).work)} - reader copy.html`);
-    toast('Reader copy saved. Send it to your readers.');
+    void downloadBlob(new Blob([html], { type: 'text/html' }), `${fileSafe(m.title, craftOf(m.projectType).work)} - reader copy.html`,
+      'Reader copy saved. Send it to your readers.');
   };
   $('bt-import').onclick = () => pickNotesFile();
 }

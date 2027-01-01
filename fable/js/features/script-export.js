@@ -230,15 +230,15 @@ export function openScriptExportModal() {
   document.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => {
     const o = opts(), name = fileSafe(o.title, 'Script');
     if (!av) { m.scriptPage = { basedOn: o.basedOn, draft: o.draft, contact: o.contact, titlePage: o.titlePage, sceneNumbers: o.sceneNumbers }; markMeta(); }
+    const save = (blob, ext) => void downloadBlob(blob, `${name}.${ext}`, `Exported ${name}.${ext}`);
     switch (b.dataset.sx) {
       case 'pdf': void printPage(av ? avPrintHtml(o) : scriptPrintHtml(o), name); break;
-      case 'docx': downloadBlob(av ? buildAvDocx(o) : buildScriptDocx(o), `${name}.docx`); toast(`Exported ${name}.docx`); break;
-      case 'fdx': downloadBlob(new Blob([buildFDX(o)], { type: 'application/xml' }), `${name}.fdx`); toast(`Exported ${name}.fdx`); break;
-      case 'fountain': downloadBlob(new Blob([buildFountain(o)], { type: 'text/plain' }), `${name}.fountain`); toast(`Exported ${name}.fountain`); break;
-      case 'csv': downloadBlob(new Blob([avCSV()], { type: 'text/csv' }), `${name}.csv`); toast(`Exported ${name}.csv`); break;
+      case 'docx': save(av ? buildAvDocx(o) : buildScriptDocx(o), 'docx'); break;
+      case 'fdx': save(new Blob([buildFDX(o)], { type: 'application/xml' }), 'fdx'); break;
+      case 'fountain': save(new Blob([buildFountain(o)], { type: 'text/plain' }), 'fountain'); break;
+      case 'csv': save(new Blob([avCSV()], { type: 'text/csv' }), 'csv'); break;
       case 'txt':
-        downloadBlob(new Blob([getManuscriptOutline().map(it => it.type === 'folder' ? `# ${it.doc.title}` : it.doc.content).join('\n\n')], { type: 'text/plain' }), `${name}.txt`);
-        toast(`Exported ${name}.txt`);
+        save(new Blob([getManuscriptOutline().map(it => it.type === 'folder' ? `# ${it.doc.title}` : it.doc.content).join('\n\n')], { type: 'text/plain' }), 'txt');
         break;
     }
   });

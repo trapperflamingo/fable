@@ -39,6 +39,8 @@ async def main():
             ok(f'{name}: no writer’s words, names, titles or addresses', len(json.loads(raw)) == 15 and not found, (found, [e['text'] for e in json.loads(raw)][:10]))
             await g.evaluate("async()=>{const l=(await import('/js/core/problems.js')).logged;for(let i=0;i<70;i++)l('number '+i)(new Error('e'))}"); log = await g.evaluate(LOG); ok(f'{name}: the last 50', len(log) == 50 and log[0]['text'].startswith('number 69'), len(log))
             await g.reload(); await ready(g); ok(f'{name}: still there after a reload', len(await g.evaluate(LOG)) == 50)
+            slow = await g.evaluate("async()=>{const {clean}=await import('/js/core/error-log.js');const t=performance.now();const a=clean('Failed to load data:image/png;base64,'+'aB3'.repeat(5e5),'Error',[]);const b=clean('Bad text \"'+'Mara ran. '.repeat(1e4),'TypeError',[]);return [performance.now()-t,a,b]}")
+            ok(f'{name}: a huge message is quick, and says nothing private', slow[0] < 200 and slow[1].startswith('Failed to load') and 'Mara' not in slow[2] and 'aB3' not in slow[1], slow)
             # the window
             await g.evaluate("document.getElementById('m-report').click()"); await g.wait_for_selector('#rp-text'); await settle(g)
             await g.fill('#rp-said', 'I pressed Compile & “nothing” happened 🎬'); text = await g.inner_text('#rp-text')

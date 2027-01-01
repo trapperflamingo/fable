@@ -39,6 +39,7 @@ export function resetTransientState() {
 // Opening a project leaves Home; stay keeps Home up (the open project was replaced under it).
 export async function activate(entry, proj, { stay = false } = {}) {
   await claim(entry.dbName); // already ours, if it had to be asked for
+  if (FableDB.tookLast(entry.dbName) && entry.file) entry.file.dirty = true; // last words its file hasn't had
   // Finish writing the project being left to its file before switching.
   if (Projects.data.activeId !== entry.id) await FileLink.flush();
   const left = Projects.active(), unused = left && left.id !== entry.id && left.starter && !left.file && holds(left.dbName) && isUntouched(S.state);
@@ -112,8 +113,7 @@ export async function duplicateProject(id) {
 
 export async function exportProject(id) {
   const p = await loadProjectData(id); if (!p) { toast('Couldn’t read that project, so it wasn’t exported'); return; }
-  downloadBlob(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }), `${p.meta.title || 'fable'}.fable`);
-  toast('Exported .fable archive');
+  void downloadBlob(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }), `${p.meta.title || 'fable'}.fable`, 'Exported .fable archive');
 }
 
 export async function deleteProject(id) {

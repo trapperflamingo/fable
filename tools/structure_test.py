@@ -59,6 +59,8 @@ ver = lambda t: re.search(r"VERSION = '(\d+\.\d+\.\d+)'", t).group(1)
 ok('the version is the same in both places', ver(sw) == ver(src['core/version.js']), (ver(sw), ver(src['core/version.js'])))
 num, desk = ver(sw), lambda f: open(os.path.join(APP, '../desktop', f), encoding='utf-8').read()
 if os.path.exists(os.path.join(APP, '../desktop')): ok('and in the desktop app', f'"version": "{num}"' in desk('package.json') and f'\npkgver={num}\n' in desk('arch/PKGBUILD'), num)
+import preloads
+ok('index.html asks for every starting module at once (python3 tools/preloads.py)', preloads.listed() == preloads.block())
 from css_overlap import parse, dead, twins
 lost = [f"line {r['line']}: {', '.join(r['sels'])[:50]} {d['p']}" for r, d, _ in dead(parse(open(os.path.join(APP, 'css/styles.css'), encoding='utf-8').read()))]
 ok('no style setting is always overridden by a later one', not lost, lost[:8])

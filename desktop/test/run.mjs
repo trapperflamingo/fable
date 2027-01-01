@@ -139,7 +139,12 @@ try {
     const inPdf = (fs.readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page\b/g) || []).length; ok('the PDF has the pages Fable laid out', pages > 5 && inPdf === pages, [inPdf, pages]);
     const prose = await f.page.evaluate(() => window.fableDesktop.print({ html: '<p>Prose</p><script>document.title="ran"</script><img src="https://example.com/x.png">', title: 'x' })); ok('other PDFs too', prose.saved, prose);
     await f.answer({ ask: 0 }); ok('cancelling makes nothing', (await f.page.evaluate(() => window.fableDesktop.print({ html: 'x', title: 'x' }))).canceled);
-    const saved = path.join(home, 'Downloads', 'out.fountain'); await f.app.evaluate(({ session }, p) => { session.defaultSession.on('will-download', (_e, item) => item.setSavePath(p)); }, saved); await f.page.evaluate(() => document.querySelector('[data-sx="fountain"]')?.click()); ok('exports are saved', await until(() => has(saved, 'INT. ROOM 59')));
+    const saved = path.join(docs, 'out.fountain'); await f.answer({ ask: 0, save: saved }); await f.page.evaluate(() => document.querySelector('[data-sx="fountain"]')?.click()); ok('exports are saved where the writer says', await until(() => has(saved, 'INT. ROOM 59')) && await until(() => f.page.locator('.toast', { hasText: 'Exported' }).count()));
+    const offer = (await f.asked()).findLast(x => x[0] === 'save')[1]; ok('offered under a usable name', /Tide Part 1 2\.fountain$|Tide.*\.fountain$/.test(path.basename(offer.defaultPath)), offer);
+    await f.page.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove())); await f.answer({ save: '' }); const was = await f.page.evaluate(async () => (await import('./js/core/registry.js')).Projects.data.lastBackupAt);
+    await f.page.evaluate(async () => { document.querySelector('[data-sx="fountain"]').click(); await (await import('./js/features/backup.js')).backupAllProjects(); }); await wait(400);
+    ok('cancelling an export or a backup doesn’t claim it was made', !(await f.page.locator('.toast').count()) && was === await f.page.evaluate(async () => (await import('./js/core/registry.js')).Projects.data.lastBackupAt), await f.page.locator('.toast').allInnerTexts());
+    const odd = await f.page.evaluate(() => Promise.all([window.fableDesktop.saveFile({ name: 'x.sh', bytes: new Uint8Array(2) }), window.fableDesktop.saveFile({ name: 'x.txt', bytes: 'text' }), window.fableDesktop.saveFile()])); ok('only Fable’s kinds of file are saved', odd.every(x => !x.ok && x.error), odd);
     await f.page.keyboard.press('Escape');
     const menu = await f.app.evaluate(async ({ Menu }) => { const out = []; for (const top of Menu.getApplicationMenu().items) for (const i of top.submenu.items) if (i.click && !i.role && i.type !== 'separator' && !/Developer|GitHub|Spelling/.test(i.label)) { i.click(); out.push(i.label); await new Promise(r => setTimeout(r, 250)); } return out; });
     ok('every File menu item runs', menu.length >= 8 && !f.errors.length, [menu, f.errors]); await f.page.keyboard.press('Escape');
@@ -154,6 +159,11 @@ try {
     ok('without a sandbox, no page opens before the writer agrees', app.windows().length === 0 && await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length) === 0); const pid = app.process().pid; process.kill(pid, 'SIGKILL'); await wait(500);
     const home2 = newHome(); fs.mkdirSync(path.join(home2, '.config/fable-studio'), { recursive: true }); fs.writeFileSync(path.join(home2, '.config/fable-studio/window.json'), '{"withoutSandbox":true}');
     const f = await open(home2, { env: { FABLE_SANDBOX: 'blocked' } }); ok('and it remembers “Always Open”', !f.errors.length, f.errors); await f.close();
+  }
+  { // refreshing the instant after typing, and no pause at all
+    const home = newHome(), f = await open(home), file = path.join(home, 'Documents/r.fable'); await type(f.page, 'Start.'); await saveAs(f, file); await until(() => has(file, 'Start.')); let lost = 0;
+    for (let i = 0; i < 8; i++) { await type(f.page, ` word${i}x`); await f.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.reload()); await wait(900); await f.page.waitForSelector('html[data-ready]', { state: 'attached' }); await studio(f.page); if (!(await text(f.page)).endsWith(`word${i}x`)) lost++; }
+    ok('refreshing straight after typing loses nothing', lost === 0, lost); ok('and the file gets the last words too', await until(() => has(file, 'word7x'))); await f.close();
   }
   { // the window comes back where it was
     const home = newHome(); let f = await open(home); await f.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ x: 60, y: 40, width: 1000, height: 700 })); await wait(900); await f.close(); f = await open(home);

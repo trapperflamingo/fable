@@ -92,7 +92,7 @@ export async function openReportProblem() {
   draw();
   $('rp-said').oninput = draw;
   $('rp-copy').onclick = async () => { toast(await copyText(text()) ? 'Report copied' : 'Couldn’t copy it here. Use Save as File instead.'); };
-  $('rp-save').onclick = () => { downloadBlob(new Blob([text()], { type: 'text/plain' }), `fable-problem-${dayKey()}.txt`); toast('Report saved'); };
+  $('rp-save').onclick = () => { void downloadBlob(new Blob([text()], { type: 'text/plain' }), `fable-problem-${dayKey()}.txt`, 'Report saved'); };
   if ($('rp-clear')) $('rp-clear').onclick = () => {
     clearErrorLog(); closeModal();
     toast('Errors cleared', 'Undo', () => restoreErrorLog(parts.errors));

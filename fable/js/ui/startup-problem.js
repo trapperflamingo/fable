@@ -39,7 +39,7 @@ export function showUnreadable(entry, damaged = null) {
   const open = (id) => { Projects.data.activeId = id; Projects.write(); location.reload(); };
   $('sp-retry').onclick = () => location.reload();
   $('sp-report').onclick = () => { void openReportProblem(); };
-  if (damaged) $('sp-save').onclick = () => downloadBlob(new Blob([JSON.stringify(damaged, null, 2)], { type: 'application/json' }), `${fileSafe(title)}.fable`);
+  if (damaged) $('sp-save').onclick = () => void downloadBlob(new Blob([JSON.stringify(damaged, null, 2)], { type: 'application/json' }), `${fileSafe(title)}.fable`);
   $('home').querySelectorAll('[data-sp]').forEach(b => { b.onclick = () => open(b.dataset.sp); });
   $('sp-new').onclick = async () => {
     const dbName = Projects.newDbName(), blank = createBlankProject();

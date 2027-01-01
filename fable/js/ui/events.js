@@ -117,8 +117,7 @@ export function bindGlobalEvents() {
   $('m-report').onclick = () => { closePopovers(); openReportProblem(); };
   $('m-exp').onclick = () => {
     closePopovers();
-    downloadBlob(new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' }), `${S.state.meta.title || 'fable'}.fable`);
-    toast('Exported .fable archive');
+    void downloadBlob(new Blob([JSON.stringify(S.state, null, 2)], { type: 'application/json' }), `${S.state.meta.title || 'fable'}.fable`, 'Exported .fable archive');
   };
   showOwnFiles($('file-import')); showOwnFiles($('file-restore'));
   $('m-imp').onclick = () => { closePopovers(); $('file-import').click(); };

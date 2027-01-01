@@ -163,8 +163,7 @@ export function bindSettingsFile(body, ctx) {
       const m = S.state.meta;
       file.project = { title: m.title, statuses: statusesOf(m), labels: labelsOf(m), customFields: customFieldsOf(m), sections: sectionsOf(m).map(({ builtin, ...x }) => x) };
     }
-    downloadBlob(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }), 'Fable settings.json');
-    toast('Exported your settings');
+    void downloadBlob(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }), 'Fable settings.json', 'Exported your settings');
   };
   $('sf-import').onclick = () => {
     const inp = document.createElement('input');

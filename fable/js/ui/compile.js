@@ -137,7 +137,7 @@ export function buildHtml(o, limit = 0) {
 export function exportManuscript(fmt, opts) {
   const o = { ...PRESET_DEFAULTS, ...opts }, m = S.state.meta, title = m.title || craftOf(m.projectType).work;
   const reflow = craftOf(m.projectType).reflow;
-  const sep = breakText(o, fmt);
+  const sep = breakText(o, fmt), give = (blob) => void downloadBlob(blob, `${title}.${fmt}`, `Exported ${title}.${fmt}`);
 
   if (fmt === 'md') {
     let out = '';
@@ -154,7 +154,7 @@ export function exportManuscript(fmt, opts) {
       },
       onBreak: () => { out += (sep || '&nbsp;') + '\n\n'; }
     });
-    downloadBlob(new Blob([out], { type: 'text/markdown' }), `${title}.md`);
+    give(new Blob([out], { type: 'text/markdown' }));
 
   } else if (fmt === 'txt') {
     let out = '';
@@ -168,12 +168,12 @@ export function exportManuscript(fmt, opts) {
       },
       onBreak: () => { out += sep + '\n\n'; }
     });
-    downloadBlob(new Blob([out], { type: 'text/plain' }), `${title}.txt`);
+    give(new Blob([out], { type: 'text/plain' }));
 
   } else if (fmt === 'html') {
-    downloadBlob(new Blob([`<!DOCTYPE
+    give(new Blob([`<!DOCTYPE
       html><html><head><meta charset="UTF-8"><title>${esc(title)}</title></head><body
-      style="max-width:680px;margin:40px auto;">${buildHtml(o)}</body></html>`], { type: 'text/html' }), `${title}.html`);
+      style="max-width:680px;margin:40px auto;">${buildHtml(o)}</body></html>`], { type: 'text/html' }));
 
   } else if (fmt === 'print') {
     void printPage(`<!DOCTYPE html><html><head><title>${esc(title)}</title></head><body>${buildHtml(o)}</body></html>`, title);
@@ -223,7 +223,7 @@ export function exportManuscript(fmt, opts) {
       onBreak: () => { body += mkP(sep, { center: true }); }
     });
     if (o.bio && m.authorBio) body += pageBreak + mkP('About the Author', { bold: true, center: true, size: 28 }) + mkP(m.authorBio, { rich: true });
-    downloadBlob(buildZip([
+    give(buildZip([
       { name: '[Content_Types].xml',
         data: '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default '
         + 'Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" '
@@ -236,7 +236,7 @@ export function exportManuscript(fmt, opts) {
         data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
         + `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr>`
         + `<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>` }
-    ]), `${title}.docx`);
+    ]));
 
   } else if (fmt === 'epub') {
     // One file per top-level item, so the reader's table of contents lists chapters
@@ -289,10 +289,9 @@ export function exportManuscript(fmt, opts) {
       + `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${escXml(m.id)}</dc:identifier>`
       + `<dc:title>${escXml(title)}</dc:title><dc:creator>${escXml(
       m.author)}</dc:creator><dc:language>en</dc:language></metadata><manifest>${man}</manifest><spine>${spine}</spine></package>` });
-    downloadBlob(buildZip(files), `${title}.epub`);
+    give(buildZip(files));
   }
 
-  toast(`Exported ${title}.${fmt}`);
 }
 
 // One-step export with a saved preset (command palette and the dialog's preset button).
