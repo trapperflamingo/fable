@@ -68,7 +68,7 @@ To update the package, run `git pull` and `makepkg -si` there again. To remove i
 - **Spelling dictionaries** come from Google's server the first time. Nothing you write is sent. Edit › Check Spelling turns it off.
 - **Not included:** dictation and Google Drive.
 
-To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`. Pushing a tag such as `v69` makes a draft release on GitHub with both files, to check and publish.
+To work on it: `cd desktop && npm install && npm start`. Its tests need a screen, or `xvfb-run -a npm test`. Pushing a tag such as `v0.69.0` makes a draft release on GitHub with both files, to check and publish.
 
 ## Google Drive
 
@@ -95,6 +95,8 @@ python3 tools/run.py home script    only tests with either word in their name
 ```
 
 GitHub runs the same tests on every push.
+
+**Version numbers:** everything before 1.0.0 is a pre-release. The middle number goes up with each set of changes, and the last with small fixes. Builds before 0.69.0 were called v1 to v69 in the history, so v52 is 0.52.
 
 **When you change the app,** raise `VERSION` in `fable/sw.js` and `fable/js/core/version.js`, and the version in `desktop/package.json` and `desktop/arch/PKGBUILD`, or installed copies won't update. List any new file in `SHELL` there too.
 

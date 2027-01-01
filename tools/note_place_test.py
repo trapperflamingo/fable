@@ -1,4 +1,4 @@
-"""v35: a loose note sent to a script goes in the synopsis or on the page.  python3 tools/note_place_test.py"""
+"""0.35: a loose note sent to a script goes in the synopsis or on the page.  python3 tools/note_place_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

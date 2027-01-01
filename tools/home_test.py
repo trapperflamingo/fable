@@ -1,4 +1,4 @@
-"""v33: Home, loose notes, opening the last project instead.  python3 tools/home_test.py"""
+"""0.33: Home, loose notes, opening the last project instead.  python3 tools/home_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time,json
 from playwright.async_api import async_playwright

@@ -1,4 +1,4 @@
-"""v32: Web fitted to the screen, fading panes, fewer add buttons.  python3 tools/calmer_test.py"""
+"""0.32: Web fitted to the screen, fading panes, fewer add buttons.  python3 tools/calmer_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

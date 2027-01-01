@@ -1,4 +1,4 @@
-"""v36: the Loose Notes page.  python3 tools/notes_page_test.py"""
+"""0.36: the Loose Notes page.  python3 tools/notes_page_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

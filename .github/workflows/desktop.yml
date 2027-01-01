@@ -71,7 +71,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  # A tag such as v69 makes a draft release with both files. It's public once someone publishes it.
+  # A tag such as v0.69.0 makes a draft release with both files. It's public once someone publishes it.
   release:
     needs: [package, appimage]
     if: startsWith(github.ref, 'refs/tags/v')
@@ -84,7 +84,9 @@ jobs:
         with:
           path: files
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --title "Fable $GITHUB_REF_NAME" --notes "The AppImage runs on most distros. The .pkg.tar.zst is for Arch, CachyOS and similar."
+      - run: |
+          case "$GITHUB_REF_NAME" in v0.*|*-*) early=--prerelease ;; *) early= ;; esac
+          gh release create "$GITHUB_REF_NAME" files/* --draft $early --title "Fable ${GITHUB_REF_NAME#v}" --notes "The AppImage runs on most distros. The .pkg.tar.zst is for Arch, CachyOS and similar."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

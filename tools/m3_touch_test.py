@@ -1,4 +1,4 @@
-"""v28: touch sizes, readable type, control states, shared breakpoints.  python3 tools/m3_touch_test.py"""
+"""0.28: touch sizes, readable type, control states, shared breakpoints.  python3 tools/m3_touch_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time,re
 from playwright.async_api import async_playwright

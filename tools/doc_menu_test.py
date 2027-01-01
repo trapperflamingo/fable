@@ -1,4 +1,4 @@
-"""v29: right-click menu, rename, duplicate, status, Corkboard drag feedback, 24px mouse targets.  python3 tools/doc_menu_test.py"""
+"""0.29: right-click menu, rename, duplicate, status, Corkboard drag feedback, 24px mouse targets.  python3 tools/doc_menu_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

@@ -216,7 +216,7 @@ export function cleanLayout(l) {
     SHORTCUT_IDS.forEach(id => { const c = v.shortcuts[id]; if ((c === '' || isCombo(c)) && !(c && used.has(c))) { shortcuts[id] = c; if (c) used.add(c); } });
   }
   return {
-    // The left pane's width was saved as "tome" until v50, and still is in older backups and settings files.
+    // The left pane's width was saved as "tome" until 0.50, and still is in older backups and settings files.
     paneWidths: { book: int(pw.book ?? pw.tome, PANE_LIMITS.book, 256), inspector: int(pw.inspector, PANE_LIMITS.inspector, 300) },
     startView: v.startView === 'last' || VIEWS[v.startView] ? v.startView : 'last',
     hiddenTop: [...new Set(Array.isArray(v.hiddenTop) ? v.hiddenTop.filter(k => TOP_BUTTONS[k]) : [])],

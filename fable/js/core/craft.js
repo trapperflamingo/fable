@@ -138,7 +138,7 @@ export function craftOf(type) {
 
 // What a project is called until the writer names it, and whether a title is one of those.
 export const untitled = (type) => `Untitled ${craftOf(type).work}`;
-export const isUntitled = (title) => !title || title === 'Untitled Songbook' /* v51 */ || Object.keys(CRAFTS).some(k => untitled(k) === title);
+export const isUntitled = (title) => !title || title === 'Untitled Songbook' /* 0.51 */ || Object.keys(CRAFTS).some(k => untitled(k) === title);
 
 export function isCraft(type) {
   return Object.prototype.hasOwnProperty.call(CRAFTS, type);

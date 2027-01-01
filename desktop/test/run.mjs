@@ -49,8 +49,8 @@ const auto = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter(x => x.st
 
 try {
   { // the version, and nothing left out
-    const v = /'v(\d+)'/.exec(fs.readFileSync(path.join(HERE, '../fable/js/core/version.js'), 'utf8'))[1];
-    ok('the desktop app has Fable’s version', require('../package.json').version === `${v}.0.0`);
+    const v = /VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(HERE, '../fable/js/core/version.js'), 'utf8'))[1];
+    ok('the desktop app has Fable’s version', require('../package.json').version === v);
   }
   { // files
     const home = newHome(), docs = path.join(home, 'Documents'), file = path.join(docs, 'Tide.fable');

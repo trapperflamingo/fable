@@ -1,4 +1,4 @@
-"""v34: the + button's quick note, for this project or for none.  python3 tools/quick_note_test.py"""
+"""0.34: the + button's quick note, for this project or for none.  python3 tools/quick_note_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

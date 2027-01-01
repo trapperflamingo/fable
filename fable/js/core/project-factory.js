@@ -75,7 +75,7 @@ export function migrateProjectData(proj) {
   if (!isCraft(proj.meta.projectType)) proj.meta.projectType = DEFAULT_CRAFT;
   repairProject(proj);
   const s = proj.meta.settings;
-  // Whether the left pane is open. It was called the Book until v50, and the Binder before that.
+  // Whether the left pane is open. It was called the Book until 0.50, and the Binder before that.
   ['showTome', 'showBinder'].forEach(old => {
     if (typeof s.showBook !== 'boolean' && typeof s[old] === 'boolean') s.showBook = s[old];
     delete s[old];

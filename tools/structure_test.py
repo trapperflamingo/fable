@@ -55,10 +55,10 @@ ok('no error is dropped without a reason', not quiet, quiet)
 sw = open(os.path.join(APP, 'sw.js'), encoding='utf-8').read(); shell = set(re.findall(r"'\./([^']+\.\w+)'", sw))
 disk = {'js/' + f for f in src} | {'css/' + f for f in os.listdir(os.path.join(APP, 'css'))}
 ok('every file is kept for offline use', disk <= shell, disk - shell); gone = [f for f in shell if not os.path.exists(os.path.join(APP, f))]; ok('and every file listed exists', not gone, gone)
-ver = lambda t: re.search(r"VERSION = '(v\d+)'", t).group(1)
+ver = lambda t: re.search(r"VERSION = '(\d+\.\d+\.\d+)'", t).group(1)
 ok('the version is the same in both places', ver(sw) == ver(src['core/version.js']), (ver(sw), ver(src['core/version.js'])))
-num, desk = ver(sw)[1:], lambda f: open(os.path.join(APP, '../desktop', f), encoding='utf-8').read()
-if os.path.exists(os.path.join(APP, '../desktop')): ok('and in the desktop app', f'"version": "{num}.0.0"' in desk('package.json') and f'\npkgver={num}\n' in desk('arch/PKGBUILD'), num)
+num, desk = ver(sw), lambda f: open(os.path.join(APP, '../desktop', f), encoding='utf-8').read()
+if os.path.exists(os.path.join(APP, '../desktop')): ok('and in the desktop app', f'"version": "{num}"' in desk('package.json') and f'\npkgver={num}\n' in desk('arch/PKGBUILD'), num)
 from css_overlap import parse, dead, twins
 lost = [f"line {r['line']}: {', '.join(r['sels'])[:50]} {d['p']}" for r, d, _ in dead(parse(open(os.path.join(APP, 'css/styles.css'), encoding='utf-8').read()))]
 ok('no style setting is always overridden by a later one', not lost, lost[:8])

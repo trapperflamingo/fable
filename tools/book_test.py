@@ -1,6 +1,6 @@
 """The left pane is named after the kind of project, and settings saved under its old names still work.
 python3 tools/book_test.py             old-style data made here
-python3 tools/book_test.py /path/v49   also moves up from a real older copy of the app"""
+python3 tools/book_test.py /path/0.49  also moves up from a real older copy of the app"""
 import asyncio,json,sys
 from harness import CHROME, OUT, Checks, ready, serve, settle
 from playwright.async_api import async_playwright

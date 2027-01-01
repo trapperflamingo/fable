@@ -1,9 +1,10 @@
 """The error log and Report a Problem: errors are kept, writers' words never are, and nothing is sent."""
-import json, urllib.parse
+import json, re, urllib.parse
 import asyncio
-from harness import CHROME, OUT, Checks, ready, serve, settle
+from harness import APP, CHROME, OUT, Checks, ready, serve, settle
 from playwright.async_api import async_playwright
 ok = Checks(); U = 'http://localhost:9231/index.html?action=open'
+VERSION = re.search(r"VERSION = '([^']+)'", open(f'{APP}/js/core/version.js', encoding='utf-8').read()).group(1)
 LOG = "async()=>(await import('/js/core/error-log.js')).errorLog()"
 # What each browser says when it chokes on a writer's text, and Fable's own messages that name a file.
 LEAKS = [
@@ -41,7 +42,7 @@ async def main():
             # the window
             await g.evaluate("document.getElementById('m-report').click()"); await g.wait_for_selector('#rp-text'); await settle(g)
             await g.fill('#rp-said', 'I pressed Compile & “nothing” happened 🎬'); text = await g.inner_text('#rp-text')
-            ok(f'{name}: the report has it all', all(x in text for x in ('I pressed Compile', 'Fable v', 'Browser: ', 'Window: ', 'PASS  1.', 'number 69', 'documents')), text[:600]); ok(f'{name}: and no titles', 'Biscayne' not in text and 'Neon Tide' not in text)
+            ok(f'{name}: the report has it all', all(x in text for x in ('I pressed Compile', f'Fable {VERSION}', 'Browser: ', 'Window: ', 'PASS  1.', 'number 69', 'documents')), text[:600]); ok(f'{name}: and no titles', 'Biscayne' not in text and 'Neon Tide' not in text)
             await g.screenshot(path=f'{OUT}/report_{name}.png')
             await g.click('#rp-copy'); await settle(g); ok(f'{name}: copies exactly what’s shown', (await g.evaluate('navigator.clipboard.readText()')).strip() == (await g.evaluate("document.querySelector('#rp-text').textContent")).strip())
             async with g.expect_download() as d: await g.click('#rp-save')

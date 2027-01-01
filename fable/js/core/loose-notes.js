@@ -143,7 +143,7 @@ function unstash(list) {
 export async function takeStash() {
   const s = readStash(), ids = Object.keys(s);
   ids.forEach(id => {
-    const { text, was } = typeof s[id] === 'string' ? { text: s[id], was: all.get(id)?.text } : s[id] || {}; // text alone, before v54
+    const { text, was } = typeof s[id] === 'string' ? { text: s[id], was: all.get(id)?.text } : s[id] || {}; // text alone, before 0.54
     if (SAFE_ID.test(id) && typeof text === 'string') saveNote(id, text, was);
   });
   // If they couldn't be stored, they wait here for the next time.

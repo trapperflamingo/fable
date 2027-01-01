@@ -1,4 +1,4 @@
-"""v31: selecting several in the Book and Corkboard, and changing them together.  python3 tools/multi_select_test.py"""
+"""0.31: selecting several in the Book and Corkboard, and changing them together.  python3 tools/multi_select_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

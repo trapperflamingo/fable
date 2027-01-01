@@ -1,4 +1,4 @@
-"""v37: an idea becomes a script scene, in its synopsis or on its page.  python3 tools/inbox_place_test.py"""
+"""0.37: an idea becomes a script scene, in its synopsis or on its page.  python3 tools/inbox_place_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

@@ -1,4 +1,4 @@
-"""v30: project menu, Compile button, Inspector per view, blank page, wording, polish.  python3 tools/simpler_test.py"""
+"""0.30: project menu, Compile button, Inspector per view, blank page, wording, polish.  python3 tools/simpler_test.py"""
 from harness import APP, CHROME, OUT, ready, serve, settle
 import asyncio,sys,subprocess,time
 from playwright.async_api import async_playwright

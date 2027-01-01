@@ -4,7 +4,7 @@
 set -eu
 desk="$(cd "$(dirname "$0")/.." && pwd)"; out="$(cd "${1:-$desk/appimage}" && pwd)"
 id=io.github.trapperflamingo.fable; arch=x86_64
-version="$(sed -n "s/.*VERSION = 'v\([0-9]*\)'.*/\1/p" "$desk/../fable/js/core/version.js")"
+version="$(sed -n "s/.*VERSION = '\([0-9.]*\)'.*/\1/p" "$desk/../fable/js/core/version.js")"
 electron="$desk/node_modules/electron"
 [ -x "$electron/dist/electron" ] || node "$electron/install.js"
 

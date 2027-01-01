@@ -1469,7 +1469,7 @@
   .sp-compact .sp-page { overflow: hidden; }
 
   /* ==========================================================================
-     MATERIAL 3 STRUCTURE, VICE CITY COLOURS (v27)
+     MATERIAL 3 STRUCTURE, VICE CITY COLOURS (0.27)
      Material 3's layout and components (navigation rail, rounded panes, pill buttons,
      segmented tabs, state layers) drawn in Fable's own palette. Colour roles below are
      names for the theme tokens above, so all three themes follow without new colours.
@@ -1548,7 +1548,7 @@
   .editor-toolbar .btn { padding: 0 9px; }
 
   /* ==========================================================================
-     MATERIAL 3 ERGONOMICS (v28): control states, touch sizes, readable type
+     MATERIAL 3 ERGONOMICS (0.28): control states, touch sizes, readable type
      ========================================================================== */
 
   /* One set of states for every control. Hover and press lay a tint of the control's own
@@ -1621,7 +1621,7 @@
   body.kbd-writing .editor-statusbar > span:last-child { flex: none; }
 
   /* ==========================================================================
-     DESKTOP POINTER (v29): right-click menu, mouse targets, drag feedback
+     DESKTOP POINTER (0.29): right-click menu, mouse targets, drag feedback
      ========================================================================== */
 
   /* Nothing to click is under 24px, however small it's drawn. */
@@ -1648,7 +1648,7 @@
   @media (hover: none) { .mouse-only { display: none; } }
 
   /* ==========================================================================
-     SIMPLER SCREENS (v30): project menu, blank page, quick polish
+     SIMPLER SCREENS (0.30): project menu, blank page, quick polish
      ========================================================================== */
 
   /* The project's name and its menu read as one thing, at every width. */
@@ -1676,7 +1676,7 @@
   @media (hover: hover) and (pointer: fine) { .tag-input { font-size: var(--fs-base); } }
 
   /* ==========================================================================
-     SELECTING SEVERAL (v31)
+     SELECTING SEVERAL (0.31)
      ========================================================================== */
   .book-row.is-picked { background: color-mix(in srgb, var(--violet, var(--cyan)) 26%, transparent); color: var(--text-0); }
   .index-card.is-picked { outline: 2px solid var(--violet, var(--cyan)); outline-offset: -1px; }
@@ -1710,7 +1710,7 @@
   }
 
   /* ==========================================================================
-     CALMER SCREENS (v32)
+     CALMER SCREENS (0.32)
      ========================================================================== */
   /* The rail's pink button adds a scene from every view, so where it shows the views
      don't each need their own. */
@@ -1732,7 +1732,7 @@
   @media (max-width: 640px) { #web-z100 { display: none; } .web-toolbar .btn { padding-inline: 10px; } }
 
   /* ==========================================================================
-     HOME AND LOOSE NOTES (v33)
+     HOME AND LOOSE NOTES (0.33)
      ========================================================================== */
   .home { position: fixed; inset: 0; z-index: 110; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-0);
     color: var(--text-0); border-top: 3px solid transparent; border-image: var(--sunset-gradient) 1;

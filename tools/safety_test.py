@@ -1,4 +1,4 @@
-"""v38: work survives failed reads, failed writes and lost connections.  python3 tools/safety_test.py"""
+"""0.38: work survives failed reads, failed writes and lost connections.  python3 tools/safety_test.py"""
 from harness import APP, CHROME, OUT, leaves, ready, serve, settle
 import asyncio,sys,subprocess,time,json,os,tempfile
 from playwright.async_api import async_playwright
